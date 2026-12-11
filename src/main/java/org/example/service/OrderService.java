@@ -15,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
+import java.util.TreeMap;
 import java.util.Map;
 
 @Service
@@ -51,9 +53,12 @@ public class OrderService {
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
-        // Reserve stock and snapshot each item.
+        // Acquire food locks in a consistent order across carts.
+        Map<Long, FoodDto> reserved = new HashMap<>();
+        new TreeMap<>(cart).forEach((id, quantity) ->
+                reserved.put(id, foodService.reserveStock(id, quantity)));
         cart.forEach((foodId, quantity) -> {
-            FoodDto food = foodService.reserveStock(foodId, quantity);
+            FoodDto food = reserved.get(foodId);
             order.getItems().add(OrderItem.builder()
                     .order(order)
                     .foodId(foodId)

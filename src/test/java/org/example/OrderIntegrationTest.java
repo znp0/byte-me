@@ -7,6 +7,10 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,6 +91,75 @@ class OrderIntegrationTest {
         assertEquals(order.items(), read.items());
         assertEquals(order.totalAmount(), read.totalAmount());
         assertEquals(order.createdAt(), read.createdAt());
+    }
+
+    @Test void twoCustomersCompetingForLastServingCreateOnlyOneOrder() throws Exception {
+        db.update("DELETE FROM cart_items");
+        db.update("INSERT INTO cart_items (cart_id, food_id, quantity) VALUES (1, 1, 1), (2, 1, 1)");
+        db.update("UPDATE foods SET stock_quantity = 1 WHERE id = 1");
+
+        var outcomes = race(() -> checkoutOutcome(4), () -> checkoutOutcome(5));
+
+        assertEquals(List.of("CREATED", "INSUFFICIENT_STOCK"), outcomes.stream().sorted().toList());
+        assertEquals(0, stock(1));
+        assertEquals(9, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
+        long winner = db.queryForObject("SELECT user_id FROM orders ORDER BY id DESC LIMIT 1", Long.class);
+        assertTrue(carts.getCart(winner).items().isEmpty());
+        assertEquals(1, carts.getCart(winner == 4 ? 5 : 4).items().getFirst().quantity());
+    }
+
+    @Test void concurrentCheckoutOfSameCartConsumesItOnce() throws Exception {
+        int before = stock(1);
+        var outcomes = race(() -> checkoutOutcome(CUSTOMER), () -> checkoutOutcome(CUSTOMER));
+
+        assertEquals(List.of("CREATED", "EMPTY_CART"), outcomes.stream().sorted().toList());
+        assertEquals(9, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
+        assertEquals(before - 2, stock(1));
+        assertTrue(carts.getCart(CUSTOMER).items().isEmpty());
+    }
+
+    @Test void additionDuringCheckoutIsEitherOrderedOrStillInCart() throws Exception {
+        int before = stock(5);
+        var outcomes = race(() -> checkoutOutcome(CUSTOMER), () -> {
+            carts.addToCart(CUSTOMER, add(5, 1));
+            return "ADDED";
+        });
+
+        assertEquals(List.of("CREATED", "ADDED"), outcomes);
+        int ordered = db.queryForObject("""
+                SELECT COALESCE(SUM(quantity), 0) FROM order_items
+                WHERE order_id = (SELECT MAX(id) FROM orders) AND food_id = 5""", Integer.class);
+        int remaining = carts.getCart(CUSTOMER).items().stream()
+                .filter(item -> item.food().id() == 5).mapToInt(item -> item.quantity()).sum();
+        assertEquals(1, ordered + remaining);
+        assertEquals(before - ordered, stock(5));
+    }
+
+    private String checkoutOutcome(long customer) {
+        try {
+            service.create(customer, dineIn());
+            return "CREATED";
+        } catch (BusinessException error) {
+            return error.code();
+        }
+    }
+
+    private static List<String> race(Callable<String> first, Callable<String> second) throws Exception {
+        var start = new CyclicBarrier(2);
+        var workers = Executors.newFixedThreadPool(2);
+        try {
+            var a = workers.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return first.call();
+            });
+            var b = workers.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return second.call();
+            });
+            return List.of(a.get(20, TimeUnit.SECONDS), b.get(20, TimeUnit.SECONDS));
+        } finally {
+            workers.shutdownNow();
+        }
     }
 
     @Test void timestampsAreStoredAsUtcWallClock() {

@@ -1,10 +1,13 @@
 package org.example.repository;
 
+import jakarta.persistence.LockModeType;
 import org.example.entity.Food;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface FoodRepository extends JpaRepository<Food, Long> {
     @Query("""
@@ -20,6 +23,10 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
                    or lower(f.description) like lower(concat('%', :keyword, '%')) escape '!')
             order by f.id""")
     List<Food> searchActive(String keyword, Long categoryId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from Food f where f.id = :id")
+    Optional<Food> findForUpdate(long id);
 
     boolean existsByName(String name);
     boolean existsByNameAndIdNot(String name, Long id);

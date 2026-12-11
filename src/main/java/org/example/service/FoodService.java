@@ -115,7 +115,7 @@ public class FoodService {
 
     @Transactional
     public FoodDto reserveStock(long id, int quantity) {
-        Food food = findFood(id);
+        Food food = foodRepository.findForUpdate(id).orElseThrow(FoodService::foodNotFound);
         requireActive(food);
         if (food.getStockQuantity() < quantity) {
             throw BusinessException.conflict("INSUFFICIENT_STOCK", "Món \"" + food.getName() + "\" không đủ tồn kho.");

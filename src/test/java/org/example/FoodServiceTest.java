@@ -118,7 +118,7 @@ class FoodServiceTest {
 
     @Test void reserveStockChecksAndDecrements() {
         var food = food(1, 5, "ACTIVE");
-        when(foods.findById(1L)).thenReturn(Optional.of(food));
+        when(foods.findForUpdate(1L)).thenReturn(Optional.of(food));
         var snapshot = service.reserveStock(1, 5);
         assertEquals(0, food.getStockQuantity());
         assertEquals("Phở", snapshot.name());
@@ -126,14 +126,14 @@ class FoodServiceTest {
         assertError(BusinessException.Type.CONFLICT, "INSUFFICIENT_STOCK", () -> service.reserveStock(1, 1));
         assertEquals(0, food.getStockQuantity());
 
-        when(foods.findById(2L)).thenReturn(Optional.of(food(2, 5, "INACTIVE")));
+        when(foods.findForUpdate(2L)).thenReturn(Optional.of(food(2, 5, "INACTIVE")));
         assertError(BusinessException.Type.CONFLICT, "FOOD_UNAVAILABLE", () -> service.reserveStock(2, 1));
         assertError(BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> service.reserveStock(3, 1));
     }
 
     @Test void checkoutErrorsNameTheFood() {
-        when(foods.findById(1L)).thenReturn(Optional.of(food(1, 0, "ACTIVE")));
-        when(foods.findById(2L)).thenReturn(Optional.of(food(2, 5, "INACTIVE")));
+        when(foods.findForUpdate(1L)).thenReturn(Optional.of(food(1, 0, "ACTIVE")));
+        when(foods.findForUpdate(2L)).thenReturn(Optional.of(food(2, 5, "INACTIVE")));
         assertEquals("Món \"Phở\" không đủ tồn kho.",
                 assertThrows(BusinessException.class, () -> service.reserveStock(1, 1)).getMessage());
         assertEquals("Món \"Phở\" đã ngừng bán.",
