@@ -1,0 +1,41 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✗ 'p(95)<500' p(95)=5.67s
+    ✗ 'p(99)<1200' p(99)=8.01s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 26160   145.021872/s
+    checks_succeeded...: 100.00% 26160 out of 26160
+    checks_failed......: 0.00%   0 out of 26160
+
+    ✓ GET /api/foods status is 200
+    ✓ GET /api/foods/search status is 200
+    ✓ GET /api/cart status is 200
+    ✓ POST /api/auth/token status is 200
+
+    HTTP
+    http_req_duration..............: avg=1.45s min=2.78ms   med=567.5ms max=10.52s p(90)=4.64s  p(95)=5.67s 
+      { expected_response:true }...: avg=1.45s min=2.78ms   med=567.5ms max=10.52s p(90)=4.64s  p(95)=5.67s 
+    http_req_failed................: 0.00%  0 out of 26161
+    http_reqs......................: 26161  145.027416/s
+
+    EXECUTION
+    iteration_duration.............: avg=5.94s min=212.72ms med=5.19s   max=19s    p(90)=12.02s p(95)=12.98s
+    iterations.....................: 6540   36.255468/s
+    vus............................: 11     min=2          max=500
+    vus_max........................: 500    min=500        max=500
+
+    NETWORK
+    data_received..................: 40 MB  219 kB/s
+    data_sent......................: 6.5 MB 36 kB/s
+
+
+
