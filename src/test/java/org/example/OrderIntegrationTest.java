@@ -64,7 +64,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class OrderIntegrationTest {
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
-            .withDatabaseName("order_integration").withInitScript("db/schema.sql");
+            .withDatabaseName("order_integration");
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry properties) {

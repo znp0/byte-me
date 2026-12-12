@@ -47,7 +47,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 class AuthIntegrationTest {
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
-            .withDatabaseName("auth_integration").withInitScript("db/schema.sql");
+            .withDatabaseName("auth_integration");
 
     @DynamicPropertySource
     static void config(DynamicPropertyRegistry r) {

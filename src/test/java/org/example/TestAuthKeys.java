@@ -12,9 +12,17 @@ final class TestAuthKeys {
 
     private TestAuthKeys() {}
 
+    static String privateKeyPath() {
+        return DIRECTORY.resolve("private.pem").toString();
+    }
+
+    static String publicKeyPath() {
+        return DIRECTORY.resolve("public.pem").toString();
+    }
+
     static void register(DynamicPropertyRegistry properties) {
-        properties.add("auth.private-key-file", () -> DIRECTORY.resolve("private.pem").toString());
-        properties.add("auth.public-key-file", () -> DIRECTORY.resolve("public.pem").toString());
+        properties.add("auth.private-key-file", TestAuthKeys::privateKeyPath);
+        properties.add("auth.public-key-file", TestAuthKeys::publicKeyPath);
     }
 
     private static Path create() {
