@@ -22,6 +22,7 @@ import org.example.entity.*;
 import org.example.service.OrderService;
 import org.example.platform.security.LoginRateLimiter;
 import org.example.shared.api.Role;
+import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -153,32 +154,37 @@ class OrderWebTest {
     }
 
     @Test void lockConflictsAre409RetryableInsteadOf500() throws Exception {
+        var contract = openApi().isValid("static/openapi.yaml");
         for (var error : List.of(new CannotAcquireLockException("Deadlock found when trying to get lock"),
                 new PessimisticLockingFailureException("Lock wait timeout exceeded"))) {
             doThrow(error).when(service).create(anyLong(), any());
             http.perform(post("/api/orders").header("Authorization", "Bearer customer")
                     .contentType("application/json")
                     .content("{\"orderType\":\"DINE_IN\",\"tableNumber\":\"B05\",\"paymentMethod\":\"CASH\"}"))
-                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(status().isConflict()).andExpect(contract)
+                    .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
                     .andExpect(jsonPath("$.path").value("/api/orders"))
                     .andExpect(header().string("Cache-Control", "no-store"));
 
             doThrow(error).when(service).cancel(4L, 1001L);
             http.perform(delete("/api/orders/1001").header("Authorization", "Bearer customer"))
-                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(status().isConflict()).andExpect(contract)
+                    .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
                     .andExpect(jsonPath("$.path").value("/api/orders/1001"))
                     .andExpect(header().string("Cache-Control", "no-store"));
 
             doThrow(error).when(service).confirm(2L, 1001L);
             http.perform(post("/api/orders/1001/confirm").header("Authorization", "Bearer employee"))
-                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(status().isConflict()).andExpect(contract)
+                    .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
                     .andExpect(jsonPath("$.path").value("/api/orders/1001/confirm"))
                     .andExpect(header().string("Cache-Control", "no-store"));
 
             doThrow(error).when(service).updateStatus(2L, 1001L, OrderStatus.CANCELLED);
             http.perform(put("/api/orders/1001/status").header("Authorization", "Bearer employee")
                     .contentType("application/json").content("{\"status\":\"CANCELLED\"}"))
-                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(status().isConflict()).andExpect(contract)
+                    .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
                     .andExpect(jsonPath("$.path").value("/api/orders/1001/status"))
                     .andExpect(header().string("Cache-Control", "no-store"));
         }
