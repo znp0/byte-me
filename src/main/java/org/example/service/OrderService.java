@@ -1,31 +1,36 @@
 package org.example.service;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
 import lombok.RequiredArgsConstructor;
 import org.example.common.BusinessException;
-import org.example.dto.FoodDto;
 import org.example.dto.CreateOrderRequest;
+import org.example.dto.FoodDto;
 import org.example.dto.OrderDto;
 import org.example.dto.OrderPage;
-import org.example.entity.*;
+import org.example.entity.Order;
+import org.example.entity.OrderItem;
+import org.example.entity.OrderStatus;
+import org.example.entity.OrderType;
+import org.example.entity.PaymentMethod;
 import org.example.repository.OrderRepository;
 import org.example.shared.api.Role;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
-import java.util.List;
-import java.util.TreeMap;
-import java.util.Map;
-
 @Service
 @RequiredArgsConstructor
 public class OrderService {
     // Default queue excludes finished orders.
-    private static final List<OrderStatus> EMPLOYEE_QUEUE =
-            List.of(OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING, OrderStatus.SHIPPING);
+    private static final List<OrderStatus> EMPLOYEE_QUEUE = List.of(OrderStatus.PENDING, OrderStatus.CONFIRMED,
+            OrderStatus.PROCESSING, OrderStatus.SHIPPING);
 
     private final OrderRepository orders;
     private final CartService cartService;
@@ -37,7 +42,8 @@ public class OrderService {
     public OrderDto create(long customerId, CreateOrderRequest request) {
         CreateOrderRequest input = applyOrderTypeRules(request);
         Map<Long, Integer> cart = cartService.getItemsForCheckout(customerId);
-        if (cart.isEmpty()) throw BusinessException.invalid("EMPTY_CART", "Giỏ hàng đang rỗng.");
+        if (cart.isEmpty())
+            throw BusinessException.invalid("EMPTY_CART", "Giỏ hàng đang rỗng.");
 
         Instant now = now();
         Order order = Order.builder()
@@ -80,9 +86,12 @@ public class OrderService {
             throw BusinessException.invalid("VALIDATION_ERROR", "page >= 0; size từ 1 đến 100.");
         }
         List<OrderStatus> statuses;
-        if (status != null) statuses = List.of(status);
-        else if (role == Role.EMPLOYEE) statuses = EMPLOYEE_QUEUE;
-        else statuses = List.of(OrderStatus.values());
+        if (status != null)
+            statuses = List.of(status);
+        else if (role == Role.EMPLOYEE)
+            statuses = EMPLOYEE_QUEUE;
+        else
+            statuses = List.of(OrderStatus.values());
         // Customers only see their own orders.
         Long ownerId = role == Role.CUSTOMER ? userId : null;
 
@@ -94,16 +103,18 @@ public class OrderService {
     @Transactional(readOnly = true)
     public OrderDto get(long userId, Role role, long orderId) {
         Order order = orders.findById(orderId).orElseThrow(OrderService::orderNotFound);
-        if (role == Role.CUSTOMER) requireOwner(order, userId);
+        if (role == Role.CUSTOMER)
+            requireOwner(order, userId);
         return OrderDto.fromEntity(order);
     }
 
     @Transactional
     public OrderDto cancel(long customerId, long orderId) {
-        Order order = orders.findById(orderId).orElseThrow(OrderService::orderNotFound);
+        Order order = orders.lockById(orderId).orElseThrow(OrderService::orderNotFound);
         requireOwner(order, customerId);
         // Customers can cancel pending orders only.
-        if (order.getStatus() != OrderStatus.PENDING) throw invalidTransition();
+        if (order.getStatus() != OrderStatus.PENDING)
+            throw invalidTransition();
         return OrderDto.fromEntity(moveTo(order, OrderStatus.CANCELLED, customerId));
     }
 
@@ -116,8 +127,9 @@ public class OrderService {
     public OrderDto updateStatus(long employeeId, long orderId, OrderStatus next) {
         if (next == OrderStatus.PENDING)
             throw BusinessException.invalid("VALIDATION_ERROR", "Không thể chuyển đơn về PENDING.");
-        Order order = orders.findById(orderId).orElseThrow(OrderService::orderNotFound);
-        if (!canMove(order, next)) throw invalidTransition();
+        Order order = orders.lockById(orderId).orElseThrow(OrderService::orderNotFound);
+        if (!canMove(order, next))
+            throw invalidTransition();
         return OrderDto.fromEntity(moveTo(order, next, employeeId));
     }
 
@@ -137,8 +149,10 @@ public class OrderService {
     private Order moveTo(Order order, OrderStatus next, long actorId) {
         Instant now = now();
         if (next == OrderStatus.CANCELLED) {
-            // Restore reserved stock.
-            order.getItems().forEach(item -> foodService.releaseStock(item.getFoodId(), item.getQuantity()));
+            // Restore reserved stock in ascending foodId order to avoid deadlocks.
+            order.getItems().stream()
+                    .sorted(Comparator.comparing(OrderItem::getFoodId))
+                    .forEach(item -> foodService.releaseStock(item.getFoodId(), item.getQuantity()));
             order.setCancelledAt(now);
         }
         if (next == OrderStatus.CONFIRMED) {
@@ -146,7 +160,8 @@ public class OrderService {
             order.setConfirmedBy(actorId);
             order.setConfirmedAt(now);
         }
-        if (next == OrderStatus.COMPLETED) order.setCompletedAt(now);
+        if (next == OrderStatus.COMPLETED)
+            order.setCompletedAt(now);
         // JPA persists changes at commit.
         order.setStatus(next);
         order.setUpdatedAt(now);
@@ -159,12 +174,14 @@ public class OrderService {
         if (input.orderType() == OrderType.DINE_IN) {
             if (input.recipientName() != null || input.shippingPhone() != null || input.shippingAddress() != null
                     || input.paymentMethod() == PaymentMethod.COD)
-                throw BusinessException.invalid("VALIDATION_ERROR", "DINE_IN không nhận thông tin giao hàng hoặc thanh toán COD.");
+                throw BusinessException.invalid("VALIDATION_ERROR",
+                        "DINE_IN không nhận thông tin giao hàng hoặc thanh toán COD.");
             return new CreateOrderRequest(input.orderType(), required(input.tableNumber(), "tableNumber"),
                     null, null, null, input.paymentMethod(), note);
         }
         if (input.tableNumber() != null || input.paymentMethod() == PaymentMethod.CASH)
-            throw BusinessException.invalid("VALIDATION_ERROR", "DELIVERY không nhận tableNumber hoặc thanh toán CASH.");
+            throw BusinessException.invalid("VALIDATION_ERROR",
+                    "DELIVERY không nhận tableNumber hoặc thanh toán CASH.");
         return new CreateOrderRequest(input.orderType(), null, required(input.recipientName(), "recipientName"),
                 required(input.shippingPhone(), "shippingPhone"),
                 required(input.shippingAddress(), "shippingAddress"), input.paymentMethod(), note);
@@ -172,7 +189,8 @@ public class OrderService {
 
     private static String required(String value, String field) {
         String result = trimToNull(value);
-        if (result == null) throw BusinessException.invalid("VALIDATION_ERROR", field + " là bắt buộc với loại đơn này.");
+        if (result == null)
+            throw BusinessException.invalid("VALIDATION_ERROR", field + " là bắt buộc với loại đơn này.");
         return result;
     }
 

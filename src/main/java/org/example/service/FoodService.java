@@ -1,6 +1,11 @@
 package org.example.service;
 
-import lombok.RequiredArgsConstructor;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 import org.example.common.BusinessException;
 import org.example.dto.FoodDto;
 import org.example.dto.FoodRequest;
@@ -10,11 +15,7 @@ import org.example.repository.FoodRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +28,8 @@ public class FoodService {
 
     @Transactional(readOnly = true)
     public List<FoodDto> getActiveFoods(Long categoryId) {
-        if (categoryId != null) requireCategory(categoryId);
+        if (categoryId != null)
+            requireCategory(categoryId);
         return foodRepository.findActive(categoryId).stream().map(FoodDto::fromEntity).toList();
     }
 
@@ -46,7 +48,8 @@ public class FoodService {
             throw BusinessException.invalid("VALIDATION_ERROR", "Từ khóa phải có từ 1 đến 100 ký tự.");
         }
 
-        if (categoryId != null) requireCategory(categoryId);
+        if (categoryId != null)
+            requireCategory(categoryId);
         return foodRepository.searchActive(escapeLike(keyword.trim()), categoryId).stream()
                 .map(FoodDto::fromEntity).toList();
     }
@@ -74,7 +77,7 @@ public class FoodService {
 
     @Transactional
     public FoodDto updateFood(Long id, FoodRequest request) {
-        Food food = findFood(id);
+        Food food = lockFood(id);
         requireCategory(request.categoryId());
 
         String name = request.name().trim();
@@ -87,16 +90,17 @@ public class FoodService {
         food.setDescription(request.description());
         food.setPrice(request.price());
         food.setImageUrl(request.imageUrl());
-        if (request.stockQuantity() != null) food.setStockQuantity(request.stockQuantity());
-        if (request.status() != null) food.setStatus(request.status());
+        if (request.stockQuantity() != null)
+            food.setStockQuantity(request.stockQuantity());
+        if (request.status() != null)
+            food.setStatus(request.status());
         return FoodDto.fromEntity(food);
     }
 
     @Transactional
     public void deleteFood(Long id) {
-        findFood(id).setStatus("INACTIVE");
+        lockFood(id).setStatus("INACTIVE");
     }
-
 
     @Transactional(readOnly = true)
     public FoodDto getAvailableFood(long id) {
@@ -112,10 +116,9 @@ public class FoodService {
                 .collect(Collectors.toMap(FoodDto::id, Function.identity()));
     }
 
-
     @Transactional
     public FoodDto reserveStock(long id, int quantity) {
-        Food food = foodRepository.findForUpdate(id).orElseThrow(FoodService::foodNotFound);
+        Food food = lockFood(id);
         requireActive(food);
         if (food.getStockQuantity() < quantity) {
             throw BusinessException.conflict("INSUFFICIENT_STOCK", "Món \"" + food.getName() + "\" không đủ tồn kho.");
@@ -126,12 +129,24 @@ public class FoodService {
 
     @Transactional
     public void releaseStock(long id, int quantity) {
-        Food food = findFood(id);
-        food.setStockQuantity(food.getStockQuantity() + quantity);
+        if (quantity <= 0) {
+            throw BusinessException.invalid("VALIDATION_ERROR", "Số lượng hoàn kho phải lớn hơn 0.");
+        }
+        Food food = lockFood(id);
+        try {
+            food.setStockQuantity(Math.addExact(food.getStockQuantity(), quantity));
+        } catch (ArithmeticException error) {
+            throw BusinessException.conflict("STOCK_OVERFLOW",
+                    "Không thể hoàn tồn kho cho món \"" + food.getName() + "\" vì vượt quá giới hạn số lượng.");
+        }
     }
 
     private Food findFood(long id) {
         return foodRepository.findById(id).orElseThrow(FoodService::foodNotFound);
+    }
+
+    private Food lockFood(long id) {
+        return foodRepository.findForUpdate(id).orElseThrow(FoodService::foodNotFound);
     }
 
     private void requireCategory(Long categoryId) {
