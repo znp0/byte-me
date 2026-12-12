@@ -548,11 +548,13 @@ paths:
       summary: CUSTOMER hủy đơn PENDING của mình
       description: >-
         Chỉ CUSTOMER. Đơn không tồn tại trả 404 ORDER_NOT_FOUND; đơn của người
-        khác trả 403 FORBIDDEN. Chỉ PENDING được chuyển sang CANCELLED; các trạng
-        thái khác, kể cả đã CANCELLED, trả 409 INVALID_ORDER_TRANSITION. Hoàn kho
-        từng dòng (kể cả món INACTIVE), ghi cancelledAt/updatedAt trong cùng
-        transaction; giữ bản ghi đơn và snapshot món. Trả 200 với đơn sau hủy.
-        Phase 1 chưa chống hai yêu cầu hủy đồng thời hoàn kho hai lần.
+        khác trả 403 FORBIDDEN. Khóa dòng đơn và khóa món theo ID tăng dần (FOR UPDATE)
+        để các thao tác đồng thời xếp hàng xử lý tuần tự; chỉ PENDING được chuyển
+        sang CANCELLED, các trạng thái khác (kể cả đã CANCELLED) trả 409
+        INVALID_ORDER_TRANSITION. Hoàn kho từng dòng (kể cả món INACTIVE), ghi
+        cancelledAt/updatedAt trong cùng transaction; giữ bản ghi đơn và snapshot món.
+        Trả 200 với đơn sau hủy; xung đột khóa trả 409 CONCURRENT_UPDATE, tràn
+        giới hạn tồn kho trả 409 STOCK_OVERFLOW.
       security:
         - bearerAuth: []
       responses:
@@ -578,7 +580,10 @@ paths:
       operationId: confirmOrder
       summary: EMPLOYEE xác nhận đơn PENDING
       description: >-
-        Chỉ EMPLOYEE; không cần body. Tương đương PUT status=CONFIRMED: chỉ PENDING
+        Chỉ EMPLOYEE; không cần body. Khóa dòng đơn (FOR UPDATE) trước khi kiểm
+        tra trạng thái để xử lý tuần tự khi có hủy/xác nhận đồng thời (yêu cầu
+        đến sau trả 409 INVALID_ORDER_TRANSITION, xung đột khóa trả 409
+        CONCURRENT_UPDATE). Tương đương PUT status=CONFIRMED: chỉ PENDING
         được xác nhận; ghi confirmedBy bằng ID nhân viên từ JWT và confirmedAt,
         updatedAt. Đơn không tồn tại trả 404 ORDER_NOT_FOUND; mọi trạng thái khác,
         kể cả CONFIRMED, trả 409 INVALID_ORDER_TRANSITION.
@@ -619,7 +624,10 @@ paths:
         Chuyển CONFIRMED ghi confirmedBy/confirmedAt như route confirm; mọi lần
         chuyển cập nhật updatedAt, COMPLETED ghi completedAt, CANCELLED ghi
         cancelledAt và hoàn kho trong cùng transaction. Không hủy được SHIPPING.
-        Phase 1 chưa chống hoàn kho hai lần khi hủy đồng thời.
+        Khóa dòng đơn và khóa món theo ID tăng dần (FOR UPDATE) để các yêu cầu
+        chuyển trạng thái/hủy đồng thời chạy tuần tự, đảm bảo chỉ hoàn kho tối đa
+        một lần; xung đột khóa trả 409 CONCURRENT_UPDATE, tràn giới hạn tồn kho
+        trả 409 STOCK_OVERFLOW.
       security:
         - bearerAuth: []
       requestBody:
@@ -816,8 +824,8 @@ components:
       description: >-
         ACCOUNT_CONFLICT (đăng ký), FOOD_NAME_CONFLICT (tạo/sửa món),
         FOOD_UNAVAILABLE (thêm giỏ/checkout), INSUFFICIENT_STOCK (checkout),
-        INVALID_ORDER_TRANSITION (xử lý đơn), CONFLICT (ràng buộc DB, gồm UNIQUE/FK/CHECK),
-        CONCURRENT_UPDATE (deadlock/hết thời gian chờ khóa; transaction rollback,
+        INVALID_ORDER_TRANSITION (xử lý đơn), STOCK_OVERFLOW (hoàn kho vượt giới hạn số nguyên),
+        CONFLICT (ràng buộc DB, gồm UNIQUE/FK/CHECK), CONCURRENT_UPDATE (deadlock/hết thời gian chờ khóa; transaction rollback,
         có thể gửi lại; server không tự retry).
       content:
         application/json:
