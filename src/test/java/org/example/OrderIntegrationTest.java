@@ -44,6 +44,8 @@ import org.example.shared.api.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -58,7 +60,10 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.jpa.properties.hibernate.generate_statistics=true",
+        "spring.jpa.properties.hibernate.session.events.log=false"
+})
 @ActiveProfiles("test")
 @Testcontainers
 class OrderIntegrationTest {
@@ -93,6 +98,43 @@ class OrderIntegrationTest {
             db.update("DELETE FROM " + table);
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
                 .execute(Objects.requireNonNull(db.getDataSource()));
+    }
+
+    @Test void orderListQueryCountIsBounded(@Autowired EntityManagerFactory factory) {
+        db.update("""
+                INSERT INTO orders (id, user_id, status, order_type, table_number, payment_method, created_at)
+                WITH RECURSIVE numbers(n) AS (
+                    SELECT 1 UNION ALL SELECT n + 1 FROM numbers WHERE n < 100
+                )
+                SELECT 2000 + n, 6, 'PENDING', 'DINE_IN', 'A1', 'CASH', '2030-01-01' FROM numbers
+                """);
+        db.update("""
+                INSERT INTO order_items (order_id, food_id, food_name, unit_price, quantity)
+                SELECT id, 2, 'Tea', 10, id - 2000 FROM orders WHERE id BETWEEN 2001 AND 2100
+                """);
+        db.update("""
+                INSERT INTO order_items (order_id, food_id, food_name, unit_price, quantity)
+                SELECT id, 1, 'Coffee', 15, 1 FROM orders WHERE id BETWEEN 2001 AND 2100
+                """);
+
+        // MySQL 8.4 at fb9ed58 issued 3, 22 and 102 statements for these page sizes.
+        var statistics = factory.unwrap(SessionFactory.class).getStatistics();
+        for (int size : List.of(1, 20, 100)) {
+            long before = statistics.getPrepareStatementCount();
+            var page = service.list(6, Role.CUSTOMER, null, null, 0, size);
+            long statements = statistics.getPrepareStatementCount() - before;
+            assertEquals(3, statements, "SQL count for page size " + size);
+            assertEquals(size, page.content().size());
+            for (int index = 0; index < size; index++) {
+                var order = page.content().get(index);
+                assertEquals(2100L - index, order.id());
+                assertEquals(List.of(2L, 1L), order.items().stream().map(item -> item.foodId()).toList());
+                assertEquals(BigDecimal.valueOf((100 - index) * 10L + 15).setScale(2), order.totalAmount());
+            }
+        }
+        long before = statistics.getPrepareStatementCount();
+        assertTrue(service.list(6, Role.CUSTOMER, null, null, 2, 100).content().isEmpty());
+        assertEquals(2, statistics.getPrepareStatementCount() - before);
     }
 
     private CartService cartTarget() {
