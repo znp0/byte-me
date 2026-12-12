@@ -1,5 +1,10 @@
 package org.example;
 
+import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.example.OrderServiceTest.CUSTOMER;
 import static org.example.OrderServiceTest.EMPLOYEE;
 import static org.example.OrderServiceTest.assertCode;
@@ -40,7 +45,11 @@ import org.example.repository.OrderRepository;
 import org.example.service.CartService;
 import org.example.service.FoodService;
 import org.example.service.OrderService;
+import org.example.service.TokenIssuer;
+import org.example.shared.api.AuthenticatedUser;
 import org.example.shared.api.Role;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,6 +73,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         "spring.jpa.properties.hibernate.generate_statistics=true",
         "spring.jpa.properties.hibernate.session.events.log=false"
 })
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
 class OrderIntegrationTest {
@@ -98,6 +108,34 @@ class OrderIntegrationTest {
             db.update("DELETE FROM " + table);
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
                 .execute(Objects.requireNonNull(db.getDataSource()));
+    }
+
+    @Test
+    void customerOrderResponsesMatchOpenApiAndProtectOtherOwners(
+            @Autowired MockMvc http, @Autowired TokenIssuer tokens) throws Exception {
+        var contract = openApi().isValid("static/openapi.yaml");
+        String bearer = "Bearer " + tokens.issue(new AuthenticatedUser("4", Role.CUSTOMER)).value();
+
+        http.perform(get("/api/orders?page=0&size=2").header("Authorization", bearer))
+                .andExpect(status().isOk())
+                .andExpect(contract)
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[*].userId").value(org.hamcrest.Matchers.contains(4, 4)))
+                .andExpect(jsonPath("$.totalElements").value(3));
+
+        // Order 1008 is pending, but belongs to customer 5.
+        for (var request : List.of(get("/api/orders/1008"), delete("/api/orders/1008"))) {
+            http.perform(request.header("Authorization", bearer))
+                    .andExpect(status().isForbidden())
+                    .andExpect(contract)
+                    .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        }
+        assertEquals("PENDING", db.queryForObject("SELECT status FROM orders WHERE id = 1008", String.class));
+
+        http.perform(delete("/api/orders/1004").header("Authorization", bearer))
+                .andExpect(status().isConflict())
+                .andExpect(contract)
+                .andExpect(jsonPath("$.code").value("INVALID_ORDER_TRANSITION"));
     }
 
     @Test void orderListQueryCountIsBounded(@Autowired EntityManagerFactory factory) {

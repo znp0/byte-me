@@ -830,7 +830,18 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - type: object
+                additionalProperties: true
+                properties:
+                  status:
+                    type: integer
+                    enum: [409]
+                  code:
+                    type: string
+                    enum: [ACCOUNT_CONFLICT, FOOD_NAME_CONFLICT, FOOD_UNAVAILABLE, INSUFFICIENT_STOCK,
+                           INVALID_ORDER_TRANSITION, STOCK_OVERFLOW, CONFLICT, CONCURRENT_UPDATE]
     UnsupportedMediaType:
       description: Request body không dùng application/json.
       content:
