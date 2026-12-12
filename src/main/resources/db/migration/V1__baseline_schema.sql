@@ -1,9 +1,8 @@
--- ByteMe: MySQL 8.4, seven business tables. Times are UTC.
--- Initializes missing tables; existing tables are not automatically upgraded.
+-- ByteMe: MySQL 8.4 baseline schema (Phase 1, seven business tables). Times are UTC.
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_as_ci;
 SET time_zone = '+00:00';
 
-CREATE TABLE IF NOT EXISTS `users` (
+CREATE TABLE `users` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `full_name` VARCHAR(150) NOT NULL,
     `email` VARCHAR(254) NOT NULL,
@@ -31,7 +30,7 @@ CREATE TABLE IF NOT EXISTS `users` (
     CONSTRAINT `ck_users_timestamps` CHECK (`updated_at` >= `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE IF NOT EXISTS `categories` (
+CREATE TABLE `categories` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(100) NOT NULL,
     `description` VARCHAR(500) NULL,
@@ -41,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `categories` (
     CONSTRAINT `uq_categories_name` UNIQUE (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE IF NOT EXISTS `foods` (
+CREATE TABLE `foods` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `category_id` BIGINT NOT NULL,
     `name` VARCHAR(150) NOT NULL,
@@ -57,7 +56,7 @@ CREATE TABLE IF NOT EXISTS `foods` (
     CONSTRAINT `fk_foods_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE IF NOT EXISTS `carts` (
+CREATE TABLE `carts` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `user_id` BIGINT NOT NULL,
     `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
@@ -67,7 +66,7 @@ CREATE TABLE IF NOT EXISTS `carts` (
     CONSTRAINT `fk_carts_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE IF NOT EXISTS `cart_items` (
+CREATE TABLE `cart_items` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `cart_id` BIGINT NOT NULL,
     `food_id` BIGINT NOT NULL,
@@ -80,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `cart_items` (
     CONSTRAINT `fk_cart_items_food` FOREIGN KEY (`food_id`) REFERENCES `foods` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE IF NOT EXISTS `orders` (
+CREATE TABLE `orders` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `user_id` BIGINT NOT NULL,
     `status` VARCHAR(20) COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'PENDING',
@@ -102,7 +101,7 @@ CREATE TABLE IF NOT EXISTS `orders` (
     CONSTRAINT `fk_orders_confirmed_by` FOREIGN KEY (`confirmed_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE IF NOT EXISTS `order_items` (
+CREATE TABLE `order_items` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `order_id` BIGINT NOT NULL,
     `food_id` BIGINT NOT NULL,
