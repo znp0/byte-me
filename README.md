@@ -72,15 +72,17 @@ python3 -m venv .venv
 ### Bước 2: Khởi chạy hệ thống
 
 #### Cách 1: Sử dụng Docker Compose (Khuyên dùng)
+> Backend tự động chạy **Flyway** migration để khởi tạo/nâng cấp schema MySQL rồi kiểm tra khớp entity bằng Hibernate `ddl-auto: validate` khi khởi động.
+
 ```sh
 # Chuẩn bị bản sao khóa phân quyền cho container Docker
 python scripts/prepare-docker-keys.py
 
-# Khởi chạy MySQL và Backend
+# Khởi chạy MySQL và Backend (chờ backend tạo xong bảng qua Flyway, health = UP)
 docker compose up --build -d
 
-# Nạp dữ liệu mẫu vào MySQL (chạy một lần)
-docker compose exec mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" < /opt/byteme/seed.sql'
+# Nạp dữ liệu mẫu vào MySQL sau khi backend đã khởi tạo xong bảng (chạy một lần)
+docker compose exec mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USER" "$MYSQL_DATABASE" < /opt/byteme/seed.sql'
 ```
 
 #### Cách 2: Chạy trực tiếp trên máy host (Local JVM)
@@ -88,7 +90,7 @@ docker compose exec mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYS
    ```sh
    docker compose up mysql -d
    ```
-2. Khởi chạy backend qua Maven Wrapper:
+2. Khởi chạy backend qua Maven Wrapper (Flyway tự động migrate bảng khi app khởi động):
    - **Linux / macOS**:
      ```sh
      DB_URL=jdbc:mysql://localhost:3306/starter DB_USERNAME=starter DB_PASSWORD=local-development-only ./mvnw spring-boot:run
@@ -207,6 +209,6 @@ Client không gửi danh sách món hay đơn giá; hệ thống tự đọc t�
 | Tài liệu | Đường dẫn | Nội dung chính |
 | :--- | :--- | :--- |
 | **Kiến trúc hệ thống** | [docs/architecture-single-restaurant.md](docs/architecture-single-restaurant.md) | Phân tầng theo nhiệm vụ, sequence diagrams tạo đơn & hủy đơn, quy tắc transaction |
-| **Thiết kế CSDL** | [docs/database-design.md](docs/database-design.md) | Schema 7 bảng MySQL, khóa ngoại, chỉ mục, snapshot giá và múi giờ UTC |
+| **Thiết kế CSDL** | [docs/database-design.md](docs/database-design.md) | Migration Flyway theo phiên bản, `CHECK` constraints MySQL, khóa ngoại, snapshot giá và UTC |
 | **Đặc tả Use Cases** | [docs/Project KTPM.md](<docs/Project KTPM.md>) | Đặc tả chi tiết 18 use cases (UC01–UC18), actors, điều kiện tiên quyết và mã lỗi |
 | **Báo cáo Bảo mật** | [docs/security-report.md](docs/security-report.md) | Kết quả quét lỗ hổng OWASP ZAP và kiểm thử phân quyền BOLA |

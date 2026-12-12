@@ -1,12 +1,9 @@
 # Database ByteMe
 
 MySQL 8.4/InnoDB cho [UC01–UC18](Project%20KTPM.md), phục vụ một nhà hàng.
-Schema được tạo trực tiếp bằng SQL; dữ liệu mẫu là một script riêng, tùy chọn.
+Schema được quản lý theo phiên bản bằng **Flyway** ([V1__baseline_schema.sql](../src/main/resources/db/migration/V1__baseline_schema.sql), [V2__add_data_integrity_constraints.sql](../src/main/resources/db/migration/V2__add_data_integrity_constraints.sql)), Hibernate bật `ddl-auto: validate` để phát hiện lệch cấu trúc khi khởi động; dữ liệu mẫu là một script riêng, tùy chọn.
 
-Phase 1 dùng schema tối giản: khóa chính, `NOT NULL`, giá trị mặc định, FK và
-một số UNIQUE cần cho nghiệp vụ. Các bảng Food/Cart/Order không có CHECK, cột
-generated, cột `version`, view hay index tối ưu; quy tắc dữ liệu do tầng service
-và Bean Validation kiểm tra. Bảng `users` của Auth giữ nguyên định nghĩa.
+Schema hiện sử dụng khóa chính, `NOT NULL`, giá trị mặc định, FK, UNIQUE cần cho nghiệp vụ và các ràng buộc `CHECK` trong MySQL trên `users`, `categories`, `foods`, `cart_items`, `orders`, `order_items` (không dùng cột generated hay view `order_totals`). Quy tắc luồng trạng thái, giữ/hoàn kho và kiểm tra đầu vào REST vẫn được thực thi song song ở tầng service và Bean Validation.
 
 ## Bảng và quan hệ
 
@@ -35,7 +32,7 @@ FK cho phép tạo header đơn trước chi tiết. Một đơn hợp lệ ph�
 | `orders` | FK chủ đơn/người xác nhận; loại đơn, thông tin bàn/giao hàng, phương thức, trạng thái và thời gian |
 | `order_items` | FK đơn/món; snapshot tên, đơn giá, số lượng; unique `(order_id, food_id)` |
 
-Định nghĩa đầy đủ: [schema.sql](../src/main/resources/db/schema.sql).
+Định nghĩa đầy đủ: [V1__baseline_schema.sql](../src/main/resources/db/migration/V1__baseline_schema.sql) và [V2__add_data_integrity_constraints.sql](../src/main/resources/db/migration/V2__add_data_integrity_constraints.sql).
 
 ## Quy tắc dữ liệu
 
@@ -43,8 +40,7 @@ FK cho phép tạo header đơn trước chi tiết. Một đơn hợp lệ ph�
   có phân biệt dấu. Với món, `FoodService` bỏ khoảng trắng đầu/cuối trước khi lưu và
   kiểm tra trùng tên (`existsByName`); danh mục chỉ được nạp từ `seed.sql`. Một món thuộc một danh mục và có một giá dùng cho
   cả hai loại đơn.
-- Giá > 0 và tồn kho ≥ 0 khi Admin tạo/sửa món được Bean Validation kiểm tra
-  (`@Positive`, `@Min(0)`), database không có CHECK tương ứng.
+- Giá > 0 và tồn kho ≥ 0 được kiểm tra ở cả Bean Validation (`@Positive`, `@Min(0)`) khi Admin tạo/sửa món lẫn `CHECK` trong MySQL (`ck_foods_price`, `ck_foods_stock`, `ck_foods_status`, `ck_foods_name`). Số lượng giỏ/đơn > 0 và đơn giá snapshot > 0 cũng được chặn ở cả hai tầng (`ck_cart_items_quantity`, `ck_order_items_quantity`, `ck_order_items_price`, `ck_order_items_name`).
 - `stock_quantity` là số suất còn có thể đặt, do Admin cập nhật. `ACTIVE` nhưng
   tồn kho bằng 0 nghĩa là đang bán nhưng hết suất. Thêm vào giỏ chưa giữ hàng;
   checkout trừ kho, hủy hợp lệ hoàn kho.
@@ -67,8 +63,7 @@ GROUP BY o.id, o.status;
 
 ## Hình thức phục vụ
 
-`order_type` bắt buộc ghi rõ, không có default. `OrderService` kiểm tra các tổ hợp sau
-(database không có CHECK):
+`order_type` bắt buộc ghi rõ, không có default. Cả `OrderService` lẫn `CHECK` trong MySQL (`ck_orders_type`, `ck_orders_payment_method`, `ck_orders_type_payment`, `ck_orders_fulfillment`) đều kiểm tra các tổ hợp sau:
 
 | Loại đơn | Thông tin bắt buộc | Trường phải null | Thanh toán |
 | --- | --- | --- | --- |
@@ -92,7 +87,7 @@ Luồng chung: `PENDING → CONFIRMED → PROCESSING`.
 | `CANCELLED` | Cả hai null hoặc cùng có giá trị | Bắt buộc | Null |
 
 Các mốc không trước `created_at`; hủy/hoàn thành không trước xác nhận nếu có.
-`OrderService` gán các mốc và kiểm tra bước chuyển; database không tự kiểm tra.
+`OrderService` gán các mốc và kiểm tra bước chuyển; MySQL `CHECK` (`ck_orders_status`, `ck_orders_type_status`, `ck_orders_confirmation_pair`, `ck_orders_terminal_timestamps`, `ck_orders_status_timestamps`) bảo vệ tính hợp lệ của trạng thái, cặp xác nhận và nullability của các mốc thời gian ngay tại tầng dữ liệu (còn thứ tự bước chuyển, quyền và thứ tự thời gian theo đồng hồ ứng dụng do `OrderService` kiểm tra).
 Khách chỉ hủy `PENDING`; nhân viên có thể hủy `PENDING`/`CONFIRMED`/`PROCESSING`.
 Đơn hủy sau xác nhận giữ thông tin xác nhận.
 
@@ -124,16 +119,23 @@ Phase 1 không khóa hàng (`SELECT … FOR UPDATE`) và không dùng khóa lạ
 
 Các điểm này để dành cho phase 2 và là mục tiêu đo trước/sau cải tiến.
 
-## Khởi tạo và dữ liệu mẫu
+## Khởi tạo, nâng cấp (Flyway) và dữ liệu mẫu
 
 [seed.sql](../src/main/resources/db/seed.sql) nạp 8 tài khoản, 6 danh mục, 18 món, 5 giỏ, 6 dòng giỏ,
 8 đơn và 16 chi tiết. Có cả hai loại đơn và đủ sáu trạng thái.
 Mật khẩu mẫu `ByteMeDemo!2026`, lưu BCrypt. Các đơn lịch sử có snapshot giá cũ.
 
-Docker khởi tạo schema khi MySQL tạo volume mới. Với database có sẵn, có thể
-chạy `schema.sql` bằng MySQL client: script tạo bảng còn thiếu, không tự
-thay đổi cấu trúc bảng đã tồn tại (database tạo từ schema cũ cần tạo lại volume). Thay đổi cấu trúc sau này dùng SQL thủ công.
-Seed chạy trong một giao dịch, chỉ dùng cho database rỗng: chạy lại sẽ lỗi trùng khóa
-chính và không nạp thêm gì. Seed không tự nạp khi backend khởi động. Xem lệnh nạp seed trong [README](../README.md).
+Mọi môi trường (**Docker Compose**, **Local JVM**, **Testcontainers** và **Kaggle**) đều dùng chung một bộ migration Flyway trong `src/main/resources/db/migration/` (tự chạy khi backend khởi động, trước bước `hibernate.ddl-auto: validate`):
+- **Cài mới (database rỗng):** Flyway chạy lần lượt `V1__baseline_schema.sql` (tạo 7 bảng nền Pha 1) rồi `V2__add_data_integrity_constraints.sql` (thêm các ràng buộc `CHECK`), và ghi lịch sử vào `flyway_schema_history`.
+- **Nâng cấp database Pha 1 đã có dữ liệu:** Với `spring.flyway.baseline-on-migrate: true` và `baseline-version: 1`, Flyway tự đánh dấu schema hiện hữu là baseline `V1` (không chạy lại `CREATE TABLE`) rồi chỉ áp tiếp `V2`, giữ nguyên dữ liệu, snapshot đơn hàng và tổng tiền.
+- **Rà soát dữ liệu cũ trước khi nâng cấp lên `V2`:** Nếu database Pha 1 từng có dữ liệu vi phạm (ví dụ tồn kho âm hoặc số lượng ≤ 0), `V2` sẽ dừng ngay với lỗi MySQL `3819` (`Check constraint ... is violated`). Cần rà trước bằng SQL:
 
-Chạy `./mvnw test` (cần Docker) để kiểm tra trên MySQL riêng qua Testcontainers.
+```sql
+SELECT id, name, price, stock_quantity, status FROM foods WHERE price <= 0 OR stock_quantity < 0 OR CHAR_LENGTH(TRIM(name)) = 0 OR status NOT IN ('ACTIVE', 'INACTIVE');
+SELECT id, cart_id, food_id, quantity FROM cart_items WHERE quantity <= 0;
+SELECT id, order_id, food_name, unit_price, quantity FROM order_items WHERE unit_price <= 0 OR quantity <= 0 OR CHAR_LENGTH(TRIM(food_name)) = 0;
+```
+
+Seed chạy trong một giao dịch, chỉ dùng cho database rỗng và không tự nạp khi backend khởi động: chờ backend/Flyway tạo xong bảng (endpoint `/actuator/health` trả `UP`) rồi mới nạp `seed.sql` (chạy lại lần hai sẽ lỗi trùng khóa chính và rollback). Xem lệnh nạp seed trong [README](../README.md).
+
+Chạy `./mvnw test` (cần Docker) để kiểm tra cả cài mới, nâng cấp từ schema Pha 1, phát hiện lệch schema (`ddl-auto: validate`) và ràng buộc dữ liệu trên MySQL 8.4 qua Testcontainers.
