@@ -162,7 +162,35 @@ class OrderWebTest {
                     .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
                     .andExpect(jsonPath("$.path").value("/api/orders"))
                     .andExpect(header().string("Cache-Control", "no-store"));
+
+            doThrow(error).when(service).cancel(4L, 1001L);
+            http.perform(delete("/api/orders/1001").header("Authorization", "Bearer customer"))
+                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(jsonPath("$.path").value("/api/orders/1001"))
+                    .andExpect(header().string("Cache-Control", "no-store"));
+
+            doThrow(error).when(service).confirm(2L, 1001L);
+            http.perform(post("/api/orders/1001/confirm").header("Authorization", "Bearer employee"))
+                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(jsonPath("$.path").value("/api/orders/1001/confirm"))
+                    .andExpect(header().string("Cache-Control", "no-store"));
+
+            doThrow(error).when(service).updateStatus(2L, 1001L, OrderStatus.CANCELLED);
+            http.perform(put("/api/orders/1001/status").header("Authorization", "Bearer employee")
+                    .contentType("application/json").content("{\"status\":\"CANCELLED\"}"))
+                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(jsonPath("$.path").value("/api/orders/1001/status"))
+                    .andExpect(header().string("Cache-Control", "no-store"));
         }
+    }
+
+    @Test void stockOverflowOnCancelReturns409() throws Exception {
+        doThrow(BusinessException.conflict("STOCK_OVERFLOW", "Vượt giới hạn tồn kho."))
+                .when(service).cancel(4L, 1001L);
+        http.perform(delete("/api/orders/1001").header("Authorization", "Bearer customer"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STOCK_OVERFLOW"))
+                .andExpect(jsonPath("$.path").value("/api/orders/1001"))
+                .andExpect(header().string("Cache-Control", "no-store"));
     }
 
     @Test void numericEnumsAre400AndNeverReachService() throws Exception {

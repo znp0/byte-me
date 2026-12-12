@@ -1,5 +1,19 @@
 package org.example;
 
+import static org.example.OrderServiceTest.CUSTOMER;
+import static org.example.OrderServiceTest.EMPLOYEE;
+import static org.example.OrderServiceTest.assertCode;
+import static org.example.OrderServiceTest.dineIn;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doAnswer;
+
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -8,9 +22,25 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+
+import org.example.common.BusinessException;
+import org.example.dto.AddToCartRequest;
+import org.example.dto.CreateOrderRequest;
+import org.example.dto.UpdateCartItemRequest;
+import org.example.entity.Order;
+import org.example.entity.OrderStatus;
+import org.example.entity.OrderType;
+import org.example.entity.PaymentMethod;
+import org.example.repository.OrderRepository;
+import org.example.service.CartService;
+import org.example.service.FoodService;
+import org.example.service.OrderService;
+import org.example.shared.api.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,45 +54,41 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.example.dto.AddToCartRequest;
-import org.example.dto.UpdateCartItemRequest;
-import org.example.service.CartService;
-import org.example.common.BusinessException;
-import org.example.dto.CreateOrderRequest;
-import org.example.entity.*;
-import org.example.service.OrderService;
-import org.example.shared.api.Role;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import static org.example.OrderServiceTest.CUSTOMER;
-import static org.example.OrderServiceTest.EMPLOYEE;
-import static org.example.OrderServiceTest.assertCode;
-import static org.example.OrderServiceTest.dineIn;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
 @Testcontainers
 class OrderIntegrationTest {
-    @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
+    @Container
+    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
             .withDatabaseName("order_integration").withInitScript("db/schema.sql");
 
-    @DynamicPropertySource static void database(DynamicPropertyRegistry properties) {
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry properties) {
         properties.add("spring.datasource.url", MYSQL::getJdbcUrl);
         properties.add("spring.datasource.username", MYSQL::getUsername);
         properties.add("spring.datasource.password", MYSQL::getPassword);
         TestAuthKeys.register(properties);
     }
 
-    @Autowired JdbcTemplate db;
-    @Autowired OrderService service;
-    @Autowired TransactionTemplate transactions;
-    @MockitoSpyBean CartService carts;
+    @Autowired
+    JdbcTemplate db;
+    @Autowired
+    OrderService service;
+    @Autowired
+    OrderRepository orderRepository;
+    @Autowired
+    FoodService foodService;
+    @Autowired
+    TransactionTemplate transactions;
+    @MockitoSpyBean
+    CartService carts;
 
-    @BeforeEach void seed() {
+    @BeforeEach
+    void seed() {
         for (String table : List.of("order_items", "orders", "cart_items", "carts", "foods", "categories", "users"))
             db.update("DELETE FROM " + table);
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
@@ -73,7 +99,8 @@ class OrderIntegrationTest {
         return AopTestUtils.getUltimateTargetObject(carts);
     }
 
-    @Test void checkoutPersistsSnapshotsUpdatesStockAndClearsCart() {
+    @Test
+    void checkoutPersistsSnapshotsUpdatesStockAndClearsCart() {
         int originalStock = stock(1);
         var order = service.create(CUSTOMER, dineIn());
         assertEquals(OrderStatus.PENDING, order.status());
@@ -85,7 +112,8 @@ class OrderIntegrationTest {
         assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM cart_items WHERE cart_id = 1", Integer.class));
         assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM carts WHERE id = 1", Integer.class));
         assertEquals(0, order.totalAmount().compareTo(total(order.id())));
-        assertEquals("DINE_IN", db.queryForObject("SELECT order_type FROM orders WHERE id = ?", String.class, order.id()));
+        assertEquals("DINE_IN",
+                db.queryForObject("SELECT order_type FROM orders WHERE id = ?", String.class, order.id()));
         db.update("UPDATE foods SET name = 'Tên mới sau checkout', price = price + 1000 WHERE id = 1");
         var read = service.get(CUSTOMER, Role.CUSTOMER, order.id());
         assertEquals(order.items(), read.items());
@@ -144,25 +172,8 @@ class OrderIntegrationTest {
         }
     }
 
-    private static List<String> race(Callable<String> first, Callable<String> second) throws Exception {
-        var start = new CyclicBarrier(2);
-        var workers = Executors.newFixedThreadPool(2);
-        try {
-            var a = workers.submit(() -> {
-                start.await(10, TimeUnit.SECONDS);
-                return first.call();
-            });
-            var b = workers.submit(() -> {
-                start.await(10, TimeUnit.SECONDS);
-                return second.call();
-            });
-            return List.of(a.get(20, TimeUnit.SECONDS), b.get(20, TimeUnit.SECONDS));
-        } finally {
-            workers.shutdownNow();
-        }
-    }
-
-    @Test void timestampsAreStoredAsUtcWallClock() {
+    @Test
+    void timestampsAreStoredAsUtcWallClock() {
         assertEquals("+00:00", db.queryForObject("SELECT @@session.time_zone", String.class));
         var order = service.create(CUSTOMER, dineIn());
         var stored = db.queryForObject("SELECT created_at FROM orders WHERE id = ?", LocalDateTime.class, order.id());
@@ -170,11 +181,13 @@ class OrderIntegrationTest {
         assertTrue(Duration.between(stored.toInstant(ZoneOffset.UTC), Instant.now()).abs().toMinutes() < 2,
                 "created_at phải là giờ UTC hiện tại, không lệch theo múi giờ JVM");
         var confirmed = service.confirm(EMPLOYEE, order.id());
-        var confirmedAt = db.queryForObject("SELECT confirmed_at FROM orders WHERE id = ?", LocalDateTime.class, order.id());
+        var confirmedAt = db.queryForObject("SELECT confirmed_at FROM orders WHERE id = ?", LocalDateTime.class,
+                order.id());
         assertEquals(confirmed.confirmedAt(), confirmedAt.toInstant(ZoneOffset.UTC));
     }
 
-    @Test void cartClearFailureRollsBackHeaderItemsStockAndCart() {
+    @Test
+    void cartClearFailureRollsBackHeaderItemsStockAndCart() {
         int originalStock = stock(1);
         int originalCartItems = db.queryForObject("SELECT COUNT(*) FROM cart_items WHERE cart_id = 1", Integer.class);
         doAnswer(call -> {
@@ -185,10 +198,12 @@ class OrderIntegrationTest {
         assertEquals(8, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
         assertEquals(16, db.queryForObject("SELECT COUNT(*) FROM order_items", Integer.class));
         assertEquals(originalStock, stock(1));
-        assertEquals(originalCartItems, db.queryForObject("SELECT COUNT(*) FROM cart_items WHERE cart_id = 1", Integer.class));
+        assertEquals(originalCartItems,
+                db.queryForObject("SELECT COUNT(*) FROM cart_items WHERE cart_id = 1", Integer.class));
     }
 
-    @Test void unavailableOrMissingFoodRollsBackEarlierReservations() {
+    @Test
+    void unavailableOrMissingFoodRollsBackEarlierReservations() {
         int stock1 = stock(1);
         db.update("UPDATE foods SET status = 'INACTIVE' WHERE id = 14");
         assertCode("FOOD_UNAVAILABLE", () -> service.create(CUSTOMER, dineIn()));
@@ -201,18 +216,21 @@ class OrderIntegrationTest {
         assertEquals(8, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
     }
 
-    @Test void customerScopeEmployeeFiltersAndBothServingFlowsUseRealMysql() {
+    @Test
+    void customerScopeEmployeeFiltersAndBothServingFlowsUseRealMysql() {
         var own = service.list(CUSTOMER, Role.CUSTOMER, null, null, 0, 20);
         assertTrue(own.content().stream().allMatch(order -> order.userId() == 4));
-        assertEquals(db.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = 4", Long.class), own.totalElements());
+        assertEquals(db.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = 4", Long.class),
+                own.totalElements());
         assertEquals(own.totalElements(), own.content().size());
         var newestFirst = own.content().stream().map(order -> order.createdAt()).toList();
         assertEquals(newestFirst.stream().sorted(java.util.Comparator.reverseOrder()).toList(), newestFirst);
         var active = service.list(EMPLOYEE, Role.EMPLOYEE, null, null, 0, 20);
         assertEquals(5, active.totalElements());
-        assertTrue(active.content().stream().noneMatch(order ->
-                order.status() == OrderStatus.COMPLETED || order.status() == OrderStatus.CANCELLED));
-        assertTrue(service.list(EMPLOYEE, Role.EMPLOYEE, OrderStatus.SHIPPING, OrderType.DINE_IN, 0, 20).content().isEmpty());
+        assertTrue(active.content().stream().noneMatch(
+                order -> order.status() == OrderStatus.COMPLETED || order.status() == OrderStatus.CANCELLED));
+        assertTrue(service.list(EMPLOYEE, Role.EMPLOYEE, OrderStatus.SHIPPING, OrderType.DINE_IN, 0, 20).content()
+                .isEmpty());
         assertTrue(service.list(EMPLOYEE, Role.EMPLOYEE, null, OrderType.DELIVERY, 0, 20).content().stream()
                 .allMatch(order -> order.orderType() == OrderType.DELIVERY));
         var page = service.list(CUSTOMER, Role.CUSTOMER, null, null, 0, 1);
@@ -234,7 +252,8 @@ class OrderIntegrationTest {
         assertEquals(2L, db.queryForObject("SELECT confirmed_by FROM orders WHERE id = 1008", Long.class));
     }
 
-    @Test void employeeCancellationKeepsConfirmationAndRollsBackIfSavingFails() {
+    @Test
+    void employeeCancellationKeepsConfirmationAndRollsBackIfSavingFails() {
         int originalStock = stock(13);
         var cancelled = service.updateStatus(EMPLOYEE, 1003, OrderStatus.CANCELLED);
         assertEquals(OrderStatus.CANCELLED, cancelled.status());
@@ -251,7 +270,8 @@ class OrderIntegrationTest {
         assertEquals(OrderStatus.PENDING, service.get(CUSTOMER, Role.CUSTOMER, 1001).status());
     }
 
-    @Test void cancellationRestoresStockOfFoodThatStoppedSelling() {
+    @Test
+    void cancellationRestoresStockOfFoodThatStoppedSelling() {
         int originalStock = stock(1);
         db.update("UPDATE foods SET status = 'INACTIVE' WHERE id = 1");
         service.cancel(CUSTOMER, 1001);
@@ -259,7 +279,8 @@ class OrderIntegrationTest {
         assertEquals("CANCELLED", db.queryForObject("SELECT status FROM orders WHERE id = 1001", String.class));
     }
 
-    @Test void missingOrEmptyCartsDoNotCreateOrders() {
+    @Test
+    void missingOrEmptyCartsDoNotCreateOrders() {
         db.update("DELETE FROM carts WHERE user_id = 6");
         assertCode("EMPTY_CART", () -> service.create(6, dineIn()));
         assertEquals(0, cartRows(6));
@@ -268,7 +289,8 @@ class OrderIntegrationTest {
         assertEquals(8, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
     }
 
-    @Test void userWithoutCartSeesEmptyCartAndReadsDoNotInsertRows() {
+    @Test
+    void userWithoutCartSeesEmptyCartAndReadsDoNotInsertRows() {
         db.update("DELETE FROM carts WHERE user_id = 6");
         var cart = carts.getCart(6L);
         assertNull(cart.id());
@@ -285,7 +307,8 @@ class OrderIntegrationTest {
         assertEquals(1, cartRows(6));
     }
 
-    @Test void cartCrudFeedsDeliveryCheckoutAndProtectsOtherOwners() {
+    @Test
+    void cartCrudFeedsDeliveryCheckoutAndProtectsOtherOwners() {
         var cart = carts.addToCart(4L, add(5, 2));
         var tea = cart.items().stream().filter(item -> item.food().id() == 5).findFirst().orElseThrow();
         assertNotNull(tea.id());
@@ -307,16 +330,21 @@ class OrderIntegrationTest {
         assertEquals(3, carts.getCart(5L).items().size());
     }
 
-    @Test void cartShowsFoodThatStoppedSellingButCannotAddIt() {
+    @Test
+    void cartShowsFoodThatStoppedSellingButCannotAddIt() {
         db.update("UPDATE foods SET status = 'INACTIVE' WHERE id = 2");
         var item = carts.getCart(4L).items().stream().filter(i -> i.food().id() == 2).findFirst().orElseThrow();
         assertEquals("INACTIVE", item.food().status());
-        assertEquals("FOOD_UNAVAILABLE", assertThrows(BusinessException.class, () -> carts.addToCart(4L, add(2, 1))).code());
-        assertEquals("FOOD_NOT_FOUND", assertThrows(BusinessException.class, () -> carts.addToCart(4L, add(999, 1))).code());
-        assertEquals(1, db.queryForObject("SELECT quantity FROM cart_items WHERE cart_id = 1 AND food_id = 2", Integer.class));
+        assertEquals("FOOD_UNAVAILABLE",
+                assertThrows(BusinessException.class, () -> carts.addToCart(4L, add(2, 1))).code());
+        assertEquals("FOOD_NOT_FOUND",
+                assertThrows(BusinessException.class, () -> carts.addToCart(4L, add(999, 1))).code());
+        assertEquals(1,
+                db.queryForObject("SELECT quantity FROM cart_items WHERE cart_id = 1 AND food_id = 2", Integer.class));
     }
 
-    @Test void cartTimestampsComeFromMysql() {
+    @Test
+    void cartTimestampsComeFromMysql() {
         db.update("DELETE FROM carts WHERE user_id = 6");
         carts.addToCart(6L, add(5, 1));
         var item = carts.getCart(6L).items().getFirst();
@@ -332,14 +360,271 @@ class OrderIntegrationTest {
                 FROM cart_items ci JOIN carts c ON c.id = ci.cart_id WHERE c.user_id = 6""", Boolean.class));
     }
 
-    @Test void quantityOverflowDoesNotChangeCart() {
+    @Test
+    void quantityOverflowDoesNotChangeCart() {
         db.update("UPDATE cart_items SET quantity = ? WHERE id = 1", Integer.MAX_VALUE);
         var error = assertThrows(BusinessException.class, () -> carts.addToCart(4L, add(1, 1)));
         assertEquals(BusinessException.Type.INVALID, error.type());
-        assertEquals(Integer.MAX_VALUE, db.queryForObject("SELECT quantity FROM cart_items WHERE id = 1", Integer.class));
+        assertEquals(Integer.MAX_VALUE,
+                db.queryForObject("SELECT quantity FROM cart_items WHERE id = 1", Integer.class));
     }
 
-    @Test void cartWriteAndCheckoutRollBackTogether() {
+    @Test
+    void concurrentCancellationRestoresStockExactlyOnce() throws Exception {
+        int original1 = stock(1);
+        int original5 = stock(5);
+        Callable<Boolean> cancel = () -> {
+            try {
+                service.cancel(CUSTOMER, 1001);
+                return true;
+            } catch (BusinessException error) {
+                assertEquals("INVALID_ORDER_TRANSITION", error.code());
+                return false;
+            }
+        };
+        assertExactlyOneSucceeds(race(cancel, cancel));
+        assertEquals(original1 + 2, stock(1));
+        assertEquals(original5 + 2, stock(5));
+        assertEquals("CANCELLED", orderStatus(1001));
+    }
+
+    @Test
+    void concurrentCustomerCancelAndEmployeeConfirmSerializeCleanly() throws Exception {
+        int original1 = stock(1);
+        int original5 = stock(5);
+        Callable<Boolean> cancel = () -> {
+            try {
+                service.cancel(CUSTOMER, 1001);
+                return true;
+            } catch (BusinessException error) {
+                assertEquals("INVALID_ORDER_TRANSITION", error.code());
+                return false;
+            }
+        };
+        Callable<Boolean> confirm = () -> {
+            try {
+                service.confirm(EMPLOYEE, 1001);
+                return true;
+            } catch (BusinessException error) {
+                assertEquals("INVALID_ORDER_TRANSITION", error.code());
+                return false;
+            }
+        };
+        List<Boolean> results = race(cancel, confirm);
+        assertExactlyOneSucceeds(results);
+        if (results.get(0)) {
+            assertEquals("CANCELLED", orderStatus(1001));
+            assertNull(db.queryForObject("SELECT confirmed_by FROM orders WHERE id = 1001", Long.class));
+            assertNotNull(db.queryForObject("SELECT cancelled_at FROM orders WHERE id = 1001", LocalDateTime.class));
+            assertEquals(original1 + 2, stock(1));
+            assertEquals(original5 + 2, stock(5));
+        } else {
+            assertEquals("CONFIRMED", orderStatus(1001));
+            assertEquals(EMPLOYEE, db.queryForObject("SELECT confirmed_by FROM orders WHERE id = 1001", Long.class));
+            assertNotNull(db.queryForObject("SELECT confirmed_at FROM orders WHERE id = 1001", LocalDateTime.class));
+            assertNull(db.queryForObject("SELECT cancelled_at FROM orders WHERE id = 1001", LocalDateTime.class));
+            assertEquals(original1, stock(1));
+            assertEquals(original5, stock(5));
+        }
+    }
+
+    @Test
+    void concurrentEmployeeStatusUpdatesNeverOverwriteEachOther() throws Exception {
+        int original13 = stock(13);
+        int original17 = stock(17);
+        Callable<Boolean> moveToCompleted = () -> {
+            try {
+                service.updateStatus(2L, 1003, OrderStatus.COMPLETED);
+                return true;
+            } catch (BusinessException error) {
+                assertEquals("INVALID_ORDER_TRANSITION", error.code());
+                return false;
+            }
+        };
+        Callable<Boolean> moveToCancelled = () -> {
+            try {
+                service.updateStatus(3L, 1003, OrderStatus.CANCELLED);
+                return true;
+            } catch (BusinessException error) {
+                assertEquals("INVALID_ORDER_TRANSITION", error.code());
+                return false;
+            }
+        };
+        List<Boolean> results = race(moveToCompleted, moveToCancelled);
+        assertExactlyOneSucceeds(results);
+        if (results.get(0)) {
+            assertEquals("COMPLETED", orderStatus(1003));
+            assertNotNull(db.queryForObject("SELECT completed_at FROM orders WHERE id = 1003", LocalDateTime.class));
+            assertNull(db.queryForObject("SELECT cancelled_at FROM orders WHERE id = 1003", LocalDateTime.class));
+            assertEquals(original13, stock(13));
+            assertEquals(original17, stock(17));
+        } else {
+            assertEquals("CANCELLED", orderStatus(1003));
+            assertNotNull(db.queryForObject("SELECT cancelled_at FROM orders WHERE id = 1003", LocalDateTime.class));
+            assertNull(db.queryForObject("SELECT completed_at FROM orders WHERE id = 1003", LocalDateTime.class));
+            assertEquals(original13 + 2, stock(13));
+            assertEquals(original17 + 2, stock(17));
+        }
+    }
+
+    @Test
+    void concurrentEmployeeConfirmRecordsSingleConfirmer() throws Exception {
+        int original1 = stock(1);
+        int original5 = stock(5);
+        Callable<Boolean> confirmByEmployee2 = () -> {
+            try {
+                service.confirm(2L, 1001);
+                return true;
+            } catch (BusinessException error) {
+                assertEquals("INVALID_ORDER_TRANSITION", error.code());
+                return false;
+            }
+        };
+        Callable<Boolean> confirmByEmployee3 = () -> {
+            try {
+                service.confirm(3L, 1001);
+                return true;
+            } catch (BusinessException error) {
+                assertEquals("INVALID_ORDER_TRANSITION", error.code());
+                return false;
+            }
+        };
+        List<Boolean> results = race(confirmByEmployee2, confirmByEmployee3);
+        assertExactlyOneSucceeds(results);
+        long expectedConfirmer = results.get(0) ? 2L : 3L;
+        assertEquals("CONFIRMED", orderStatus(1001));
+        assertEquals(expectedConfirmer,
+                db.queryForObject("SELECT confirmed_by FROM orders WHERE id = 1001", Long.class));
+        assertNotNull(db.queryForObject("SELECT confirmed_at FROM orders WHERE id = 1001", LocalDateTime.class));
+        assertEquals(original1, stock(1));
+        assertEquals(original5, stock(5));
+    }
+
+    @Test
+    void secondStatusChangeWaitsForOrderLockAndReadsCommittedState() throws Exception {
+        int original1 = stock(1);
+        int original5 = stock(5);
+        var locked = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var started = new CountDownLatch(1);
+        var finished = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var locker = pool.submit(() -> transactions.executeWithoutResult(status -> {
+                Order lockedOrder = orderRepository.lockById(1001L).orElseThrow();
+                locked.countDown();
+                try {
+                    assertTrue(release.await(10, TimeUnit.SECONDS));
+                } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(error);
+                }
+                Instant now = Instant.now();
+                lockedOrder.setStatus(OrderStatus.CONFIRMED);
+                lockedOrder.setConfirmedBy(EMPLOYEE);
+                lockedOrder.setConfirmedAt(now);
+                lockedOrder.setUpdatedAt(now);
+            }));
+            try {
+                assertTrue(locked.await(5, TimeUnit.SECONDS));
+                var cancelFuture = pool.submit(() -> {
+                    started.countDown();
+                    try {
+                        return service.cancel(CUSTOMER, 1001);
+                    } finally {
+                        finished.countDown();
+                    }
+                });
+                assertTrue(started.await(5, TimeUnit.SECONDS));
+                assertFalse(finished.await(250, TimeUnit.MILLISECONDS));
+                release.countDown();
+                locker.get(15, TimeUnit.SECONDS);
+                var thrown = assertThrows(ExecutionException.class, () -> cancelFuture.get(15, TimeUnit.SECONDS));
+                var business = assertInstanceOf(BusinessException.class, thrown.getCause());
+                assertEquals("INVALID_ORDER_TRANSITION", business.code());
+                assertEquals("CONFIRMED", orderStatus(1001));
+                assertEquals(original1, stock(1));
+                assertEquals(original5, stock(5));
+            } finally {
+                release.countDown();
+            }
+        }
+    }
+
+    @Test
+    void concurrentCancellationsWithOppositeItemOrderDoNotDeadlock() throws Exception {
+        db.update("DELETE FROM order_items WHERE order_id = 1008");
+        db.update(
+                "INSERT INTO order_items (order_id, food_id, food_name, unit_price, quantity) VALUES (1008, 5, 'Trà đào', 25000.00, 3)");
+        db.update(
+                "INSERT INTO order_items (order_id, food_id, food_name, unit_price, quantity) VALUES (1008, 1, 'Phở bò tái', 65000.00, 4)");
+        int original1 = stock(1);
+        int original5 = stock(5);
+
+        List<OrderStatus> results = race(
+                () -> service.updateStatus(EMPLOYEE, 1001, OrderStatus.CANCELLED).status(),
+                () -> service.updateStatus(EMPLOYEE, 1008, OrderStatus.CANCELLED).status());
+
+        assertEquals(List.of(OrderStatus.CANCELLED, OrderStatus.CANCELLED), results);
+        assertEquals("CANCELLED", orderStatus(1001));
+        assertEquals("CANCELLED", orderStatus(1008));
+        assertEquals(original1 + 6, stock(1));
+        assertEquals(original5 + 5, stock(5));
+    }
+
+    @Test
+    void concurrentCancelAndAdminFoodUpdatePreserveRestoredStock() throws Exception {
+        int original1 = stock(1);
+        var locked = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var started = new CountDownLatch(1);
+        var finished = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var cancelTx = pool.submit(() -> transactions.executeWithoutResult(status -> {
+                service.cancel(CUSTOMER, 1001);
+                locked.countDown();
+                try {
+                    assertTrue(release.await(10, TimeUnit.SECONDS));
+                } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(error);
+                }
+            }));
+            try {
+                assertTrue(locked.await(5, TimeUnit.SECONDS));
+                var deleteFuture = pool.submit(() -> {
+                    started.countDown();
+                    try {
+                        foodService.deleteFood(1L);
+                    } finally {
+                        finished.countDown();
+                    }
+                });
+                assertTrue(started.await(5, TimeUnit.SECONDS));
+                assertFalse(finished.await(250, TimeUnit.MILLISECONDS));
+                release.countDown();
+                cancelTx.get(15, TimeUnit.SECONDS);
+                deleteFuture.get(15, TimeUnit.SECONDS);
+                assertEquals("INACTIVE", db.queryForObject("SELECT status FROM foods WHERE id = 1", String.class));
+                assertEquals(original1 + 2, stock(1));
+            } finally {
+                release.countDown();
+            }
+        }
+    }
+
+    @Test
+    void releaseStockOverflowRollsBackEntireCancellation() {
+        int original1 = stock(1);
+        db.update("UPDATE foods SET stock_quantity = ? WHERE id = 5", Integer.MAX_VALUE);
+        assertCode("STOCK_OVERFLOW", () -> service.cancel(CUSTOMER, 1001));
+        assertEquals("PENDING", orderStatus(1001));
+        assertNull(db.queryForObject("SELECT cancelled_at FROM orders WHERE id = 1001", LocalDateTime.class));
+        assertEquals(original1, stock(1));
+        assertEquals(Integer.MAX_VALUE, stock(5));
+    }
+
+    @Test
+    void cartWriteAndCheckoutRollBackTogether() {
         int before = stock(5);
         assertThrows(IllegalStateException.class, () -> transactions.executeWithoutResult(status -> {
             carts.addToCart(4L, add(5, 2));
@@ -351,11 +636,39 @@ class OrderIntegrationTest {
         assertEquals(8, db.queryForObject("SELECT COUNT(*) FROM orders", Integer.class));
     }
 
+    private static <T> List<T> race(Callable<T> first, Callable<T> second) throws Exception {
+        var start = new CyclicBarrier(2);
+        var workers = Executors.newFixedThreadPool(2);
+        try {
+            var a = workers.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return first.call();
+            });
+            var b = workers.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return second.call();
+            });
+            return List.of(a.get(20, TimeUnit.SECONDS), b.get(20, TimeUnit.SECONDS));
+        } finally {
+            workers.shutdownNow();
+        }
+    }
+
+    private static void assertExactlyOneSucceeds(List<Boolean> results) {
+        assertEquals(1, results.stream().filter(ok -> ok).count(), "đúng một trong hai tác vụ thành công");
+    }
+
+    private String orderStatus(long orderId) {
+        return db.queryForObject("SELECT status FROM orders WHERE id = ?", String.class, orderId);
+    }
+
     private static AddToCartRequest add(long foodId, int quantity) {
         return new AddToCartRequest(foodId, quantity);
     }
 
-    private int stock(long id) { return db.queryForObject("SELECT stock_quantity FROM foods WHERE id = ?", Integer.class, id); }
+    private int stock(long id) {
+        return db.queryForObject("SELECT stock_quantity FROM foods WHERE id = ?", Integer.class, id);
+    }
 
     private int cartRows(long userId) {
         return db.queryForObject("SELECT COUNT(*) FROM carts WHERE user_id = ?", Integer.class, userId);

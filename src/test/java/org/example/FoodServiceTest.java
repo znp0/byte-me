@@ -41,7 +41,7 @@ class FoodServiceTest {
 
     @Test void updateWithoutStockOrStatusKeepsCurrentValues() {
         var food = food(7, 25, "INACTIVE");
-        when(foods.findById(7L)).thenReturn(Optional.of(food));
+        when(foods.findForUpdate(7L)).thenReturn(Optional.of(food));
         when(categories.existsById(1L)).thenReturn(true);
 
         var result = service.updateFood(7L, request("Phở bò"));
@@ -50,24 +50,27 @@ class FoodServiceTest {
         assertEquals("INACTIVE", result.status());
         assertEquals(new BigDecimal("50000"), result.price());
         assertEquals("Phở bò", food.getName());
+        verify(foods, never()).findById(any());
     }
 
     @Test void updateChecksFoodCategoryAndNameOfOtherFoods() {
         assertError(BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> service.updateFood(7L, request("Phở")));
-        when(foods.findById(7L)).thenReturn(Optional.of(food(7, 25, "ACTIVE")));
+        when(foods.findForUpdate(7L)).thenReturn(Optional.of(food(7, 25, "ACTIVE")));
         assertError(BusinessException.Type.NOT_FOUND, "CATEGORY_NOT_FOUND", () -> service.updateFood(7L, request(2L, "Phở")));
         when(categories.existsById(1L)).thenReturn(true);
         when(foods.existsByNameAndIdNot("Phở Gà", 7L)).thenReturn(true);
         assertError(BusinessException.Type.CONFLICT, "FOOD_NAME_CONFLICT", () -> service.updateFood(7L, request(" Phở Gà ")));
         assertEquals("Phở", service.updateFood(7L, request("Phở")).name());
+        verify(foods, never()).findById(any());
     }
 
     @Test void deleteOnlyStopsSelling() {
         var food = food(7, 25, "ACTIVE");
-        when(foods.findById(7L)).thenReturn(Optional.of(food));
+        when(foods.findForUpdate(7L)).thenReturn(Optional.of(food));
         service.deleteFood(7L);
         assertEquals("INACTIVE", food.getStatus());
         verify(foods, never()).delete(any());
+        verify(foods, never()).findById(any());
     }
 
     @Test void createUsesDefaultsAndChecksNameAcrossWholeMenu() {
@@ -116,7 +119,7 @@ class FoodServiceTest {
         assertEquals("INACTIVE", result.get(2L).status());
     }
 
-    @Test void reserveStockChecksAndDecrements() {
+    @Test void reserveStockLocksChecksAndDecrements() {
         var food = food(1, 5, "ACTIVE");
         when(foods.findForUpdate(1L)).thenReturn(Optional.of(food));
         var snapshot = service.reserveStock(1, 5);
@@ -129,6 +132,7 @@ class FoodServiceTest {
         when(foods.findForUpdate(2L)).thenReturn(Optional.of(food(2, 5, "INACTIVE")));
         assertError(BusinessException.Type.CONFLICT, "FOOD_UNAVAILABLE", () -> service.reserveStock(2, 1));
         assertError(BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> service.reserveStock(3, 1));
+        verify(foods, never()).findById(any());
     }
 
     @Test void checkoutErrorsNameTheFood() {
@@ -138,13 +142,33 @@ class FoodServiceTest {
                 assertThrows(BusinessException.class, () -> service.reserveStock(1, 1)).getMessage());
         assertEquals("Món \"Phở\" đã ngừng bán.",
                 assertThrows(BusinessException.class, () -> service.reserveStock(2, 1)).getMessage());
+        verify(foods, never()).findById(any());
     }
 
-    @Test void releaseStockRestoresEvenForInactiveFood() {
+    @Test void releaseStockLocksAndRestoresEvenForInactiveFood() {
         var food = food(2, 1, "INACTIVE");
-        when(foods.findById(2L)).thenReturn(Optional.of(food));
+        when(foods.findForUpdate(2L)).thenReturn(Optional.of(food));
         service.releaseStock(2, 3);
         assertEquals(4, food.getStockQuantity());
         assertError(BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> service.releaseStock(3, 1));
+        verify(foods, never()).findById(any());
+    }
+
+    @Test void releaseStockRejectsOverflowWithoutChangingStock() {
+        var nearLimit = food(2, Integer.MAX_VALUE - 1, "ACTIVE");
+        when(foods.findForUpdate(2L)).thenReturn(Optional.of(nearLimit));
+        assertError(BusinessException.Type.CONFLICT, "STOCK_OVERFLOW", () -> service.releaseStock(2, 2));
+        assertEquals(Integer.MAX_VALUE - 1, nearLimit.getStockQuantity());
+
+        var exactFit = food(3, Integer.MAX_VALUE - 2, "ACTIVE");
+        when(foods.findForUpdate(3L)).thenReturn(Optional.of(exactFit));
+        service.releaseStock(3, 2);
+        assertEquals(Integer.MAX_VALUE, exactFit.getStockQuantity());
+    }
+
+    @Test void releaseStockRejectsNonPositiveQuantity() {
+        assertError(BusinessException.Type.INVALID, "VALIDATION_ERROR", () -> service.releaseStock(2, 0));
+        assertError(BusinessException.Type.INVALID, "VALIDATION_ERROR", () -> service.releaseStock(2, -1));
+        verifyNoInteractions(foods);
     }
 }
