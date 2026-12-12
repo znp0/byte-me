@@ -137,6 +137,135 @@ class OrderIntegrationTest {
         assertEquals(2, statistics.getPrepareStatementCount() - before);
     }
 
+    @Test void orderListUsesCompositeIndexesAndPreservesFilteringAndOrdering(@Autowired EntityManagerFactory factory) {
+        db.update("""
+                INSERT INTO orders (
+                    id, user_id, status, order_type, table_number,
+                    recipient_name, shipping_phone, shipping_address, payment_method,
+                    confirmed_by, confirmed_at, cancelled_at, completed_at, created_at, updated_at
+                )
+                WITH RECURSIVE
+                    a(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM a WHERE n < 79),
+                    b(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM b WHERE n < 50),
+                    seq AS (SELECT a.n * 50 + b.n AS n FROM a CROSS JOIN b)
+                SELECT
+                    3000 + n,
+                    CASE WHEN n % 11 = 0 THEN 4 WHEN n % 2 = 0 THEN 5 ELSE 6 END,
+                    CASE
+                        WHEN n > 3950 THEN 'PENDING'
+                        WHEN n > 3900 THEN 'CONFIRMED'
+                        WHEN n > 3850 THEN 'PROCESSING'
+                        WHEN n > 3800 THEN 'SHIPPING'
+                        WHEN n % 9 = 0 THEN 'CANCELLED'
+                        ELSE 'COMPLETED'
+                    END,
+                    CASE WHEN n > 3800 AND n <= 3850 THEN 'DELIVERY' WHEN n % 2 = 0 THEN 'DELIVERY' ELSE 'DINE_IN' END,
+                    CASE WHEN (n > 3800 AND n <= 3850) OR n % 2 = 0 THEN NULL ELSE CONCAT('B', LPAD(1 + (n % 20), 2, '0')) END,
+                    CASE WHEN (n > 3800 AND n <= 3850) OR n % 2 = 0 THEN CONCAT('Recipient ', n) ELSE NULL END,
+                    CASE WHEN (n > 3800 AND n <= 3850) OR n % 2 = 0 THEN CONCAT('09', LPAD(n, 8, '0')) ELSE NULL END,
+                    CASE WHEN (n > 3800 AND n <= 3850) OR n % 2 = 0 THEN CONCAT('Address ', n) ELSE NULL END,
+                    CASE WHEN (n > 3800 AND n <= 3850) OR n % 2 = 0 THEN 'COD' ELSE 'CASH' END,
+                    CASE WHEN n > 3950 OR (n <= 3800 AND n % 9 = 0) THEN NULL ELSE 2 END,
+                    CASE WHEN n > 3950 OR (n <= 3800 AND n % 9 = 0) THEN NULL ELSE TIMESTAMPADD(SECOND, n * 60 + 10, '2026-01-01 00:00:00') END,
+                    CASE WHEN n <= 3800 AND n % 9 = 0 THEN TIMESTAMPADD(SECOND, n * 60 + 20, '2026-01-01 00:00:00') ELSE NULL END,
+                    CASE WHEN n <= 3800 AND n % 9 <> 0 THEN TIMESTAMPADD(SECOND, n * 60 + 30, '2026-01-01 00:00:00') ELSE NULL END,
+                    TIMESTAMPADD(SECOND, n * 60, '2026-01-01 00:00:00'),
+                    TIMESTAMPADD(SECOND, n * 60 + 30, '2026-01-01 00:00:00')
+                FROM seq
+                """);
+        db.execute("ANALYZE TABLE orders");
+
+        var statistics = factory.unwrap(SessionFactory.class).getStatistics();
+
+        // 1. Customer unfiltered listing: scoped to owner, ordered newest-first, bounded SQL count.
+        assertOrderPageMatchesSql(statistics, CUSTOMER, Role.CUSTOMER, null, null, 20,
+                "SELECT id FROM orders WHERE user_id = 4 ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = 4", Long.class));
+
+        // 2. Customer + status and Customer + orderType filters.
+        assertOrderPageMatchesSql(statistics, CUSTOMER, Role.CUSTOMER, OrderStatus.COMPLETED, null, 20,
+                "SELECT id FROM orders WHERE user_id = 4 AND status = 'COMPLETED' ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = 4 AND status = 'COMPLETED'", Long.class));
+        assertOrderPageMatchesSql(statistics, CUSTOMER, Role.CUSTOMER, OrderStatus.PENDING, null, 20,
+                "SELECT id FROM orders WHERE user_id = 4 AND status = 'PENDING' ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = 4 AND status = 'PENDING'", Long.class));
+        assertOrderPageMatchesSql(statistics, CUSTOMER, Role.CUSTOMER, null, OrderType.DELIVERY, 20,
+                "SELECT id FROM orders WHERE user_id = 4 AND order_type = 'DELIVERY' ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = 4 AND order_type = 'DELIVERY'", Long.class));
+        assertOrderPageMatchesSql(statistics, CUSTOMER, Role.CUSTOMER, OrderStatus.COMPLETED, OrderType.DELIVERY, 20,
+                "SELECT id FROM orders WHERE user_id = 4 AND status = 'COMPLETED' AND order_type = 'DELIVERY' ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = 4 AND status = 'COMPLETED' AND order_type = 'DELIVERY'", Long.class));
+
+        // 3. Employee default active queue, single status, and combined filters.
+        assertOrderPageMatchesSql(statistics, EMPLOYEE, Role.EMPLOYEE, null, null, 20,
+                "SELECT id FROM orders WHERE status IN ('PENDING','CONFIRMED','PROCESSING','SHIPPING') ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE status IN ('PENDING','CONFIRMED','PROCESSING','SHIPPING')", Long.class));
+        assertOrderPageMatchesSql(statistics, EMPLOYEE, Role.EMPLOYEE, OrderStatus.PENDING, null, 20,
+                "SELECT id FROM orders WHERE status = 'PENDING' ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE status = 'PENDING'", Long.class));
+        assertOrderPageMatchesSql(statistics, EMPLOYEE, Role.EMPLOYEE, OrderStatus.COMPLETED, null, 20,
+                "SELECT id FROM orders WHERE status = 'COMPLETED' ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE status = 'COMPLETED'", Long.class));
+        assertOrderPageMatchesSql(statistics, EMPLOYEE, Role.EMPLOYEE, null, OrderType.DELIVERY, 20,
+                "SELECT id FROM orders WHERE status IN ('PENDING','CONFIRMED','PROCESSING','SHIPPING') AND order_type = 'DELIVERY' ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE status IN ('PENDING','CONFIRMED','PROCESSING','SHIPPING') AND order_type = 'DELIVERY'", Long.class));
+        assertOrderPageMatchesSql(statistics, EMPLOYEE, Role.EMPLOYEE, OrderStatus.COMPLETED, OrderType.DELIVERY, 20,
+                "SELECT id FROM orders WHERE status = 'COMPLETED' AND order_type = 'DELIVERY' ORDER BY created_at DESC, id DESC LIMIT 20",
+                db.queryForObject("SELECT COUNT(*) FROM orders WHERE status = 'COMPLETED' AND order_type = 'DELIVERY'", Long.class));
+
+        // 4. Verify MySQL 8.4 EXPLAIN plans avoid table scans and avoid filesort on composite index paths.
+        String customerPlan = explainTree("SELECT * FROM orders WHERE user_id = 4 ORDER BY created_at DESC, id DESC LIMIT 20");
+        assertTrue(customerPlan.contains("ix_orders_user_created"), customerPlan);
+        assertFalse(customerPlan.contains("Sort:"), customerPlan);
+        assertFalse(customerPlan.contains("Table scan"), customerPlan);
+
+        String customerCountPlan = explainTree("SELECT COUNT(*) FROM orders WHERE user_id = 4");
+        assertTrue(customerCountPlan.contains("Covering index lookup"), customerCountPlan);
+        assertTrue(customerCountPlan.contains("ix_orders_user_created"), customerCountPlan);
+
+        String customerDeliveryPlan = explainTree("SELECT * FROM orders WHERE user_id = 4 AND order_type = 'DELIVERY' ORDER BY created_at DESC, id DESC LIMIT 20");
+        assertTrue(customerDeliveryPlan.contains("ix_orders_user_created"), customerDeliveryPlan);
+        assertFalse(customerDeliveryPlan.contains("Sort:"), customerDeliveryPlan);
+
+        for (String status : List.of("PENDING", "COMPLETED")) {
+            String statusPlan = explainTree("SELECT * FROM orders WHERE status = '" + status + "' ORDER BY created_at DESC, id DESC LIMIT 20");
+            assertTrue(statusPlan.contains("ix_orders_status_created"), status + ": " + statusPlan);
+            assertFalse(statusPlan.contains("Sort:"), status + ": " + statusPlan);
+            assertFalse(statusPlan.contains("Table scan"), status + ": " + statusPlan);
+        }
+
+        String pendingCountPlan = explainTree("SELECT COUNT(*) FROM orders WHERE status = 'PENDING'");
+        assertTrue(pendingCountPlan.contains("Covering index lookup"), pendingCountPlan);
+        assertTrue(pendingCountPlan.contains("ix_orders_status_created"), pendingCountPlan);
+
+        String queuePlan = explainTree("SELECT * FROM orders WHERE status IN ('PENDING','CONFIRMED','PROCESSING','SHIPPING') ORDER BY created_at DESC, id DESC LIMIT 20");
+        assertTrue(queuePlan.contains("ix_orders_status_created"), queuePlan);
+        assertFalse(queuePlan.contains("Table scan"), queuePlan);
+
+        String queueCountPlan = explainTree("SELECT COUNT(*) FROM orders WHERE status IN ('PENDING','CONFIRMED','PROCESSING','SHIPPING')");
+        assertTrue(queueCountPlan.contains("Covering index range scan"), queueCountPlan);
+        assertTrue(queueCountPlan.contains("ix_orders_status_created"), queueCountPlan);
+
+        String completedDeliveryPlan = explainTree("SELECT * FROM orders WHERE status = 'COMPLETED' AND order_type = 'DELIVERY' ORDER BY created_at DESC, id DESC LIMIT 20");
+        assertTrue(completedDeliveryPlan.contains("ix_orders_status_created"), completedDeliveryPlan);
+        assertFalse(completedDeliveryPlan.contains("Sort:"), completedDeliveryPlan);
+    }
+
+    private void assertOrderPageMatchesSql(org.hibernate.stat.Statistics statistics, long actorId, Role role,
+            OrderStatus status, OrderType type, int size, String expectedIdsSql, long expectedTotal) {
+        long before = statistics.getPrepareStatementCount();
+        var page = service.list(actorId, role, status, type, 0, size);
+        long statements = statistics.getPrepareStatementCount() - before;
+        assertTrue(statements <= 3, "Expected <= 3 SQL statements, got " + statements);
+        assertEquals(expectedTotal, page.totalElements());
+        assertEquals(db.queryForList(expectedIdsSql, Long.class),
+                page.content().stream().map(order -> order.id()).toList());
+    }
+
+    private String explainTree(String sql) {
+        return db.queryForObject("EXPLAIN FORMAT=TREE " + sql, String.class);
+    }
+
     private CartService cartTarget() {
         return AopTestUtils.getUltimateTargetObject(carts);
     }
