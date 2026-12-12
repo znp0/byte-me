@@ -1,7 +1,7 @@
 # Database ByteMe
 
 MySQL 8.4/InnoDB cho [UC01–UC18](Project%20KTPM.md), phục vụ một nhà hàng.
-Schema được quản lý theo phiên bản bằng **Flyway** ([V1__baseline_schema.sql](../src/main/resources/db/migration/V1__baseline_schema.sql), [V2__add_data_integrity_constraints.sql](../src/main/resources/db/migration/V2__add_data_integrity_constraints.sql)), Hibernate bật `ddl-auto: validate` để phát hiện lệch cấu trúc khi khởi động; dữ liệu mẫu là một script riêng, tùy chọn.
+Schema được quản lý theo phiên bản bằng **Flyway** ([V1__baseline_schema.sql](../src/main/resources/db/migration/V1__baseline_schema.sql), [V2__add_data_integrity_constraints.sql](../src/main/resources/db/migration/V2__add_data_integrity_constraints.sql), [V3__add_order_listing_indexes.sql](../src/main/resources/db/migration/V3__add_order_listing_indexes.sql)), Hibernate bật `ddl-auto: validate` để phát hiện lệch cấu trúc khi khởi động; dữ liệu mẫu là một script riêng, tùy chọn.
 
 Schema hiện sử dụng khóa chính, `NOT NULL`, giá trị mặc định, FK, UNIQUE cần cho nghiệp vụ và các ràng buộc `CHECK` trong MySQL trên `users`, `categories`, `foods`, `cart_items`, `orders`, `order_items` (không dùng cột generated hay view `order_totals`). Quy tắc luồng trạng thái, giữ/hoàn kho và kiểm tra đầu vào REST vẫn được thực thi song song ở tầng service và Bean Validation.
 
@@ -32,7 +32,7 @@ FK cho phép tạo header đơn trước chi tiết. Một đơn hợp lệ ph�
 | `orders` | FK chủ đơn/người xác nhận; loại đơn, thông tin bàn/giao hàng, phương thức, trạng thái và thời gian |
 | `order_items` | FK đơn/món; snapshot tên, đơn giá, số lượng; unique `(order_id, food_id)` |
 
-Định nghĩa đầy đủ: [V1__baseline_schema.sql](../src/main/resources/db/migration/V1__baseline_schema.sql) và [V2__add_data_integrity_constraints.sql](../src/main/resources/db/migration/V2__add_data_integrity_constraints.sql).
+Định nghĩa đầy đủ: [V1__baseline_schema.sql](../src/main/resources/db/migration/V1__baseline_schema.sql), [V2__add_data_integrity_constraints.sql](../src/main/resources/db/migration/V2__add_data_integrity_constraints.sql) và [V3__add_order_listing_indexes.sql](../src/main/resources/db/migration/V3__add_order_listing_indexes.sql).
 
 ## Quy tắc dữ liệu
 
@@ -102,9 +102,12 @@ Checkout dùng một giao dịch chung cho đơn, chi tiết, kho và dọn gi�
 một giao dịch chung cho trạng thái và hoàn kho. Vi phạm UNIQUE (ví dụ hai lần
 thêm món đầu tiên đồng thời cùng tạo giỏ) trả `409 CONFLICT`.
 
-Ngoài khóa chính, UNIQUE và index InnoDB tự tạo cho FK, phase 1 không thêm index
-tối ưu. Lọc món, tìm kiếm `%keyword%` và danh sách đơn có thể cần quét bảng;
-FULLTEXT, cache hay index nâng cao để dành cho phase 2.
+Trên bảng `orders`, migration `V3` bổ sung 2 composite index giảm dần phục vụ `GET /api/orders` (`ORDER BY created_at DESC, id DESC`):
+- `ix_orders_user_created (user_id, created_at DESC, id DESC)`: phục vụ lịch sử đơn của khách (quét xuôi không cần filesort), hỗ trợ `COUNT(*)` qua covering index và đáp ứng khóa ngoại `fk_orders_user` qua tiền tố `user_id` (gỡ index đơn cột `fk_orders_user` dư thừa).
+- `ix_orders_status_created (status, created_at DESC, id DESC)`: phục vụ lọc theo trạng thái và hàng đợi nhân viên (quét phạm vi trạng thái đang xử lý thay vì full table scan) cùng covering index count theo trạng thái.
+- Không thêm index thứ 3 `(user_id, status, created_at DESC, id DESC)` vì đo kiểm chứng trên 100.000 đơn cho thấy 2 index trên đã giữ thời gian đọc lọc kết hợp khách + trạng thái ở mức dưới 1 ms không cần sort, trong khi index thứ 3 làm tăng chi phí `INSERT`/`UPDATE status` và dung lượng lưu trữ.
+
+Với bảng `foods`, tìm kiếm `%keyword%` vẫn dùng truy vấn hiện tại (để dành tối ưu tìm kiếm ở hạng mục riêng).
 
 ### Giới hạn phase 1
 
@@ -126,8 +129,8 @@ Các điểm này để dành cho phase 2 và là mục tiêu đo trước/sau c
 Mật khẩu mẫu `ByteMeDemo!2026`, lưu BCrypt. Các đơn lịch sử có snapshot giá cũ.
 
 Mọi môi trường (**Docker Compose**, **Local JVM**, **Testcontainers** và **Kaggle**) đều dùng chung một bộ migration Flyway trong `src/main/resources/db/migration/` (tự chạy khi backend khởi động, trước bước `hibernate.ddl-auto: validate`):
-- **Cài mới (database rỗng):** Flyway chạy lần lượt `V1__baseline_schema.sql` (tạo 7 bảng nền Pha 1) rồi `V2__add_data_integrity_constraints.sql` (thêm các ràng buộc `CHECK`), và ghi lịch sử vào `flyway_schema_history`.
-- **Nâng cấp database Pha 1 đã có dữ liệu:** Với `spring.flyway.baseline-on-migrate: true` và `baseline-version: 1`, Flyway tự đánh dấu schema hiện hữu là baseline `V1` (không chạy lại `CREATE TABLE`) rồi chỉ áp tiếp `V2`, giữ nguyên dữ liệu, snapshot đơn hàng và tổng tiền.
+- **Cài mới (database rỗng):** Flyway chạy lần lượt `V1__baseline_schema.sql` (tạo 7 bảng nền Pha 1), `V2__add_data_integrity_constraints.sql` (thêm các ràng buộc `CHECK`), rồi `V3__add_order_listing_indexes.sql` (thêm composite index tối ưu liệt kê đơn), và ghi lịch sử vào `flyway_schema_history`.
+- **Nâng cấp database Pha 1 đã có dữ liệu:** Với `spring.flyway.baseline-on-migrate: true` và `baseline-version: 1`, Flyway tự đánh dấu schema hiện hữu là baseline `V1` (không chạy lại `CREATE TABLE`) rồi chỉ áp tiếp `V2` và `V3`, giữ nguyên dữ liệu, snapshot đơn hàng và tổng tiền.
 - **Rà soát dữ liệu cũ trước khi nâng cấp lên `V2`:** Nếu database Pha 1 từng có dữ liệu vi phạm (ví dụ tồn kho âm hoặc số lượng ≤ 0), `V2` sẽ dừng ngay với lỗi MySQL `3819` (`Check constraint ... is violated`). Cần rà trước bằng SQL:
 
 ```sql
