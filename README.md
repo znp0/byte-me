@@ -5,7 +5,8 @@ Backend REST API đặt món cho nhà hàng phục vụ một cơ sở duy nhấ
 - **Ngôn ngữ & Nền tảng:** Java 21, Spring Boot 3.5.16, MySQL 8.4, Spring Data JPA, Spring Security (JWT RS256).
 - **Tài liệu API:**
   - Swagger UI: http://localhost:8080/swagger-ui/index.html
-  - Đặc tả OpenAPI 3.0: http://localhost:8080/openapi.yaml
+  - Springdoc sinh OpenAPI 3.0 từ controller, DTO và các annotation khi ứng dụng chạy.
+  - [JSON](http://localhost:8080/v3/api-docs) · [YAML](http://localhost:8080/v3/api-docs.yaml) · [YAML qua đường dẫn cũ](http://localhost:8080/openapi.yaml)
 - **Tài liệu thiết kế chi tiết:** Xem thư mục [docs/](docs/).
 
 ---

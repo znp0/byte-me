@@ -1,6 +1,5 @@
 package org.example;
 
-import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -111,9 +110,28 @@ class OrderIntegrationTest {
     }
 
     @Test
+    void swaggerUsesGeneratedApiDocs(@Autowired MockMvc http) throws Exception {
+        http.perform(get("/v3/api-docs/swagger-config"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value("/v3/api-docs"));
+        http.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/auth/register'].post.responses['201']").exists())
+                .andExpect(jsonPath("$.paths['/api/foods'].get.security").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/foods'].post.security[0].bearerAuth").isArray())
+                .andExpect(jsonPath("$.paths['/api/cart'].get.security[0].bearerAuth").isArray())
+                .andExpect(jsonPath("$.paths['/api/orders'].get.security[0].bearerAuth").isArray())
+                .andExpect(jsonPath("$.components.schemas.OrderPage.required").value(
+                        org.hamcrest.Matchers.hasItems("content", "totalElements")));
+        http.perform(get("/v3/api-docs.yaml")).andExpect(status().isOk());
+        http.perform(get("/openapi.yaml"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl("/v3/api-docs.yaml"));
+    }
+
+    @Test
     void customerOrderResponsesMatchOpenApiAndProtectOtherOwners(
             @Autowired MockMvc http, @Autowired TokenIssuer tokens) throws Exception {
-        var contract = openApi().isValid("static/openapi.yaml");
+        var contract = OpenApiContract.from(http);
         String bearer = "Bearer " + tokens.issue(new AuthenticatedUser("4", Role.CUSTOMER)).value();
 
         http.perform(get("/api/orders?page=0&size=2").header("Authorization", bearer))
