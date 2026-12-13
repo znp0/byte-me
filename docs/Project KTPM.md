@@ -18,7 +18,7 @@ Quy tắc đơn hàng dùng chung:
 - **Phase 1 / phase 2:** phase 1 chỉ triển khai chức năng cơ bản, không khóa hàng hay khóa lạc quan. Các yêu cầu về tính đúng khi chạy **đồng thời** (không bán vượt kho khi nhiều checkout tranh chấp, một giỏ chỉ tạo một đơn, hủy đồng thời chỉ hoàn kho một lần, sửa tồn kho của Admin không ghi đè checkout) vẫn là quy tắc nghiệp vụ nhưng được đánh dấu **(phase 2)** bên dưới; khi chạy tuần tự, phase 1 vẫn tuân thủ đầy đủ. Ở phase 1, hai checkout đồng thời có thể cùng đọc một mức tồn kho và cùng ghi `stock - qty` (lost update) nên có thể bán vượt kho; `stock_quantity` không âm vì service chỉ ghi sau khi kiểm tra `stock >= qty`.
 - Tầng nghiệp vụ không import framework web/thư viện DB (dùng Spring `@Service`/`@Transactional`, repository là Spring Data); lỗi nghiệp vụ của Food/Cart/Order được `GlobalErrors` chuyển thành HTTP status (Auth dùng `AuthErrors`). API chạy HTTP thường (cổng 8080), chưa cấu hình HTTPS.
 
-Hợp đồng HTTP/JSON chi tiết theo mã nguồn: [openapi.yaml](../src/main/resources/static/openapi.yaml).
+Hợp đồng HTTP/JSON chi tiết theo mã nguồn: [OpenAPI do Springdoc sinh khi chạy ứng dụng](http://localhost:8080/v3/api-docs.yaml).
 Role không kế thừa: ADMIN không dùng Cart/Order; EMPLOYEE xem được chi tiết mọi đơn,
 nhưng dùng route cập nhật status để hủy, không dùng DELETE dành cho CUSTOMER.
 ID trên path Food có tên `id`; ID món trong body thêm giỏ vẫn là `foodId`.

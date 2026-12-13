@@ -39,7 +39,10 @@ auth:
 server:
   port: ${SERVER_PORT:8080}
 springdoc:
+  api-docs:
+    version: OPENAPI_3_0
+  paths-to-match: /api/**
+  default-produces-media-type: application/json
+  override-with-generic-response: false
   swagger-ui:
-    # Swagger UI đọc OpenAPI viết tay thay vì tài liệu sinh tự động.
-    url: /openapi.yaml
     disable-swagger-default-url: true

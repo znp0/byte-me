@@ -1,5 +1,11 @@
 package org.example;
 
+import org.example.config.OpenApiConfiguration;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springdoc.core.configuration.SpringDocConfiguration;
+import org.springdoc.core.properties.SpringDocConfigProperties;
+import org.springdoc.core.configuration.SpringDocSecurityConfiguration;
+import org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +28,6 @@ import org.example.entity.*;
 import org.example.service.OrderService;
 import org.example.platform.security.LoginRateLimiter;
 import org.example.shared.api.Role;
-import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -30,7 +35,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(OrderController.class)
 @ActiveProfiles("test")
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, OpenApiConfiguration.class})
+@ImportAutoConfiguration({
+        SpringDocConfiguration.class,
+        SpringDocConfigProperties.class,
+        SpringDocSecurityConfiguration.class,
+        SpringDocWebMvcConfiguration.class
+})
 class OrderWebTest {
     @Autowired MockMvc http;
     @MockitoBean OrderService service;
@@ -154,7 +165,7 @@ class OrderWebTest {
     }
 
     @Test void lockConflictsAre409RetryableInsteadOf500() throws Exception {
-        var contract = openApi().isValid("static/openapi.yaml");
+        var contract = OpenApiContract.from(http);
         for (var error : List.of(new CannotAcquireLockException("Deadlock found when trying to get lock"),
                 new PessimisticLockingFailureException("Lock wait timeout exceeded"))) {
             doThrow(error).when(service).create(anyLong(), any());

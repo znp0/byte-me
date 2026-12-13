@@ -1,5 +1,7 @@
 package org.example.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import org.example.entity.OrderStatus;
 import org.example.entity.OrderType;
 import org.example.entity.PaymentMethod;
@@ -9,11 +11,27 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-public record OrderDto(Long id, Long userId, OrderType orderType, OrderStatus status,
-        String tableNumber, String recipientName, String shippingPhone, String shippingAddress,
-        PaymentMethod paymentMethod, String note, Long confirmedBy, Instant confirmedAt,
-        Instant cancelledAt, Instant completedAt, Instant createdAt, Instant updatedAt,
-        List<OrderItemDto> items, BigDecimal totalAmount) {
+@Schema(name = "Order",
+        requiredProperties = {"id", "userId", "orderType", "status", "paymentMethod", "createdAt", "updatedAt", "items", "totalAmount"})
+public record OrderDto(
+        Long id,
+        Long userId,
+        OrderType orderType,
+        OrderStatus status,
+        @Schema(nullable = true) String tableNumber,
+        @Schema(nullable = true) String recipientName,
+        @Schema(nullable = true) String shippingPhone,
+        @Schema(nullable = true) String shippingAddress,
+        PaymentMethod paymentMethod,
+        @Schema(nullable = true) String note,
+        @Schema(nullable = true) Long confirmedBy,
+        @Schema(nullable = true) Instant confirmedAt,
+        @Schema(nullable = true) Instant cancelledAt,
+        @Schema(nullable = true) Instant completedAt,
+        Instant createdAt,
+        Instant updatedAt,
+        List<OrderItemDto> items,
+        BigDecimal totalAmount) {
 
     public static OrderDto fromEntity(Order order) {
         List<OrderItemDto> items = order.getItems().stream().map(OrderItemDto::fromEntity).toList();
