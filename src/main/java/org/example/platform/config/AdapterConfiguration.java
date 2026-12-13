@@ -9,15 +9,22 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.time.Clock;
 import java.util.Base64;
+import java.util.Locale;
 
 import org.example.platform.security.BCryptPasswordHasher;
+import org.example.platform.security.ClientIpResolver;
+import org.example.platform.security.InMemoryLoginRateLimitStore;
 import org.example.platform.security.LocalRsaTokenIssuer;
+import org.example.platform.security.LoginRateLimitStore;
 import org.example.platform.security.LoginRateLimiter;
+import org.example.platform.security.RedisLoginRateLimitStore;
 import org.example.service.PasswordHasher;
 import org.example.service.TokenIssuer;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
@@ -85,8 +92,38 @@ public class AdapterConfiguration {
     }
 
     @Bean
-    LoginRateLimiter loginRateLimiter(Clock clock, @Value("${auth.login.email-limit}") int email,
-            @Value("${auth.login.ip-limit}") int ip, @Value("${auth.login.window-seconds}") long window) {
-        return new LoginRateLimiter(clock, email, ip, window);
+    LoginRateLimitStore loginRateLimitStore(
+            Clock clock,
+            @Value("${auth.login.store:memory}") String storeType,
+            @Value("${auth.login.key-prefix:byteme:login:rl}") String keyPrefix,
+            ObjectProvider<StringRedisTemplate> redisTemplate) {
+        String normalized = storeType == null ? "memory" : storeType.trim().toLowerCase(Locale.ROOT);
+        return switch (normalized) {
+            case "memory" -> new InMemoryLoginRateLimitStore(clock);
+            case "redis" -> {
+                StringRedisTemplate template = redisTemplate.getIfAvailable();
+                if (template == null) {
+                    throw new IllegalStateException(
+                            "auth.login.store=redis requires a configured StringRedisTemplate bean");
+                }
+                yield new RedisLoginRateLimitStore(template, keyPrefix);
+            }
+            default -> throw new IllegalArgumentException(
+                    "Unsupported auth.login.store value: " + storeType + " (expected 'memory' or 'redis')");
+        };
+    }
+
+    @Bean
+    LoginRateLimiter loginRateLimiter(
+            LoginRateLimitStore store,
+            @Value("${auth.login.email-limit}") int email,
+            @Value("${auth.login.ip-limit}") int ip,
+            @Value("${auth.login.window-seconds}") long window) {
+        return new LoginRateLimiter(store, email, ip, window);
+    }
+
+    @Bean
+    ClientIpResolver clientIpResolver(@Value("${auth.login.trusted-proxies:}") String trustedProxies) {
+        return ClientIpResolver.fromCsv(trustedProxies);
     }
 }

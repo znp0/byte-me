@@ -28,16 +28,31 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  data:
+    redis:
+      repositories:
+        enabled: false
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+management:
+  health:
+    redis:
+      enabled: ${AUTH_LOGIN_REDIS_HEALTH_ENABLED:false}
 auth:
   private-key-file: ${AUTH_JWT_PRIVATE_KEY_FILE:.local/private.pem}
   public-key-file: ${AUTH_JWT_PUBLIC_KEY_FILE:.local/public.pem}
   ttl-seconds: ${AUTH_ACCESS_TOKEN_TTL_SECONDS:5400}
   login:
+    store: ${AUTH_LOGIN_RATE_LIMIT_STORE:memory}
+    key-prefix: ${AUTH_LOGIN_REDIS_KEY_PREFIX:byteme:login:rl}
+    trusted-proxies: ${AUTH_LOGIN_TRUSTED_PROXIES:}
     email-limit: ${AUTH_LOGIN_EMAIL_LIMIT:10}
     ip-limit: ${AUTH_LOGIN_IP_LIMIT:100}
     window-seconds: ${AUTH_LOGIN_WINDOW_SECONDS:900}
 server:
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: none
 springdoc:
   api-docs:
     version: OPENAPI_3_0

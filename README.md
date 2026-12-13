@@ -13,7 +13,7 @@ Backend REST API đặt món cho nhà hàng phục vụ một cơ sở duy nhấ
 
 ## 1. Tính năng chính
 
-- **Xác thực & Phân quyền (RBAC):** Đăng ký tài khoản, đăng nhập cấp token JWT bất đối xứng (RS256), in-memory rate limiting tại Filter chống brute-force. Ba vai trò độc lập:
+- **Xác thực & Phân quyền (RBAC):** Đăng ký tài khoản, đăng nhập cấp token JWT bất đối xứng (RS256), rate limiting chống brute-force hỗ trợ cả `memory` (single-node) và `redis` (multi-replica) cùng cấu hình `trusted-proxies` để lấy IP khách thật an toàn sau reverse proxy. Ba vai trò độc lập:
   - `CUSTOMER`: Duyệt thực đơn, quản lý giỏ hàng, đặt đơn, xem và hủy đơn của mình (khi ở `PENDING`).
   - `EMPLOYEE`: Tra cứu danh sách đơn cần xử lý, xác nhận đơn và cập nhật tiến độ (`CONFIRMED`, `PROCESSING`, `SHIPPING`, `COMPLETED`, `CANCELLED`).
   - `ADMIN`: Quản trị thực đơn (thêm, cập nhật giá/tồn kho, ngừng kinh doanh món ăn).
@@ -134,6 +134,17 @@ docker compose --env-file .env.prod -f compose.prod.yaml logs -f backend
 ```
 
 Backend chỉ lắng nghe trên loopback của host. Flyway chạy trong tiến trình backend lúc khởi động nên tiến trình này có quyền đọc cả hai mật khẩu.
+
+4. *(Tùy chọn khi chạy nhiều bản sao backend sau reverse proxy / load balancer)* Bật bộ đếm đăng nhập dùng chung trên Redis và khai báo danh sách IP/CIDR proxy tin cậy trong `.env.prod`:
+
+```dotenv
+AUTH_LOGIN_RATE_LIMIT_STORE=redis
+AUTH_LOGIN_REDIS_HEALTH_ENABLED=true
+REDIS_HOST=redis.example.com
+REDIS_PORT=6379
+REDIS_PASSWORD=<redis-password>
+AUTH_LOGIN_TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+```
 
 ---
 

@@ -8,6 +8,12 @@ services:
       DB_URL: ${DB_URL:?Set the production JDBC URL}
       DB_USERNAME: ${DB_USERNAME:?Set the runtime database user}
       FLYWAY_USER: ${FLYWAY_USER:?Set the migration database user}
+      AUTH_LOGIN_RATE_LIMIT_STORE: ${AUTH_LOGIN_RATE_LIMIT_STORE:-memory}
+      AUTH_LOGIN_REDIS_HEALTH_ENABLED: ${AUTH_LOGIN_REDIS_HEALTH_ENABLED:-false}
+      AUTH_LOGIN_TRUSTED_PROXIES: ${AUTH_LOGIN_TRUSTED_PROXIES:-}
+      REDIS_HOST: ${REDIS_HOST:-localhost}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     secrets:
       - runtime-password
       - migration-password

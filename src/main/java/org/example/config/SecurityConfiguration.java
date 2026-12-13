@@ -1,6 +1,7 @@
 package org.example.config;
 import java.util.List;
 import org.springframework.http.HttpMethod;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.env.Environment;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.*;
@@ -22,11 +23,13 @@ public class SecurityConfiguration {
             "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml"
     };
 
-    @Bean @Order(1) SecurityFilterChain publicAuth(HttpSecurity http,LoginRateLimiter limiter,ObjectMapper json) throws Exception {
+    @Bean @Order(1) SecurityFilterChain publicAuth(HttpSecurity http, LoginRateLimiter limiter,
+            ObjectProvider<ClientIpResolver> ipResolver, ObjectMapper json) throws Exception {
+        var resolver = ipResolver.getIfAvailable(ClientIpResolver::trustNone);
         return http.securityMatcher("/api/auth/register","/api/auth/token")
           .csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
           .authorizeHttpRequests(auth->auth.anyRequest().permitAll())
-          .addFilterBefore(new LoginIpFilter(limiter,json),UsernamePasswordAuthenticationFilter.class).build();
+          .addFilterBefore(new LoginIpFilter(limiter, resolver, json), UsernamePasswordAuthenticationFilter.class).build();
     }
     @Bean @Order(2)
     SecurityFilterChain protectedApi(HttpSecurity http, ObjectMapper json, Environment environment) throws Exception {

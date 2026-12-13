@@ -48,8 +48,10 @@ public class AuthController {
             description = """
                     Email được trim và chuyển về chữ thường; password giữ nguyên. Sai email hoặc password trả 401
                     INVALID_CREDENTIALS; chỉ sau khi password đúng mới kiểm tra trạng thái tài khoản,
-                    INACTIVE/LOCKED trả 403 ACCOUNT_NOT_ACTIVE. Quota in-memory mặc định 100 request/IP và 10
-                    request/email đã chuẩn hóa trong cửa sổ 900 giây, cấu hình được qua auth.login. Quota IP tính
+                    INACTIVE/LOCKED trả 403 ACCOUNT_NOT_ACTIVE. Quota mặc định 100 request/IP và 10
+                    request/email đã chuẩn hóa trong cửa sổ 900 giây, cấu hình được qua auth.login (hỗ trợ
+                    auth.login.store=memory cho single-node hoặc redis cho multi-replica và
+                    auth.login.trusted-proxies để lấy IP thật an toàn sau reverse proxy). Quota IP tính
                     trước khi đọc body; quota email tính sau khi email/password hợp lệ về định dạng; cả đăng nhập
                     thành công và sai credentials đều tiêu quota. Vượt quota trả 429 LOGIN_RATE_LIMITED và Retry-After. JWT RS256 có TTL mặc định 5400 giây (auth.ttl-seconds); chưa có
                     refresh/logout/revocation.
