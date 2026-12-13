@@ -1,0 +1,27 @@
+# Standalone production backend with an externally provisioned MySQL database.
+name: byte-me-prod
+services:
+  backend:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: ${DB_URL:?Set the production JDBC URL}
+      DB_USERNAME: ${DB_USERNAME:?Set the runtime database user}
+      FLYWAY_USER: ${FLYWAY_USER:?Set the migration database user}
+    secrets:
+      - runtime-password
+      - migration-password
+      - private.pem
+      - public.pem
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+
+secrets:
+  runtime-password:
+    file: ${BYTEME_SECRETS_DIR:?Set the secrets directory}/runtime-password
+  migration-password:
+    file: ${BYTEME_SECRETS_DIR:?Set the secrets directory}/migration-password
+  private.pem:
+    file: ${BYTEME_SECRETS_DIR:?Set the secrets directory}/private.pem
+  public.pem:
+    file: ${BYTEME_SECRETS_DIR:?Set the secrets directory}/public.pem

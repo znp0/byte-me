@@ -4,6 +4,10 @@ import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.output.MigrateResult;
 import org.hibernate.tool.schema.spi.SchemaManagementException;
+import org.example.service.TokenIssuer;
+import org.example.shared.api.AuthenticatedUser;
+import org.example.shared.api.Role;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
@@ -22,6 +26,12 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
@@ -397,6 +407,43 @@ class DatabaseDesignTests {
                 .baselineDescription("phase-1-baseline")
                 .validateOnMigrate(true)
                 .load();
+    }
+
+    @Test
+    void productionMigratesWithSeparateUserAndBlocksDocs(@TempDir Path secrets) throws Exception {
+        var target = createIsolatedDatabase("byteme_production");
+        var admin = new JdbcTemplate(new DriverManagerDataSource(target.getUrl(), "root", MYSQL.getPassword()));
+        admin.execute("CREATE USER 'runtime'@'%' IDENTIFIED BY 'runtime-test-only'");
+        admin.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON byteme_production.* TO 'runtime'@'%'");
+        Files.writeString(secrets.resolve("runtime-password"), "runtime-test-only");
+        Files.writeString(secrets.resolve("migration-password"), MYSQL.getPassword());
+        Files.copy(Path.of(TestAuthKeys.privateKeyPath()), secrets.resolve("private.pem"));
+        Files.copy(Path.of(TestAuthKeys.publicKeyPath()), secrets.resolve("public.pem"));
+
+        try (var app = new SpringApplicationBuilder(Application.class).profiles("prod").run(
+                "--server.port=0", "--server.address=127.0.0.1", "--BYTEME_SECRETS_DIR=" + secrets,
+                "--DB_URL=" + target.getUrl(), "--DB_USERNAME=runtime", "--FLYWAY_USER=" + MYSQL.getUsername())) {
+            var runtime = app.getBean(JdbcTemplate.class);
+            assertEquals("runtime", runtime.queryForObject("SELECT SUBSTRING_INDEX(CURRENT_USER(), '@', 1)", String.class));
+            assertEquals(initialMigration.migrationsExecuted, admin.queryForObject(
+                    "SELECT COUNT(*) FROM flyway_schema_history WHERE success AND installed_by = ?",
+                    Integer.class, MYSQL.getUsername()));
+            assertThrows(DataAccessException.class, () -> runtime.execute("CREATE TABLE forbidden (id INT)"));
+
+            String base = "http://127.0.0.1:" + app.getEnvironment().getRequiredProperty("local.server.port");
+            var client = HttpClient.newHttpClient();
+            var discard = HttpResponse.BodyHandlers.discarding();
+            assertEquals(200, client.send(HttpRequest.newBuilder(URI.create(base + "/api/foods")).build(), discard).statusCode());
+            String token = app.getBean(TokenIssuer.class).issue(new AuthenticatedUser("1", Role.ADMIN)).value();
+            for (String path : List.of("/swagger-ui.html", "/swagger-ui/index.html", "/swagger-ui/swagger-ui-bundle.js",
+                    "/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/swagger-config", "/openapi.yaml",
+                    "/webjars/swagger-ui/index.html")) {
+                var request = HttpRequest.newBuilder(URI.create(base + path));
+                assertEquals(401, client.send(request.build(), discard).statusCode(), path);
+                assertEquals(403, client.send(request.header("Authorization", "Bearer " + token).build(), discard)
+                        .statusCode(), path);
+            }
+        }
     }
 
     private static DriverManagerDataSource createIsolatedDatabase(String name) {
