@@ -74,7 +74,7 @@ class DatabaseDesignTests {
 
     @Test
     void sampleDataHasExpectedCountsAndHistoricalTotals() {
-        assertEquals(3, initialMigration.migrationsExecuted);
+        assertEquals(4, initialMigration.migrationsExecuted);
         EXPECTED_TOTALS.forEach((id, amount) -> assertEquals(0, amount.compareTo(total(db, id))));
         COUNTS.forEach((table, count) -> assertEquals(count,
                 db.queryForObject("SELECT COUNT(*) FROM " + table, Long.class), table));
@@ -248,7 +248,7 @@ class DatabaseDesignTests {
         var before = snapshots(db);
         List<Map<String, Object>> history = db.queryForList(
                 "SELECT version, type, success FROM flyway_schema_history ORDER BY installed_rank");
-        assertEquals(3, history.size());
+        assertEquals(4, history.size());
         assertEquals("1", history.get(0).get("version"));
         assertEquals("SQL", history.get(0).get("type"));
         assertEquals(Boolean.TRUE, history.get(0).get("success"));
@@ -258,6 +258,9 @@ class DatabaseDesignTests {
         assertEquals("3", history.get(2).get("version"));
         assertEquals("SQL", history.get(2).get("type"));
         assertEquals(Boolean.TRUE, history.get(2).get("success"));
+        assertEquals("4", history.get(3).get("version"));
+        assertEquals("SQL", history.get(3).get("type"));
+        assertEquals(Boolean.TRUE, history.get(3).get("success"));
 
         MigrateResult rerun = flyway(dataSource).migrate();
         assertEquals(0, rerun.migrationsExecuted);
@@ -271,6 +274,11 @@ class DatabaseDesignTests {
     }
 
     @Test
+    void foodCatalogCompositeIndexesExistAndRedundantCategoryFkIndexIsDropped() {
+        assertFoodCatalogIndexes(db);
+    }
+
+    @Test
     void upgradesExistingPhase1DatabasePreservingSnapshotsAndTotals() {
         DriverManagerDataSource legacyDs = createIsolatedDatabase("byteme_phase1_upgrade");
         JdbcTemplate legacyDb = new JdbcTemplate(legacyDs);
@@ -281,12 +289,12 @@ class DatabaseDesignTests {
         var beforeSnapshots = snapshots(legacyDb);
 
         MigrateResult upgraded = flyway(legacyDs).migrate();
-        assertEquals(2, upgraded.migrationsExecuted);
-        assertEquals("3", upgraded.targetSchemaVersion);
+        assertEquals(3, upgraded.migrationsExecuted);
+        assertEquals("4", upgraded.targetSchemaVersion);
 
         List<Map<String, Object>> history = legacyDb.queryForList(
                 "SELECT version, type, success FROM flyway_schema_history ORDER BY installed_rank");
-        assertEquals(3, history.size());
+        assertEquals(4, history.size());
         assertEquals("1", history.get(0).get("version"));
         assertEquals("BASELINE", history.get(0).get("type"));
         assertEquals(Boolean.TRUE, history.get(0).get("success"));
@@ -296,6 +304,9 @@ class DatabaseDesignTests {
         assertEquals("3", history.get(2).get("version"));
         assertEquals("SQL", history.get(2).get("type"));
         assertEquals(Boolean.TRUE, history.get(2).get("success"));
+        assertEquals("4", history.get(3).get("version"));
+        assertEquals("SQL", history.get(3).get("type"));
+        assertEquals(Boolean.TRUE, history.get(3).get("success"));
 
         // Existing rows, order snapshots, and historical order totals remain untouched.
         assertEquals(beforeSnapshots, snapshots(legacyDb));
@@ -303,12 +314,14 @@ class DatabaseDesignTests {
                 legacyDb.queryForObject("SELECT COUNT(*) FROM " + table, Long.class), table));
         EXPECTED_TOTALS.forEach((id, amount) -> assertEquals(0, amount.compareTo(total(legacyDb, id))));
 
-        // New V2 CHECK constraints and V3 composite indexes are active after upgrade.
+        // New V2 CHECK constraints and V3/V4 composite indexes are active after upgrade.
         reject(legacyDb, "UPDATE foods SET stock_quantity = -1 WHERE id = 1");
         reject(legacyDb, "UPDATE cart_items SET quantity = 0 WHERE id = 1");
         reject(legacyDb, "UPDATE order_items SET unit_price = 0 WHERE id = 1");
         assertOrderListingIndexes(legacyDb);
+        assertFoodCatalogIndexes(legacyDb);
         reject(legacyDb, "UPDATE orders SET user_id = 9223372036854775807 WHERE id = 1001");
+        reject(legacyDb, "UPDATE foods SET category_id = 9223372036854775807 WHERE id = 1");
 
         // Re-running Flyway and booting Spring Boot with Hibernate ddl-auto=validate both succeed.
         assertEquals(0, flyway(legacyDs).migrate().migrationsExecuted);
@@ -394,6 +407,44 @@ class DatabaseDesignTests {
                 WHERE TABLE_SCHEMA = DATABASE()
                   AND TABLE_NAME = 'orders'
                   AND CONSTRAINT_NAME = 'fk_orders_user'
+                  AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+                """, Integer.class));
+    }
+
+    private static void assertFoodCatalogIndexes(JdbcTemplate target) {
+        assertEquals(
+                List.of("category_id:A", "status:A", "id:A"),
+                target.queryForList("""
+                        SELECT CONCAT(COLUMN_NAME, ':', COALESCE(COLLATION, ''))
+                        FROM INFORMATION_SCHEMA.STATISTICS
+                        WHERE TABLE_SCHEMA = DATABASE()
+                          AND TABLE_NAME = 'foods'
+                          AND INDEX_NAME = 'ix_foods_category_status_id'
+                        ORDER BY SEQ_IN_INDEX
+                        """, String.class));
+        assertEquals(
+                List.of("status:A", "id:A"),
+                target.queryForList("""
+                        SELECT CONCAT(COLUMN_NAME, ':', COALESCE(COLLATION, ''))
+                        FROM INFORMATION_SCHEMA.STATISTICS
+                        WHERE TABLE_SCHEMA = DATABASE()
+                          AND TABLE_NAME = 'foods'
+                          AND INDEX_NAME = 'ix_foods_status_id'
+                        ORDER BY SEQ_IN_INDEX
+                        """, String.class));
+        assertEquals(0, target.queryForObject("""
+                SELECT COUNT(*)
+                FROM INFORMATION_SCHEMA.STATISTICS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'foods'
+                  AND INDEX_NAME = 'fk_foods_category'
+                """, Integer.class));
+        assertEquals(1, target.queryForObject("""
+                SELECT COUNT(*)
+                FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'foods'
+                  AND CONSTRAINT_NAME = 'fk_foods_category'
                   AND CONSTRAINT_TYPE = 'FOREIGN KEY'
                 """, Integer.class));
     }
