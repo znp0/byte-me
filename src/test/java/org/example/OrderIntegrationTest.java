@@ -2,6 +2,7 @@ package org.example;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.example.OrderServiceTest.CUSTOMER;
@@ -111,6 +112,12 @@ class OrderIntegrationTest {
 
     @Test
     void swaggerUsesGeneratedApiDocs(@Autowired MockMvc http) throws Exception {
+        for (String page : List.of("index.html", "oauth2-redirect.html")) {
+            http.perform(get("/swagger-ui/" + page))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Content-Security-Policy",
+                            org.hamcrest.Matchers.containsString("script-src 'self'")));
+        }
         http.perform(get("/v3/api-docs/swagger-config"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.url").value("/v3/api-docs"));

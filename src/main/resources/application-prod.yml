@@ -1,0 +1,22 @@
+spring:
+  config:
+    import: "configtree:${BYTEME_SECRETS_DIR:/run/secrets}/"
+  datasource:
+    password: ${runtime-password:}
+  flyway:
+    url: ${DB_URL}
+    user: ${FLYWAY_USER}
+    password: ${migration-password:}
+  web:
+    resources:
+      add-mappings: false
+
+auth:
+  private-key-file: ${BYTEME_SECRETS_DIR:/run/secrets}/private.pem
+  public-key-file: ${BYTEME_SECRETS_DIR:/run/secrets}/public.pem
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

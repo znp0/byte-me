@@ -1,6 +1,7 @@
 package org.example.config;
 import java.util.List;
 import org.springframework.http.HttpMethod;
+import org.springframework.core.env.Environment;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.*;
 import org.springframework.core.annotation.Order;
@@ -16,15 +17,32 @@ import org.example.shared.api.Role;
 import org.example.shared.api.AuthenticatedUser;
 @Configuration
 public class SecurityConfiguration {
+    private static final String[] DOCS = {
+            "/openapi.yaml", "/swagger-ui.html", "/swagger-ui/**",
+            "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml"
+    };
+
     @Bean @Order(1) SecurityFilterChain publicAuth(HttpSecurity http,LoginRateLimiter limiter,ObjectMapper json) throws Exception {
         return http.securityMatcher("/api/auth/register","/api/auth/token")
           .csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
           .authorizeHttpRequests(auth->auth.anyRequest().permitAll())
           .addFilterBefore(new LoginIpFilter(limiter,json),UsernamePasswordAuthenticationFilter.class).build();
     }
-    @Bean @Order(2) SecurityFilterChain protectedApi(HttpSecurity http,ObjectMapper json) throws Exception {
+    @Bean @Order(2)
+    SecurityFilterChain protectedApi(HttpSecurity http, ObjectMapper json, Environment environment) throws Exception {
+        http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                + "img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")));
+        http.authorizeHttpRequests(auth -> {
+            if (environment.matchesProfiles("prod")) {
+                auth.requestMatchers(DOCS).denyAll();
+                auth.requestMatchers("/webjars/**").denyAll();
+            } else {
+                auth.requestMatchers(DOCS).permitAll();
+            }
+        });
         return http.csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-          .authorizeHttpRequests(auth->auth.requestMatchers("/error", "/openapi.yaml","/swagger-ui.html","/swagger-ui/**", "/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/swagger-config", "/actuator/health", "/actuator/health/**").permitAll()
+          .authorizeHttpRequests(auth->auth.requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll()
               .requestMatchers(HttpMethod.GET, "/api/foods", "/api/foods/**").permitAll()
               .requestMatchers(HttpMethod.POST, "/api/foods").hasRole("ADMIN")
               .requestMatchers(HttpMethod.PUT, "/api/foods/*").hasRole("ADMIN")

@@ -3,7 +3,7 @@
 Backend REST API đặt món cho nhà hàng phục vụ một cơ sở duy nhất, hỗ trợ ăn tại chỗ (`DINE_IN`) và giao hàng tận nơi (`DELIVERY`).
 
 - **Ngôn ngữ & Nền tảng:** Java 21, Spring Boot 3.5.16, MySQL 8.4, Spring Data JPA, Spring Security (JWT RS256).
-- **Tài liệu API:**
+- **Tài liệu API (local):**
   - Swagger UI: http://localhost:8080/swagger-ui/index.html
   - Springdoc sinh OpenAPI 3.0 từ controller, DTO và các annotation khi ứng dụng chạy.
   - [JSON](http://localhost:8080/v3/api-docs) · [YAML](http://localhost:8080/v3/api-docs.yaml) · [YAML qua đường dẫn cũ](http://localhost:8080/openapi.yaml)
@@ -111,6 +111,29 @@ Sinh nhanh token JWT fixture để kiểm tra phân quyền:
 ```sh
 bash scripts/issue-local-tokens.sh
 ```
+
+### Triển khai production
+
+Chạy riêng `compose.prod.yaml`. Profile `prod` tắt Swagger UI và OpenAPI, kể cả với ADMIN. Các bước tạo khóa local và nạp tài khoản mẫu ở trên chỉ dành cho phát triển.
+
+1. Chuẩn bị MySQL 8.4 và database trống hoặc đã có schema tương thích. Cấp quyền trên database này cho hai tài khoản khác nhau. Ứng dụng dùng `SELECT, INSERT, UPDATE, DELETE`. Flyway cần thêm `CREATE, ALTER, INDEX, REFERENCES, DROP` cho các migration hiện tại.
+2. Tạo thư mục ngoài repo, ví dụ `/etc/byteme/secrets`. Đặt mật khẩu ứng dụng trong `runtime-password` và mật khẩu Flyway trong `migration-password` (mỗi file chỉ chứa mật khẩu, không có ký tự xuống dòng). Đặt cặp khóa RSA riêng của production trong `private.pem` (PKCS#8) và `public.pem` (X.509). Cấp quyền đọc cho UID 10001 của container và giới hạn quyền truy cập trên host. Compose gắn bốn file vào `/run/secrets`.
+3. Tạo `.env.prod` với cấu hình kết nối phù hợp. Ví dụ sau giả định JVM tin cậy chứng chỉ TLS của MySQL.
+
+```dotenv
+DB_URL=jdbc:mysql://db.example.com:3306/byteme?sslMode=VERIFY_IDENTITY
+DB_USERNAME=byteme_app
+FLYWAY_USER=byteme_migrator
+BYTEME_SECRETS_DIR=/etc/byteme/secrets
+SERVER_PORT=8080
+```
+
+```sh
+docker compose --env-file .env.prod -f compose.prod.yaml up -d --build
+docker compose --env-file .env.prod -f compose.prod.yaml logs -f backend
+```
+
+Backend chỉ lắng nghe trên loopback của host. Flyway chạy trong tiến trình backend lúc khởi động nên tiến trình này có quyền đọc cả hai mật khẩu.
 
 ---
 

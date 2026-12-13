@@ -200,3 +200,9 @@ Mỗi cặp file có vai trò khác nhau: **ALERTS** chứa cảnh báo và di�
 - BOLA ownership: [ALERTS.json](../zap/bola-ownership/ALERTS.json), [RUN.json](../zap/bola-ownership/RUN.json).
 
 Trong ALERTS, tìm theo `pluginId` của từng mục SEC. Trong RUN, xem `scope`, `coverage`, `operations`, `limitations` và `taskCompletion`. File RUN lớn có thể cần mở bằng Raw/Download trên GitHub.
+
+## Cập nhật sau kiểm thử — Pha 2, vấn đề 10
+
+- **SEC-01** — Nâng Springdoc từ 2.8.17 lên 2.10.2, Swagger UI từ 5.32.2 lên 5.36.0. Bundle JavaScript phục vụ ở local chứa DOMPurify 3.4.17 (trước đây là 3.3.2). Chưa quét lại ZAP để xác nhận trạng thái cảnh báo.
+- **SEC-02** — Profile `prod` tắt Swagger UI và OpenAPI. Kiểm thử tích hợp xác nhận các URL tài liệu trả 401 với khách và 403 với ADMIN. Ở local, cả `index.html` và `oauth2-redirect.html` có header CSP. Chromium hiển thị 18 thao tác và gọi thành công `GET /api/foods` qua Try it out.
+- Xem [hướng dẫn production](../README.md#triển-khai-production) để cấp quyền MySQL riêng cho Flyway và cấu hình các file bí mật.
