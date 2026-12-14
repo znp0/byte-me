@@ -10,6 +10,8 @@ import time
 
 import requests
 
+from fixtures import Fixture
+
 CASES = [
     ("foods", "GET", "/api/foods"),
     ("search", "GET", "/api/foods/search?q=ph%E1%BB%9F"),
@@ -45,45 +47,6 @@ def snapshot(session, tags, metrics_url, database):
     return time.monotonic(), http, cpu, pending, count, elapsed
 
 
-def prepare_accounts(session, count, app_url, database, log):
-    # Only run against a fresh benchmark DB. Clone the three items in the seed cart.
-    ids = ",".join(f"({10000 + i})" for i in range(1, count + 1))
-    sql = f"""
-    CREATE TEMPORARY TABLE benchmark_ids (id BIGINT PRIMARY KEY);
-    INSERT INTO benchmark_ids VALUES {ids};
-    START TRANSACTION;
-    INSERT INTO users (id, full_name, email, phone, password_hash, role, status, created_at, updated_at)
-    SELECT b.id, CONCAT('Benchmark ', b.id), CONCAT('vu', b.id, '@byteme.example'),
-           CONCAT('09', LPAD(b.id, 8, '0')), u.password_hash, 'CUSTOMER', 'ACTIVE', NOW(), NOW()
-    FROM benchmark_ids b CROSS JOIN users u WHERE u.id = 4;
-    INSERT INTO carts (id, user_id, created_at, updated_at)
-    SELECT id, id, NOW(), NOW() FROM benchmark_ids;
-    INSERT INTO cart_items (cart_id, food_id, quantity, created_at, updated_at)
-    SELECT b.id, i.food_id, i.quantity, NOW(), NOW()
-    FROM benchmark_ids b CROSS JOIN cart_items i WHERE i.cart_id = 1 ORDER BY b.id, i.id;
-    COMMIT;
-    """
-    subprocess.run(["mysql", database], stderr=log, input=sql, text=True, check=True)
-    accounts = []
-    for user_id in range(10001, 10001 + count):
-        email = f"vu{user_id}@byteme.example"
-        login = session.post(app_url + "/api/auth/token", timeout=30,
-                             json={"email": email, "password": "ByteMeDemo!2026"})
-        login.raise_for_status()
-        token = login.json()["accessToken"]
-        response = session.get(app_url + "/api/cart", headers={"Authorization": "Bearer " + token}, timeout=30)
-        response.raise_for_status()
-        cart = response.json()
-        if cart["userId"] != user_id or cart["id"] != user_id or len(cart["items"]) != 3:
-            raise ValueError(f"Unexpected cart for {email}")
-        item = next(i for i in cart["items"] if i["food"]["id"] == 1)
-        accounts.append({"email": email, "token": token, "itemId": item["id"]})
-    if len({a["itemId"] for a in accounts}) != count:
-        raise ValueError("Cart items must be unique per VU")
-    print(f"Verified {count} accounts with independent carts and items", flush=True)
-    return accounts
-
-
 @contextmanager
 def managed_process(command, **kwargs):
     process = subprocess.Popen(command, **kwargs)
@@ -99,14 +62,15 @@ def managed_process(command, **kwargs):
                 process.wait()
 
 
-def run_case(session, case, users, config, samples, accounts_file, first, database, output):
+def run_case(session, case, users, config, samples, accounts_file, fixture, output):
+    database = fixture.database
     name, method, path = case
     url = config.app_url + path
     metrics_url = config.metrics_url
     tags = ["method:" + method, "uri:" + path.split("?")[0]]
     # Register the route meter before taking deltas. Login already ran during setup.
     if method != "POST":
-        warmup = session.request(method, url.format(cartItemId=first["itemId"]),
+        warmup = session.request(method, url.format(cartItemId=fixture.accounts[0]["itemId"]),
                                  json={"quantity": 2} if method == "PUT" else None, timeout=30)
         warmup.raise_for_status()
 
@@ -120,6 +84,10 @@ def run_case(session, case, users, config, samples, accounts_file, first, databa
             if warm.wait() not in (0, 99):
                 raise subprocess.CalledProcessError(warm.returncode, command)
 
+    if name == "cart_write":
+        fixture.reset(session)
+    else:
+        fixture.verify_data()
     before = snapshot(session, tags, metrics_url, database)
     with (output / f"{prefix}-k6.log").open("w") as log, (output / f"{prefix}.json").open("w+") as raw, \
             managed_process(command, env=env, stdout=raw, stderr=log) as process:
@@ -150,12 +118,17 @@ def run_case(session, case, users, config, samples, accounts_file, first, databa
     return dict(api=name, vus=users, duration=config.duration, passed=process.returncode == 0, **result)
 
 
-def run(output, config, database, log):
+def run(output, config, database, log, reference):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as tmp, requests.Session() as session, (output / "server.csv").open("w", buffering=1) as server, \
             (output / "summary.csv").open("w", buffering=1) as summary:
-        accounts = prepare_accounts(session, max(config.levels), config.app_url, database, log)
+        fixture = Fixture(config, database, log)
+        fixture.create()
+        fixture.authorize(session)
+        if reference is not None and reference != fixture.reference:
+            raise ValueError("Fixture differs from the first repetition")
+        accounts = fixture.accounts
         # Actuator metrics require authentication. k6 selects its own token per VU.
         session.headers["Authorization"] = "Bearer " + accounts[0]["token"]
         accounts_file = Path(tmp) / "accounts.json"
@@ -169,9 +142,12 @@ def run(output, config, database, log):
             for users in config.levels:
                 print(api, users, file=log, flush=True)
                 result = run_case(session, cases[api], users, config, samples, accounts_file,
-                                  accounts[0], database, output)
+                                  fixture, output)
+                if api == "cart_write":
+                    fixture.reset(session)
                 if writer is None:
                     writer = csv.DictWriter(summary, fieldnames=result)
                     writer.writeheader()
                 writer.writerow(result)
                 print(result, flush=True)
+        return fixture.reference
