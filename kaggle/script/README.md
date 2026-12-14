@@ -17,13 +17,31 @@ Script build JAR và lấy `seed.sql` từ Git archive của commit đã chọn.
 - Với baseline `510f641`, dataset có thêm `schema.sql`. Notebook nạp schema và dữ liệu mẫu trước khi chạy ứng dụng.
 - Với bản dùng Flyway, JAR chứa các migration. Ứng dụng khởi tạo bảng và Hibernate kiểm tra schema trước khi notebook nạp `seed.sql` sau khi healthcheck báo `UP`.
 
-Hai script đo tải lấy từ thư mục hiện tại để dùng cùng kịch bản cho hai phiên bản. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
+Các file `benchmark.py`, `load.js` và `manifest.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `manifest.py` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
 
 ## Chạy trên Kaggle
 
 1. Import `byteme_kaggle_benchmark.ipynb` vào phiên CPU mới, bật Internet và gắn một dataset đã chuẩn bị.
 2. Chọn **Run All**. Notebook kiểm tra SHA-256 trước khi nạp SQL, sinh khóa JWT và bật Actuator health/metrics trên loopback. Dùng phiên mới cho mỗi lần đo để bắt đầu từ cùng dữ liệu.
 3. Tải thư mục Output mang tên commit. Đối chiếu `revision.txt` và `SHA256SUMS` khi so sánh hai lần chạy. Giữ cùng cấu hình máy, mức tải và phiên bản script.
+
+## Kiểm tra môi trường trước khi tổng hợp (P0.1)
+
+Notebook tạo `manifest.json` trong thư mục output của commit trước khi khởi động backend. Manifest ghi commit ứng dụng, SHA-256 của JAR, seed, schema nếu có và các script trong dataset. Đây là bản ghi đầu vào. Kiểm tra cả `summary.csv` và `server.csv` để xác nhận lượt đo đã hoàn tất.
+
+- Phiên bản Java, MySQL server, k6 và Python được lấy trong phiên chạy. Kaggle có thể cập nhật các gói giữa hai phiên.
+- CPU gồm model, kiến trúc, số CPU logic, số CPU được phép dùng và quota theo số lõi. RAM và giới hạn bộ nhớ tính bằng byte. Với cgroup, `max` nghĩa là không thấy giới hạn hữu hạn, `null` nghĩa là không đọc được thông tin.
+- Cấu hình ghi lại các tham số JVM truyền khi chạy, số kết nối Hikari tối đa, số luồng Tomcat tối đa, các mức VU và thời lượng.
+
+Sau khi tải output của từng lượt về các thư mục riêng, chạy từ gốc repo trước khi tổng hợp.
+
+```bash
+python3 kaggle/script/manifest.py before/manifest.json after/manifest.json
+```
+
+Có thể truyền thêm nhiều file. Lệnh trả mã 1 và liệt kê trường khác nhau hoặc không xác định. Hãy kiểm tra nguyên nhân trước khi gộp số liệu. Khi so sánh hai commit khác nhau, cho phép khác JAR, `revision.txt` và `schema.sql` do chuyển sang Flyway. Seed, script, môi trường và cấu hình đo vẫn phải khớp. Khi cùng commit, dùng lại đúng dataset để tránh khác SHA-256 của JAR giữa các lần build.
+
+Kiểm thử phần manifest bằng `python3 -m unittest discover -s kaggle/script -p 'test_manifest.py'`.
 
 ## Kịch bản và kết quả
 
