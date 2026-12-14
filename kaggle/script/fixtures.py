@@ -44,7 +44,7 @@ class Fixture:
     def __init__(self, config, database, log):
         self.database = database
         self.log = log
-        self.count = max(config.levels)
+        self.count = config.account_count
         self.app_url = config.app_url
         self.customers = range(START, START + self.count)
         # Keep the original cart for size 3. Add dedicated foods for larger carts.

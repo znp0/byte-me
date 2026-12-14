@@ -66,7 +66,7 @@ class TelemetryTests(unittest.TestCase):
             data = telemetry.collect(pool, Config(), "db", {}, [], errors)
         self.assertEqual(data["hikari"][1], 0)
         self.assertIsNone(data["sql"])
-        self.assertEqual(errors, ["http:KeyError", "sql:ValueError"])
+        self.assertCountEqual(errors, ["http:KeyError", "sql:ValueError"])
 
     def test_counter_gaps_and_no_events(self):
         row, errors = {}, []

@@ -11,7 +11,7 @@ import subprocess
 
 def inputs(dataset):
     # The notebook runs sha256sum -c before loading this module.
-    required = {"application.jar", "seed.sql", "revision.txt", "benchmark.py", "load.js", "manifest.py", "runner.py", "fixtures.py", "telemetry.py"}
+    required = {"application.jar", "seed.sql", "revision.txt", "benchmark.py", "load.js", "mixed.js", "manifest.py", "runner.py", "fixtures.py", "telemetry.py"}
     if (dataset / "schema.sql").is_file():
         required.add("schema.sql")
     hashes = {}

@@ -63,22 +63,48 @@ def validate_result(result):
             raise ValueError(f"Invalid successful latency: {key}")
 
 
-def run_case(session, case, users, config, samples, accounts_file, fixture, output, pids):
-    database = fixture.database
-    name, method, path = case
-    url = config.app_url + path
-    tags = ["method:" + method, "uri:" + path.split("?")[0]]
-    # Register the route meter before taking deltas. Login already ran during setup.
-    if method != "POST":
-        warmup = session.request(method, url.format(cartItemId=fixture.accounts[0]["itemId"]),
-                                 json={"quantity": 2} if method == "PUT" else None, timeout=30)
-        warmup.raise_for_status()
+def result_row(api, spec, config, result):
+    validate_result(result)
+    dropped = result["dropped_iterations"]
+    if type(dropped) is not int or dropped < 0:
+        raise ValueError("Invalid dropped_iterations")
+    target = spec["target"] if config.arrival else None
+    seconds = int(config.duration[:-1]) * {"s": 1, "m": 60, "h": 3600}[config.duration[-1]]
+    planned = target * seconds if config.arrival else None
+    met = dropped == 0 and result["requests"] >= planned if config.arrival else None
+    result = result.copy()
+    passed = result.pop("thresholds_passed") and met is not False
+    return dict(api=api, executor=config.executor, vus=spec["vus"], target_rps=target,
+                target_iterations=planned, load_met=int(met) if met is not None else None,
+                cart_mode=config.cart_mode, cart_size=config.cart_size,
+                duration=config.duration, passed=passed, **result)
 
-    expected = {"foods": fixture.active_ids, "search": fixture.search_ids}.get(name, fixture.foods)
-    env = dict(os.environ, API=name, EXPECTED_FOODS=json.dumps(expected), USERS=str(users), DURATION=config.duration, URL=url, METHOD=method,
-               ACCOUNTS_FILE=str(accounts_file))
-    command = ["k6", "run", "--quiet", str(Path(__file__).with_name("load.js"))]
-    prefix = f"{name}-{users}"
+
+def run_case(session, loads, config, samples, accounts_file, fixture, output, pids):
+    database = fixture.database
+    workload = {}
+    tags = None
+    routes = {api: (method, path) for api, method, path in CASES}
+    for api, target in loads.items():
+        method, path = routes[api]
+        url = config.app_url + path
+        if not config.mixed_load:
+            tags = ["method:" + method, "uri:" + path.split("?")[0]]
+        if method != "POST":
+            probe = session.request(method, url.format(cartItemId=fixture.accounts[0]["itemId"]),
+                                    json={"quantity": 2} if method == "PUT" else None, timeout=30)
+            probe.raise_for_status()
+        expected = {"foods": fixture.active_ids, "search": fixture.search_ids}.get(api, fixture.foods)
+        workload[api] = dict(url=url, method=method, expected=expected, target=target,
+                             vus=config.arrival_vus if config.arrival else target)
+
+    name = "mixed" if config.mixed_load else next(iter(loads))
+    users = sum(spec["vus"] for spec in workload.values())
+    env = dict(os.environ, API=name, WORKLOAD=json.dumps(workload), EXECUTOR=config.executor,
+               CART_MODE=config.cart_mode, DURATION=config.duration, ACCOUNTS_FILE=str(accounts_file))
+    script = "mixed.js" if config.mixed_load else "load.js"
+    command = ["k6", "run", "--quiet", str(Path(__file__).with_name(script))]
+    prefix = "mixed" if config.mixed_load else f"{name}-{loads[name]}" + ("rps" if config.arrival else "")
     if config.warmup != "0s":
         with (output / f"{prefix}-warmup.log").open("w") as log, managed_process(
                 command, env=dict(env, DURATION=config.warmup), stdout=log, stderr=subprocess.STDOUT) as warm:
@@ -96,14 +122,18 @@ def run_case(session, case, users, config, samples, accounts_file, fixture, outp
         before = telemetry.collect(pool, config, database, headers, tags, errors)
         with managed_process(command, env=env, stdout=raw, stderr=log) as process:
             telemetry.monitor(process, samples, name, users, config, database, headers, tags, pids,
-                              pool, (errors, before))
+                              pool, (errors, before), sum(loads.values()) if config.arrival else None)
         # k6 returns 99 for a missed performance threshold. Keep the measurements.
         if process.returncode not in (0, 99):
             raise subprocess.CalledProcessError(process.returncode, command)
         raw.seek(0)
         result = json.load(raw)
-        validate_result(result)
-    return dict(api=name, vus=users, duration=config.duration, passed=process.returncode == 0, **result)
+        results = result if config.mixed_load else {name: result}
+        if (process.returncode == 0) != all(item["thresholds_passed"] for item in results.values()):
+            raise ValueError("Inconsistent k6 thresholds and exit code")
+        if results.keys() != loads.keys():
+            raise ValueError("Unexpected k6 scenarios")
+        return [result_row(api, workload[api], config, values) for api, values in results.items()]
 
 
 def run(output, config, database, log, reference, jvm_pid):
@@ -129,16 +159,14 @@ def run(output, config, database, log, reference, jvm_pid):
         if errors:
             print(*errors, file=log)
         writer = None
-        cases = {case[0]: case for case in CASES}
-        for api in config.apis:
-            for users in config.levels:
-                if writer is not None:
-                    time.sleep(config.cooldown_s)
-                print(api, users, file=log, flush=True)
-                result = run_case(session, cases[api], users, config, samples, accounts_file,
-                                  fixture, output, pids)
-                if api == "cart_write":
-                    fixture.reset(session)
+        for index, loads in enumerate(config.workloads):
+            if index:
+                time.sleep(config.cooldown_s)
+            print(config.executor, loads, file=log, flush=True)
+            results = run_case(session, loads, config, samples, accounts_file, fixture, output, pids)
+            if "cart_write" in loads:
+                fixture.reset(session)
+            for result in results:
                 if writer is None:
                     writer = csv.DictWriter(summary, fieldnames=result)
                     writer.writeheader()

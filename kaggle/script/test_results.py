@@ -6,9 +6,11 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import Thread
+import time
 import unittest
 
 import benchmark
+from runner import Config
 
 
 class SummaryTests(unittest.TestCase):
@@ -44,9 +46,10 @@ class K6ResultsTests(unittest.TestCase):
             server.index = 0
             accounts = Path(tmp) / "accounts.json"
             accounts.write_text(json.dumps([{"userId": 1, "itemId": 7, "email": "test@example.org"}]))
-            env = dict(os.environ, API=api, METHOD="PUT" if api == "cart_write" else "GET", USERS="1", DURATION="5s",
-                       ACCOUNTS_FILE=str(accounts), EXPECTED_FOODS="[1]",
-                       URL=f"http://127.0.0.1:{server.server_port}/test")
+            spec = dict(method="PUT" if api == "cart_write" else "GET", vus=1, target=1,
+                        expected=[1], url=f"http://127.0.0.1:{server.server_port}/test")
+            env = dict(os.environ, API=api, WORKLOAD=json.dumps({api: spec}),
+                       DURATION="5s", ACCOUNTS_FILE=str(accounts))
             thread = Thread(target=server.serve_forever, args=(0.05,))
             thread.start()
             try:
@@ -60,6 +63,87 @@ class K6ResultsTests(unittest.TestCase):
         summary = json.loads(result.stdout)
         benchmark.validate_result(summary)
         return summary
+
+    def test_cart_mode_selects_the_token_and_item_together(self):
+        seen = set()
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_PUT(self):
+                seen.add((self.path, self.headers["Authorization"]))
+                self.send_response(503)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        with TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), Handler) as server:
+            accounts = Path(tmp) / "accounts.json"
+            accounts.write_text(json.dumps([dict(itemId=i, token=str(i)) for i in (7, 8)]))
+            url = f"http://127.0.0.1:{server.server_port}/api/cart/items/{{cartItemId}}"
+            spec = dict(url=url, method="PUT", vus=2, target=2, expected=[1])
+            thread = Thread(target=server.serve_forever, args=(0.05,))
+            thread.start()
+            try:
+                for mode, ids in [("shared", [7]), ("independent", [7, 8])]:
+                    seen.clear()
+                    env = dict(os.environ, API="cart_write", EXECUTOR="constant-vus", CART_MODE=mode,
+                               DURATION="1s", ACCOUNTS_FILE=str(accounts),
+                               WORKLOAD=json.dumps({"cart_write": spec}))
+                    result = subprocess.run(["k6", "run", "--quiet", "--no-usage-report",
+                                             Path(__file__).with_name("load.js")],
+                                            capture_output=True, timeout=20, env=env, text=True)
+                    self.assertEqual(result.returncode, 99, result.stderr)
+                    self.assertEqual(seen, {(f"/api/cart/items/{i}", f"Bearer {i}") for i in ids})
+            finally:
+                server.shutdown()
+                thread.join()
+
+    def test_mixed_arrival_reports_separate_results_and_dropped_iterations(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                # Keep the sole Cart VU busy long enough to miss scheduled iterations.
+                if self.path == "/cart":
+                    time.sleep(0.04)
+                    self.send_response(503)
+                else:
+                    self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"[]")
+
+            def log_message(self, *args):
+                pass
+
+        with TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), Handler) as server:
+            accounts = Path(tmp) / "accounts.json"
+            accounts.write_text("[{}, {}]")
+            loads = {"foods": 4, "cart": 100}
+            config = Config(mixed_load=loads, arrival_vus=1, executor="constant-arrival-rate", duration="1s")
+            workload = {api: dict(method="GET", vus=1, target=rate, expected=[],
+                                  url=f"http://127.0.0.1:{server.server_port}/{api}")
+                        for api, rate in loads.items()}
+            env = dict(os.environ, API="mixed", EXECUTOR=config.executor, DURATION=config.duration,
+                       WORKLOAD=json.dumps(workload), ACCOUNTS_FILE=str(accounts))
+            thread = Thread(target=server.serve_forever, args=(0.05,))
+            thread.start()
+            try:
+                result = subprocess.run(["k6", "run", "--quiet", "--no-usage-report",
+                                         Path(__file__).with_name("mixed.js")],
+                                        capture_output=True, timeout=20, env=env, text=True)
+            finally:
+                server.shutdown()
+                thread.join()
+        self.assertEqual(result.returncode, 99, result.stderr)
+        data = json.loads(result.stdout)
+        cart = benchmark.result_row("cart", workload["cart"], config, data["cart"])
+        foods = benchmark.result_row("foods", workload["foods"], config, data["foods"])
+        self.assertEqual(cart["target_iterations"], 100)
+        self.assertGreater(cart["dropped_iterations"], 0)
+        self.assertEqual(cart["load_met"], 0)
+        self.assertFalse(cart["passed"])
+        self.assertEqual(cart["status_counts"], {"503": cart["requests"]})
+        self.assertEqual(foods["successful_requests"], foods["requests"])
+        self.assertEqual(foods["rejected_requests"], 0)
+        self.assertEqual(foods["target_rps"], 4)
 
     def test_status_error_codes_and_successful_throughput(self):
         valid = '[{"id":1,"name":"Soup","price":25,"stockQuantity":4,"status":"ACTIVE"}]'
