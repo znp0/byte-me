@@ -36,7 +36,8 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
   "cart_size": 3,
   "duration": "5s",
   "warmup": "2s",
-  "runs": 2,
+  "runs": 3,
+  "cooldown_s": 2,
   "app_url": "http://127.0.0.1:8080",
   "metrics_url": "http://127.0.0.1:9090",
   "sample_interval_s": 5,
@@ -47,9 +48,9 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
 }
 ```
 
-- `apis` chọn và sắp thứ tự các API trong bảng bên dưới. Mỗi lượt chạy lần lượt từng API với từng mức `levels`. Ví dụ trên tạo 2 thư mục, mỗi thư mục có 4 dòng kết quả.
+- `apis` chọn và sắp thứ tự các API trong bảng bên dưới. Mỗi lượt chạy lần lượt từng API với từng mức `levels`. Ví dụ trên tạo 3 thư mục lượt chạy, mỗi thư mục có 4 dòng kết quả.
 - `duration` và `warmup` nhận số nguyên dương kèm `s`, `m` hoặc `h`. Đặt `warmup="0s"` để bỏ bước tạo tải làm nóng. Trước mỗi phép đo, runner vẫn gọi thử route để khởi tạo metric. Warm-up dùng tiến trình k6 riêng, kết thúc trước mốc lấy mẫu đầu tiên. Bài ghi giỏ khôi phục dữ liệu sau warm-up, trước khi lấy mẫu.
-- Mặc định chạy cả 5 API, 50/200/500 VU, warm-up 10 giây và đo 60 giây mỗi tổ hợp, lặp toàn bộ 3 lần. Riêng thời gian tạo tải khoảng 52 phút 30 giây. Có thể dùng một lượt để smoke test.
+- Mặc định chạy cả 5 API, 50/200/500 VU, warm-up 10 giây và đo 60 giây mỗi tổ hợp, lặp toàn bộ 3 lần. Với 45 phép đo và 44 khoảng nghỉ mặc định, tổng thời gian khoảng 59 phút 50 giây, chưa gồm khởi động, chuẩn bị và kiểm tra dữ liệu.
 - Mặc định API dùng `127.0.0.1:8080`, Actuator dùng `127.0.0.1:9090` để vẫn đọc được health và metrics khi các luồng API đang bận. Cả hai URL chỉ cho phép HTTP loopback.
 - `sample_interval_s` là chu kỳ lấy mẫu theo giây nguyên dương. `sample_timeout_s` là timeout cho từng truy vấn Actuator và MySQL, phải dương và không vượt quá chu kỳ.
 - `jvm` hỗ trợ `-Xms`, `-Xmx`, `-XX:ActiveProcessorCount`. Thông số mặc định của JVM, Hikari và Tomcat như ví dụ.
@@ -67,6 +68,14 @@ Mỗi lượt khởi tạo database, tài khoản MySQL, cặp khóa RSA và JVM
 - Dùng lại `config.json` của lượt cũ với `--config` để chạy cùng thông số. Không lưu token hoặc khóa riêng vào output.
 - `runner.log`, `server.log`, `<api>-<VU>-warmup.log`, `<api>-<VU>-k6.log` và `<api>-<VU>.json` lưu log và số liệu k6 từng phép đo.
 - Chỉ tổng hợp thư mục có `status.txt` là `completed`. Lượt gặp lỗi ghi `failed`. Khi k6 trả mã 99, lượt đo vẫn hợp lệ và cột `passed` ghi `False` cho phép đo không đạt ngưỡng.
+
+## Lặp và tổng hợp (P0.6)
+
+- `cooldown_s` là số giây nghỉ nguyên dương giữa hai phép đo liên tiếp, mặc định 10. Trong một lượt, runner nghỉ sau khi kiểm tra hoặc khôi phục dữ liệu và trước warm-up tiếp theo. Giữa hai lượt, runner nghỉ sau khi dọn JVM và database. Không nghỉ sau phép đo cuối cùng.
+- Dùng `runs >= 3` và warm-up khác `0s` để tổng hợp. Cấu hình ít lượt hơn hoặc bỏ warm-up chỉ dùng để chạy thử và vẫn lưu kết quả từng lượt.
+- Runner chỉ gộp các lượt vừa chạy khi đủ mọi cặp API và VU, cùng commit, cấu hình, môi trường, checksum và fixture. Nếu một lượt lỗi hoặc manifest không tương thích, các thư mục từng lượt vẫn được giữ nguyên.
+- Thư mục `<commit>/<hash cấu hình>/aggregate-<run ID đầu tiên>/` chứa `runs.csv` với số thứ tự, ID và kết quả từng phép đo. Dùng ID để tra manifest, JSON gốc, log và mẫu tài nguyên. Các số đếm theo HTTP status và mã lỗi được giữ trong `runs.csv`.
+- `aggregate.csv` ghi một dòng cho từng API, mức VU và chỉ số số học. `runs` là số lượt, `passed_runs` là số lượt đạt ngưỡng. `median`, `min`, `max` tính trên `samples` giá trị có dữ liệu, gồm cả lượt không đạt ngưỡng. Khi không có giá trị, cả ba ô để trống. Ví dụ median P95 là trung vị các P95 từng lượt. Kiểm tra `samples` trước khi so sánh độ trễ request thành công.
 
 ## Chuẩn bị và kiểm tra dữ liệu (P0.3)
 
@@ -99,7 +108,7 @@ Cài k6 trong PATH để chạy cả kiểm thử HTTP với server tạm trên 
 
 ## Kịch bản và kết quả (P0.4)
 
-k6 chạy tuần tự từng API. Mỗi API có ba lượt độc lập ở 50, 200 và 500 VU, mỗi lượt giữ tải 60 giây. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
+k6 chạy tuần tự từng API. Mặc định mỗi API được đo 60 giây tại từng mức 50, 200 và 500 VU trong mỗi lượt. Ba lượt lặp cho 9 phép đo trên mỗi API. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
 
 JWT được lưu trong thư mục tạm và tự xóa sau mỗi lượt. Khi so sánh hai phiên bản, build lại cả hai dataset với cùng bộ script và cùng cấu hình dữ liệu.
 
