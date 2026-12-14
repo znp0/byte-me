@@ -16,6 +16,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(config.apis, ("cart",))
         self.assertEqual(config.levels, (2,))
         for invalid in (dict(apis=["nope"]), dict(levels=[]), dict(levels=[1, 1]), dict(runs=0),
+                        dict(sample_interval_s=0), dict(sample_timeout_s=0), dict(sample_timeout_s=6),
                         dict(duration="0s"), dict(warmup="-1s"), dict(tomcat_max_threads=-1),
                         dict(hikari_maximum_pool_size=0), dict(app_url="http://example.com:80"),
                         dict(metrics_url="http://127.0.0.1:99999"), dict(jvm=["-Dpassword=secret"])):

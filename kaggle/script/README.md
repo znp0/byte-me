@@ -17,7 +17,7 @@ Script build JAR và lấy `seed.sql` từ Git archive của commit đã chọn.
 - Với baseline `510f641`, dataset có thêm `schema.sql`. Notebook nạp schema và dữ liệu mẫu trước khi chạy ứng dụng.
 - Với bản dùng Flyway, JAR chứa các migration. Ứng dụng khởi tạo bảng và Hibernate kiểm tra schema trước khi notebook nạp `seed.sql` sau khi healthcheck báo `UP`.
 
-Các file `runner.py`, `benchmark.py`, `load.js`, `manifest.py` và `fixtures.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `fixtures.py` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
+Các file `runner.py`, `benchmark.py`, `telemetry.py`, `load.js`, `manifest.py` và `fixtures.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `telemetry.py` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
 
 ## Chạy trên Kaggle
 
@@ -39,6 +39,8 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
   "runs": 2,
   "app_url": "http://127.0.0.1:8080",
   "metrics_url": "http://127.0.0.1:9090",
+  "sample_interval_s": 5,
+  "sample_timeout_s": 1.0,
   "jvm": ["-Xms2g", "-Xmx6g"],
   "hikari_maximum_pool_size": 50,
   "tomcat_max_threads": 200
@@ -48,7 +50,9 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
 - `apis` chọn và sắp thứ tự các API trong bảng bên dưới. Mỗi lượt chạy lần lượt từng API với từng mức `levels`. Ví dụ trên tạo 2 thư mục, mỗi thư mục có 4 dòng kết quả.
 - `duration` và `warmup` nhận số nguyên dương kèm `s`, `m` hoặc `h`. Đặt `warmup="0s"` để bỏ bước tạo tải làm nóng. Trước mỗi phép đo, runner vẫn gọi thử route để khởi tạo metric. Warm-up dùng tiến trình k6 riêng, kết thúc trước mốc lấy mẫu đầu tiên. Bài ghi giỏ khôi phục dữ liệu sau warm-up, trước khi lấy mẫu.
 - Mặc định chạy cả 5 API, 50/200/500 VU, warm-up 10 giây và đo 60 giây mỗi tổ hợp, lặp toàn bộ 3 lần. Riêng thời gian tạo tải khoảng 52 phút 30 giây. Có thể dùng một lượt để smoke test.
-- Hai URL dùng HTTP loopback, mặc định cùng cổng 8080. Đặt `metrics_url` sang cổng khác để tách health và metrics. `jvm` hỗ trợ `-Xms`, `-Xmx`, `-XX:ActiveProcessorCount`. Thông số mặc định của JVM, Hikari và Tomcat như ví dụ.
+- Mặc định API dùng `127.0.0.1:8080`, Actuator dùng `127.0.0.1:9090` để vẫn đọc được health và metrics khi các luồng API đang bận. Cả hai URL chỉ cho phép HTTP loopback.
+- `sample_interval_s` là chu kỳ lấy mẫu theo giây nguyên dương. `sample_timeout_s` là timeout cho từng truy vấn Actuator và MySQL, phải dương và không vượt quá chu kỳ.
+- `jvm` hỗ trợ `-Xms`, `-Xmx`, `-XX:ActiveProcessorCount`. Thông số mặc định của JVM, Hikari và Tomcat như ví dụ.
 
 ### Chạy từ dòng lệnh
 
@@ -133,7 +137,11 @@ Hai cột đếm theo mã là đối tượng JSON, đọc bằng `json.loads` t
 
 ### Tài nguyên và biểu đồ
 
-- `server.csv` lấy mẫu khoảng 5 giây một lần. Actuator cung cấp CPU của JVM, số luồng chờ kết nối Hikari, RPS và thời gian xử lý trung bình của route. MySQL Performance Schema cung cấp số câu SELECT/INSERT/UPDATE/DELETE và thời gian trung bình mỗi câu trong khoảng đo trên schema của lượt đo. Cột thời gian để trống khi không có sự kiện.
+- `server.csv` ghi mốc `start`, các mẫu `sample` và mốc `end` cho từng API và mức tải. `timestamp` là giây Unix. `interval_s` đo khoảng thực tế từ mẫu trước bằng đồng hồ đơn điệu. `late_s` là độ trễ so với lịch, `missed_intervals` đếm số chu kỳ bỏ qua và `collection_s` đo thời gian thu thập. Notebook hiển thị riêng các dòng lỗi, mất mẫu hoặc có khoảng đo vượt chu kỳ hơn 10%.
+- Linux `/proc` cung cấp PID, CPU và RSS (RAM thường trú tính bằng byte) của JVM, MySQL và k6. CPU 100% tương ứng một lõi logic, có thể vượt 100%. Không so trực tiếp với CPU chuẩn hóa từ Actuator trong kết quả cũ. Mốc đầu chưa có CPU, mốc cuối k6 đã thoát. Chạy lâu hơn một chu kỳ để có mẫu CPU của k6.
+- Runner đọc PID MySQL từ `@@pid_file`. Khi MySQL chạy trong Docker và runner chạy trên host Linux, có thể đặt `BENCHMARK_MYSQL_PID` bằng PID của `mysqld` trên host.
+- Actuator cung cấp số luồng chờ kết nối Hikari, RPS và độ trễ trung bình của route. MySQL Performance Schema cung cấp số câu SELECT/INSERT/UPDATE/DELETE và thời gian trung bình trên schema của lượt đo. `http_interval_s` và `sql_interval_s` là khoảng thực tế giữa hai lần đọc thành công liên tiếp.
+- Lỗi lấy mẫu ghi vào `errors` theo nguồn. Các nguồn còn lại vẫn được đo. Ô trống biểu thị thiếu dữ liệu hoặc đại lượng chưa tính được, ví dụ độ trễ trung bình khi không có sự kiện. Sau lỗi đọc bộ đếm, mẫu hợp lệ kế tiếp làm mốc mới.
 - `load_test_report.png` so sánh P95 và RPS theo mức tải cho tất cả request và riêng nhóm thành công.
 
 Báo cáo cũ trong `kaggle/results/phase1-baseline/` dùng commit `ed8be73` và gộp nhiều API. Dùng kết quả từ `510f641` với cùng kịch bản tách API làm mốc so sánh cho Pha 2.

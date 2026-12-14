@@ -7,10 +7,11 @@ import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
-import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
+import telemetry
 from fixtures import Fixture
 
 CASES = [
@@ -20,32 +21,6 @@ CASES = [
     ("login", "POST", "/api/auth/token"),
     ("cart_write", "PUT", "/api/cart/items/{cartItemId}"),
 ]
-SQL = """
-SELECT COALESCE(SUM(COUNT_STAR), 0), COALESCE(SUM(SUM_TIMER_WAIT), 0)
-FROM performance_schema.events_statements_summary_by_digest
-WHERE SCHEMA_NAME = DATABASE()
-  AND DIGEST_TEXT REGEXP '^(SELECT|INSERT|UPDATE|DELETE) '
-"""
-
-
-def sql_counters(database):
-    output = subprocess.check_output(["mysql", database, "-N", "-B", "-e", SQL], text=True)
-    return tuple(map(int, output.split()))
-
-
-def metric(session, metrics_url, name, tags=()):
-    response = session.get(metrics_url + "/actuator/metrics/" + name,
-                           params=[("tag", tag) for tag in tags], timeout=30)
-    response.raise_for_status()
-    return {m["statistic"]: m["value"] for m in response.json()["measurements"]}
-
-
-def snapshot(session, tags, metrics_url, database):
-    http = metric(session, metrics_url, "http.server.requests", tags)
-    cpu = metric(session, metrics_url, "process.cpu.usage")["VALUE"]
-    pending = metric(session, metrics_url, "hikaricp.connections.pending")["VALUE"]
-    count, elapsed = sql_counters(database)
-    return time.monotonic(), http, cpu, pending, count, elapsed
 
 
 @contextmanager
@@ -87,11 +62,10 @@ def validate_result(result):
             raise ValueError(f"Invalid successful latency: {key}")
 
 
-def run_case(session, case, users, config, samples, accounts_file, fixture, output):
+def run_case(session, case, users, config, samples, accounts_file, fixture, output, pids):
     database = fixture.database
     name, method, path = case
     url = config.app_url + path
-    metrics_url = config.metrics_url
     tags = ["method:" + method, "uri:" + path.split("?")[0]]
     # Register the route meter before taking deltas. Login already ran during setup.
     if method != "POST":
@@ -114,28 +88,14 @@ def run_case(session, case, users, config, samples, accounts_file, fixture, outp
         fixture.reset(session)
     else:
         fixture.verify_data()
-    before = snapshot(session, tags, metrics_url, database)
-    with (output / f"{prefix}-k6.log").open("w") as log, (output / f"{prefix}.json").open("w+") as raw, \
-            managed_process(command, env=env, stdout=raw, stderr=log) as process:
-        while True:
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                pass
-            after = snapshot(session, tags, metrics_url, database)
-            timestamp, http, cpu, pending, count, elapsed = after
-            seconds = timestamp - before[0]
-            requests_done = http["COUNT"] - before[1]["COUNT"]
-            queries = count - before[4]
-            # Performance Schema reports picoseconds. Both timers are cumulative.
-            samples.writerow([name, users, time.time(), seconds, cpu * 100, pending,
-                              requests_done / seconds,
-                              (http["TOTAL_TIME"] - before[1]["TOTAL_TIME"]) * 1000 / requests_done
-                              if requests_done else None,
-                              queries, (elapsed - before[5]) / 1e9 / queries if queries else None])
-            before = after
-            if process.returncode is not None:
-                break
+    headers = {"Authorization": session.headers["Authorization"]}
+    with ThreadPoolExecutor(max_workers=3) as pool, (output / f"{prefix}-k6.log").open("w") as log, \
+            (output / f"{prefix}.json").open("w+") as raw:
+        errors = []
+        before = telemetry.collect(pool, config, database, headers, tags, errors)
+        with managed_process(command, env=env, stdout=raw, stderr=log) as process:
+            telemetry.monitor(process, samples, name, users, config, database, headers, tags, pids,
+                              pool, (errors, before))
         # k6 returns 99 for a missed performance threshold. Keep the measurements.
         if process.returncode not in (0, 99):
             raise subprocess.CalledProcessError(process.returncode, command)
@@ -145,7 +105,7 @@ def run_case(session, case, users, config, samples, accounts_file, fixture, outp
     return dict(api=name, vus=users, duration=config.duration, passed=process.returncode == 0, **result)
 
 
-def run(output, config, database, log, reference):
+def run(output, config, database, log, reference, jvm_pid):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as tmp, requests.Session() as session, (output / "server.csv").open("w", buffering=1) as server, \
@@ -160,16 +120,20 @@ def run(output, config, database, log, reference):
         session.headers["Authorization"] = "Bearer " + accounts[0]["token"]
         accounts_file = Path(tmp) / "accounts.json"
         accounts_file.write_text(json.dumps(accounts))
-        samples = csv.writer(server)
-        samples.writerow(["api", "vus", "timestamp", "interval_s", "jvm_cpu_pct", "hikari_pending",
-                          "server_rps", "server_avg_ms", "sql_count", "sql_avg_ms"])
+        samples = csv.DictWriter(server, fieldnames=telemetry.FIELDS)
+        samples.writeheader()
+        errors = []
+        pids = {"jvm": jvm_pid, "mysql": telemetry.attempt(errors, "mysql_pid", telemetry.mysql_pid,
+                                                          config.sample_timeout_s)}
+        if errors:
+            print(*errors, file=log)
         writer = None
         cases = {case[0]: case for case in CASES}
         for api in config.apis:
             for users in config.levels:
                 print(api, users, file=log, flush=True)
                 result = run_case(session, cases[api], users, config, samples, accounts_file,
-                                  fixture, output)
+                                  fixture, output, pids)
                 if api == "cart_write":
                     fixture.reset(session)
                 if writer is None:

@@ -1,0 +1,98 @@
+from concurrent.futures import ThreadPoolExecutor
+import subprocess
+import unittest
+from unittest.mock import Mock, patch
+
+import requests
+
+from runner import Config
+import telemetry
+
+
+class TelemetryTests(unittest.TestCase):
+    def test_proc_stat_and_per_core_cpu(self):
+        fields = ["S"] + ["0"] * 21
+        fields[11], fields[12], fields[19], fields[21] = "8", "2", "123", "42"
+        with patch("pathlib.Path.read_text", return_value="7 (java ) process) " + " ".join(fields)):
+            self.assertEqual(telemetry.process_stats(7), (123, 10, 42 * telemetry.PAGE_SIZE))
+        previous = {"jvm": (123, 10, 42)}
+        row = {}
+        with patch("telemetry.process_stats", return_value=(123, 10 + 3 * telemetry.TICKS, 84)):
+            telemetry.sample_processes(row, {"jvm": 7}, previous, 2, [])
+        self.assertEqual(row["jvm_cpu_pct"], 150)
+        self.assertEqual(row["jvm_rss_bytes"], 84)
+
+    def test_missing_pid_or_failed_read_leaves_blanks(self):
+        row, errors = {}, []
+        with patch("telemetry.process_stats", side_effect=ProcessLookupError):
+            telemetry.sample_processes(row, {"mysql": None, "k6": 7}, {}, 1, errors)
+        self.assertEqual(errors, ["mysql:pid_unavailable", "k6:ProcessLookupError"])
+        self.assertNotIn("k6_cpu_pct", row)
+        self.assertNotIn("mysql_rss_bytes", row)
+
+    def test_reused_pid_does_not_report_another_process(self):
+        previous, row, errors = {"mysql": (123, 10, 84)}, {}, []
+        with patch("telemetry.process_stats", side_effect=[FileNotFoundError, (456, 20, 42)]):
+            for _ in range(2):
+                telemetry.sample_processes(row, {"mysql": 7}, previous, 1, errors)
+        self.assertIn("mysql:pid_changed", errors)
+        self.assertNotIn("mysql_rss_bytes", row)
+        self.assertNotIn("mysql_cpu_pct", row)
+
+    def test_actuator_errors_do_not_hide_sql(self):
+        def get(url, **kwargs):
+            self.assertEqual(kwargs["timeout"], 0.5)
+            if url.endswith(".pending"):
+                raise requests.ReadTimeout("sensitive detail")
+            response = requests.Response()
+            response.status_code = 503
+            return response
+
+        errors = []
+        with patch("requests.get", get), patch("telemetry.sql_counters", return_value=(3, 1)), \
+                ThreadPoolExecutor(3) as pool:
+            data = telemetry.collect(pool, Config(sample_timeout_s=0.5), "db", {}, [], errors)
+        self.assertEqual(errors, ["hikari:ReadTimeout", "http:HTTP_503"])
+        self.assertIsNone(data["hikari"])
+        self.assertIsNone(data["http"])
+        self.assertEqual(data["sql"][1], (3, 1))
+
+    def test_real_zero_pending_and_missing_sql_are_distinct(self):
+        response = Mock()
+        response.json.return_value = {"measurements": [{"statistic": "VALUE", "value": 0}]}
+        errors = []
+        with patch("requests.get", return_value=response), \
+                patch("subprocess.check_output", return_value="NULL NULL"), ThreadPoolExecutor(3) as pool:
+            data = telemetry.collect(pool, Config(), "db", {}, [], errors)
+        self.assertEqual(data["hikari"][1], 0)
+        self.assertIsNone(data["sql"])
+        self.assertEqual(errors, ["http:KeyError", "sql:ValueError"])
+
+    def test_counter_gaps_and_no_events(self):
+        row, errors = {}, []
+        telemetry.counter_delta(row, "http", None, (3, (10, 5)), errors)
+        self.assertNotIn("server_rps", row)
+        self.assertEqual(errors, ["http:no_baseline"])
+        telemetry.counter_delta(row, "http", (3, (10, 5)), (7, (10, 5)), errors)
+        self.assertEqual(row["server_rps"], 0)
+        self.assertIsNone(row["server_avg_ms"])
+        telemetry.counter_delta(row, "sql", (3, (10, 5)), (7, (1, 1)), errors)
+        self.assertNotIn("sql_count", row)
+        self.assertIn("sql:counter_reset", errors)
+
+    def test_delayed_sample_skips_deadline_and_records_actual_interval(self):
+        process, writer = Mock(pid=12), Mock()
+        process.wait.side_effect = [subprocess.TimeoutExpired("k6", 5), 0]
+        data = dict(hikari=(0, 0), http=None, sql=None)
+        with patch("telemetry.time.monotonic", side_effect=[0, 0, 12, 12.1, 12.1, 13, 13.1]), \
+                patch("telemetry.collect", return_value=data), \
+                patch("telemetry.process_stats", return_value=(1, 5, 1024)):
+            telemetry.monitor(process, writer, "login", 35, Config(), "db", {}, [], {}, None, ([], data))
+        start, sample, end = [call.args[0] for call in writer.writerow.call_args_list]
+        self.assertNotIn("k6_cpu_pct", start)
+        self.assertEqual(sample["interval_s"], 12)
+        self.assertEqual(sample["late_s"], 7)
+        self.assertEqual(sample["missed_intervals"], 1)
+        self.assertAlmostEqual(process.wait.call_args.kwargs["timeout"], 2.9)
+        self.assertEqual(end["phase"], "end")
+        self.assertNotIn("k6_pid", end)
