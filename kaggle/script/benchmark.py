@@ -16,6 +16,8 @@ import telemetry
 from fixtures import Fixture
 
 CASES = [
+    ("orders", "GET", "/api/orders"),
+    ("checkout", "POST", "/api/orders"),
     ("foods", "GET", "/api/foods"),
     ("search", "GET", "/api/foods/search?q=ph%E1%BB%9F"),
     ("cart", "GET", "/api/cart"),
@@ -73,10 +75,11 @@ def result_row(api, spec, config, result):
     planned = target * seconds if config.arrival else None
     met = dropped == 0 and result["requests"] >= planned if config.arrival else None
     result = result.copy()
-    passed = result.pop("thresholds_passed") and met is not False
+    passed = result.pop("thresholds_passed") and met is not False and not result.get("data_errors")
     return dict(api=api, executor=config.executor, vus=spec["vus"], target_rps=target,
                 target_iterations=planned, load_met=int(met) if met is not None else None,
                 cart_mode=config.cart_mode, cart_size=config.cart_size,
+                checkout_mode=config.checkout_mode if api == "checkout" else "",
                 duration=config.duration, passed=passed, **result)
 
 
@@ -90,11 +93,16 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
         url = config.app_url + path
         if not config.mixed_load:
             tags = ["method:" + method, "uri:" + path.split("?")[0]]
+        if api == "orders":
+            url += "?" + fixture.order_query
         if method != "POST":
+            auth = {"Authorization": "Bearer " + fixture.employee_token} if api == "orders" else {}
             probe = session.request(method, url.format(cartItemId=fixture.accounts[0]["itemId"]),
-                                    json={"quantity": 2} if method == "PUT" else None, timeout=30)
+                                    headers=auth, json={"quantity": 2} if method == "PUT" else None, timeout=30)
             probe.raise_for_status()
         expected = {"foods": fixture.active_ids, "search": fixture.search_ids}.get(api, fixture.foods)
+        if api == "orders":
+            expected = fixture.page
         workload[api] = dict(url=url, method=method, expected=expected, target=target,
                              vus=config.arrival_vus if config.arrival else target)
 
@@ -102,14 +110,24 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
     users = sum(spec["vus"] for spec in workload.values())
     env = dict(os.environ, API=name, WORKLOAD=json.dumps(workload), EXECUTOR=config.executor,
                CART_MODE=config.cart_mode, DURATION=config.duration, ACCOUNTS_FILE=str(accounts_file))
+    if name == "orders":
+        env["EMPLOYEE_TOKEN_FILE"] = str(accounts_file.with_name("employee.token"))
     script = "mixed.js" if config.mixed_load else "load.js"
     command = ["k6", "run", "--quiet", str(Path(__file__).with_name(script))]
     prefix = "mixed" if config.mixed_load else f"{name}-{loads[name]}" + ("rps" if config.arrival else "")
+    warmup_errors = 0
     if config.warmup != "0s":
-        with (output / f"{prefix}-warmup.log").open("w") as log, managed_process(
-                command, env=dict(env, DURATION=config.warmup), stdout=log, stderr=subprocess.STDOUT) as warm:
+        with (output / f"{prefix}-warmup.log").open("w") as log, \
+                (output / f"{prefix}-warmup.json").open("w+") as raw, managed_process(
+                    command, env=dict(env, DURATION=config.warmup), stdout=raw, stderr=log) as warm:
             if warm.wait() not in (0, 99):
                 raise subprocess.CalledProcessError(warm.returncode, command)
+            if name == "checkout":
+                raw.seek(0)
+                result = json.load(raw)
+                validate_result(result)
+                warmup_errors = fixture.check_checkout(result, users, output / f"{prefix}-warmup-correctness.json")
+                fixture.restore_checkout(session)
 
     if name == "cart_write":
         fixture.reset(session)
@@ -128,6 +146,11 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
             raise subprocess.CalledProcessError(process.returncode, command)
         raw.seek(0)
         result = json.load(raw)
+        if name == "checkout":
+            result["data_errors"] = fixture.check_checkout(result, users, output / f"{prefix}-correctness.json")
+            result["warmup_data_errors"] = warmup_errors
+            result.pop("receipts")
+            fixture.restore_checkout(session)
         results = result if config.mixed_load else {name: result}
         if (process.returncode == 0) != all(item["thresholds_passed"] for item in results.values()):
             raise ValueError("Inconsistent k6 thresholds and exit code")
@@ -151,6 +174,8 @@ def run(output, config, database, log, reference, jvm_pid):
         session.headers["Authorization"] = "Bearer " + accounts[0]["token"]
         accounts_file = Path(tmp) / "accounts.json"
         accounts_file.write_text(json.dumps(accounts))
+        if "orders" in config.apis:
+            (Path(tmp) / "employee.token").write_text(fixture.employee_token)
         samples = csv.DictWriter(server, fieldnames=telemetry.FIELDS)
         samples.writeheader()
         errors = []
@@ -164,6 +189,8 @@ def run(output, config, database, log, reference, jvm_pid):
                 time.sleep(config.cooldown_s)
             print(config.executor, loads, file=log, flush=True)
             results = run_case(session, loads, config, samples, accounts_file, fixture, output, pids)
+            if "orders" in loads:
+                fixture.verify_data()
             if "cart_write" in loads:
                 fixture.reset(session)
             for result in results:

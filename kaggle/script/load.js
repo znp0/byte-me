@@ -14,6 +14,9 @@ if (accounts.length < required) throw new Error("Each VU needs its own account")
 const successfulLatency = new Trend("successful_duration", true);
 
 export function scenario(spec) {
+  if (__ENV.API === "checkout") {
+    return { executor: "per-vu-iterations", vus: spec.vus, iterations: 1, maxDuration: duration };
+  }
   if (!arrival) return { executor: "constant-vus", vus: spec.vus, duration };
   return {
     executor: "constant-arrival-rate", rate: spec.target, timeUnit: "1s",
@@ -43,7 +46,7 @@ export const baseOptions = {
 const single = workload[__ENV.API];
 export const options = mixed ? {} : {
   ...baseOptions,
-  ...(arrival ? { scenarios: { single: scenario(single) } } : { vus: single.vus, duration }),
+  ...(arrival || __ENV.API === "checkout" ? { scenarios: { single: scenario(single) } } : { vus: single.vus, duration }),
   thresholds: thresholds(""),
 };
 
@@ -74,7 +77,34 @@ function validLogin(body, account) {
     body.user.role === "CUSTOMER" && body.user.status === "ACTIVE";
 }
 
+function validPage(body, account, quantity, expected) {
+  return body && body.page === expected.page && body.size === expected.size &&
+    body.totalElements === expected.totalElements && Array.isArray(body.content) &&
+    body.content.length === expected.content.length && body.content.every((order, i) => {
+      const [id, user, status, type] = expected.content[i];
+      return order && order.id === id && order.userId === user && order.status === status &&
+        order.orderType === type && Array.isArray(order.items) && order.items.length > 0 && order.items.every(item => item && item.quantity > 0 && item.unitPrice > 0) &&
+        order.totalAmount === order.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+    });
+}
+
+function validCheckout(body, account) {
+  if (!body || !Number.isSafeInteger(body.id) || body.id < 1 || body.userId !== account.userId ||
+      body.status !== "PENDING" || body.orderType !== "DINE_IN" || body.tableNumber !== "A" ||
+      body.paymentMethod !== "CASH" || !Array.isArray(body.items) ||
+      body.items.length !== account.items.length) return false;
+  const items = new Map(body.items.map(item => [item && item.foodId, item]));
+  return account.items.every(([foodId, qty]) => {
+    const item = items.get(foodId);
+    return item && item.foodName === "Benchmark food " + foodId && item.unitPrice === 50000 &&
+      item.quantity === qty && item.lineTotal === 50000 * qty;
+  }) && body.totalAmount === account.items.reduce((sum, [, qty]) => sum + qty * 50000, 0);
+}
+
+const employeeToken = __ENV.API === "orders" ? open(__ENV.EMPLOYEE_TOKEN_FILE) : null;
 const contracts = {
+  checkout: { statuses: [201], valid: validCheckout },
+  orders: { statuses: [200], valid: validPage },
   foods: { statuses: [200], valid: validList },
   search: { statuses: [200], valid: validList },
   cart: { statuses: [200], valid: (body, account, _, foods) => validCart(body, account, 2, foods) },
@@ -99,7 +129,7 @@ function classify(response, account, quantity, api) {
       ? body.code : "HTTP_" + status;
     return [rejected ? "rejected" : "error", code];
   }
-  return contract.valid(body, account, quantity, workload[api].expected) ? ["success", ""] : ["error", "INVALID_BODY"];
+  return contract.valid(body, account, quantity, workload[api].expected) ? ["success", "", body.id] : ["error", "INVALID_BODY"];
 }
 
 export default function () {
@@ -112,25 +142,29 @@ export function request(api) {
     const shared = api === "cart_write" && __ENV.CART_MODE === "shared";
     const account = accounts[shared ? 0 : exec.vu.idInTest - 1];
     const headers = { "Content-Type": "application/json" };
-    if (url.includes("/api/cart")) headers.Authorization = "Bearer " + account.token;
+    if (api === "orders") headers.Authorization = "Bearer " + employeeToken;
+    if (api === "checkout" || url.includes("/api/cart")) headers.Authorization = "Bearer " + account.token;
     const endpoint = url.replace("{cartItemId}", String(account.itemId));
     const quantity = 1 + (__ITER % 2);
     let body = null;
-    if (method === "POST") {
+    if (api === "checkout") {
+      body = JSON.stringify({ orderType: "DINE_IN", tableNumber: "A", paymentMethod: "CASH" });
+    } else if (method === "POST") {
       body = JSON.stringify({ email: account.email, password: "ByteMeDemo!2026" });
     }
     if (method === "PUT") body = JSON.stringify({ quantity });
     const response = http.request(method, endpoint, body, {
       headers, tags: { name: url }, responseCallback: http.expectedStatuses(...contracts[api].statuses),
     });
-    const [outcome, code] = classify(response, account, quantity, api);
+    const [outcome, code, orderId] = classify(response, account, quantity, api);
     // One check per request. k6 aggregates each distinct name across all VUs.
-    check(response, { [api + "|" + outcome + "|" + response.status + "|" + code]: () => outcome === "success" });
+    const receipt = api === "checkout" ? "|" + account.userId + "|" + (orderId || "") : "";
+    check(response, { [api + "|" + outcome + "|" + response.status + "|" + code + receipt]: () => outcome === "success" });
     if (outcome === "success") successfulLatency.add(response.timings.duration);
   } catch (error) {
     exec.test.abort("Workload execution failed: " + error.message);
   }
-  if (!arrival) sleep(0.1);
+  if (!arrival && api !== "checkout") sleep(0.1);
 }
 
 function latency(values, prefix) {
@@ -153,10 +187,12 @@ export function summary(data, api) {
   const totals = { success: 0, rejected: 0, error: 0 };
   const statuses = Object.create(null);
   const codes = Object.create(null);
+  const receipts = [];
   for (const entry of data.root_group.checks) {
-    const [name, outcome, status, code] = entry.name.split("|");
+    const [name, outcome, status, code, user, order] = entry.name.split("|");
     if (name !== api) continue;
     const n = entry.passes + entry.fails;
+    if (api === "checkout") receipts.push({ user: Number(user), order: Number(order), count: n });
     totals[outcome] += n;
     statuses[status] = (statuses[status] || 0) + n;
     if (code) codes[code] = (codes[code] || 0) + n;
@@ -164,6 +200,7 @@ export function summary(data, api) {
   const requests = values("http_reqs").count;
   const rps = values("http_reqs").rate;
   return {
+    ...(api === "checkout" ? { receipts } : {}),
     thresholds_passed: Object.keys(thresholds(tag)).every(key =>
       Object.values(data.metrics[key].thresholds).every(limit => limit.ok)),
     dropped_iterations: arrival ? values("dropped_iterations").count : 0,
