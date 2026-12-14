@@ -52,7 +52,7 @@ class RunnerTests(unittest.TestCase):
     @patch("runner.manifest.environment", return_value={})
     @patch("runner.run_once")
     def test_failed_repetition_keeps_previous_result(self, execute, *_):
-        execute.side_effect = [None, RuntimeError("setup failed")]
+        execute.side_effect = [{"logical_sha256": "test"}, RuntimeError("setup failed")]
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in ("SHA256SUMS", "revision.txt"):

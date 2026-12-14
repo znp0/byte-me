@@ -26,6 +26,7 @@ import manifest
 class Config:
     apis: tuple = tuple(case[0] for case in benchmark.CASES)
     levels: tuple = (50, 200, 500)
+    cart_size: int = 3
     duration: str = "60s"
     warmup: str = "10s"
     runs: int = 3
@@ -47,6 +48,8 @@ class Config:
         for n in (*self.levels, self.runs, self.mysql_port, self.hikari_maximum_pool_size, self.tomcat_max_threads):
             if type(n) is not int or n < 1:
                 raise ValueError("VU levels, runs and pool sizes must be positive integers")
+        if type(self.cart_size) is not int or not 1 <= self.cart_size <= 50:
+            raise ValueError("cart_size must be between 1 and 50")
         if self.mysql_port > 65535:
             raise ValueError("Invalid MySQL port")
         if not re.fullmatch(r"[1-9]\d*[smh]", self.duration):
@@ -112,7 +115,7 @@ def wait_ready(process, config):
     raise TimeoutError("Backend health check timed out")
 
 
-def run_once(dataset, output, config, log):
+def run_once(dataset, output, config, log, reference):
     # Never mistake an existing service on one of our ports for this run.
     for url in {config.app_url, config.metrics_url}:
         with socket.socket() as probe:
@@ -143,7 +146,7 @@ def run_once(dataset, output, config, log):
             wait_ready(process, config)
             if not (dataset / "schema.sql").exists():
                 load_sql(dataset / "seed.sql", name, log)
-            benchmark.run(output, config, name, log)
+            return benchmark.run(output, config, name, log, reference)
 
 
 def run(root, config):
@@ -151,6 +154,7 @@ def run(root, config):
     subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=dataset, check=True)
     revision, hashes = manifest.inputs(dataset)
     outputs = []
+    reference = None
     for i in range(config.runs):
         output = new_output(root, revision, config)
         print(f"Run {i+1}/{config.runs} -> {output}", flush=True)
@@ -160,7 +164,13 @@ def run(root, config):
                     shutil.copy(dataset / f, output)
                 (output / "config.json").write_text(json.dumps(asdict(config), indent=2) + "\n")
                 manifest.write_manifest(output, revision, hashes, asdict(config))
-                run_once(dataset, output, config, log)
+                reference = run_once(dataset, output, config, log, reference)
+                if not reference:
+                    raise ValueError("Missing verified fixture")
+                metadata = output / "manifest.json"
+                report = json.loads(metadata.read_text())
+                report["fixture"] = reference
+                metadata.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
             except BaseException:
                 traceback.print_exc(file=log)
                 (output / "status.txt").write_text("failed\n")

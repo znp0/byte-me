@@ -11,7 +11,7 @@ import subprocess
 
 def inputs(dataset):
     # The notebook runs sha256sum -c before loading this module.
-    required = {"application.jar", "seed.sql", "revision.txt", "benchmark.py", "load.js", "manifest.py", "runner.py"}
+    required = {"application.jar", "seed.sql", "revision.txt", "benchmark.py", "load.js", "manifest.py", "runner.py", "fixtures.py"}
     if (dataset / "schema.sql").is_file():
         required.add("schema.sql")
     hashes = {}
@@ -116,6 +116,9 @@ def write_manifest(output, revision, hashes, config):
 def differences(left, right):
     if left["version"] != 1 or right["version"] != 1:
         raise ValueError("Unsupported manifest version")
+    if "fixture" in left or "fixture" in right or "fixtures.py" in left["sha256"] or "fixtures.py" in right["sha256"]:
+        if not left.get("fixture") or left["fixture"] != right.get("fixture"):
+            yield f"fixture: {left.get('fixture')} -> {right.get('fixture')}"
     for group in ("environment", "config", "sha256"):
         a, b = left[group], right[group]
         for key in sorted(a.keys() | b.keys()):

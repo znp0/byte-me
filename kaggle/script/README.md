@@ -17,7 +17,7 @@ Script build JAR và lấy `seed.sql` từ Git archive của commit đã chọn.
 - Với baseline `510f641`, dataset có thêm `schema.sql`. Notebook nạp schema và dữ liệu mẫu trước khi chạy ứng dụng.
 - Với bản dùng Flyway, JAR chứa các migration. Ứng dụng khởi tạo bảng và Hibernate kiểm tra schema trước khi notebook nạp `seed.sql` sau khi healthcheck báo `UP`.
 
-Các file `runner.py`, `benchmark.py`, `load.js` và `manifest.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `runner.py` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
+Các file `runner.py`, `benchmark.py`, `load.js`, `manifest.py` và `fixtures.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `fixtures.py` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
 
 ## Chạy trên Kaggle
 
@@ -33,6 +33,7 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
 {
   "apis": ["foods", "cart_write"],
   "levels": [2, 5],
+  "cart_size": 3,
   "duration": "5s",
   "warmup": "2s",
   "runs": 2,
@@ -45,7 +46,7 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
 ```
 
 - `apis` chọn và sắp thứ tự các API trong bảng bên dưới. Mỗi lượt chạy lần lượt từng API với từng mức `levels`. Ví dụ trên tạo 2 thư mục, mỗi thư mục có 4 dòng kết quả.
-- `duration` và `warmup` nhận số nguyên dương kèm `s`, `m` hoặc `h`. Đặt `warmup="0s"` để bỏ bước tạo tải làm nóng. Trước mỗi phép đo, runner vẫn gọi thử route để khởi tạo metric. Warm-up dùng tiến trình k6 riêng, kết thúc trước mốc lấy mẫu đầu tiên. Warm-up ghi giỏ có thể thay đổi số lượng món trong lượt hiện tại.
+- `duration` và `warmup` nhận số nguyên dương kèm `s`, `m` hoặc `h`. Đặt `warmup="0s"` để bỏ bước tạo tải làm nóng. Trước mỗi phép đo, runner vẫn gọi thử route để khởi tạo metric. Warm-up dùng tiến trình k6 riêng, kết thúc trước mốc lấy mẫu đầu tiên. Bài ghi giỏ khôi phục dữ liệu sau warm-up, trước khi lấy mẫu.
 - Mặc định chạy cả 5 API, 50/200/500 VU, warm-up 10 giây và đo 60 giây mỗi tổ hợp, lặp toàn bộ 3 lần. Riêng thời gian tạo tải khoảng 52 phút 30 giây. Có thể dùng một lượt để smoke test.
 - Hai URL dùng HTTP loopback, mặc định cùng cổng 8080. Đặt `metrics_url` sang cổng khác để tách health và metrics. `jvm` hỗ trợ `-Xms`, `-Xmx`, `-XX:ActiveProcessorCount`. Thông số mặc định của JVM, Hikari và Tomcat như ví dụ.
 
@@ -63,6 +64,17 @@ Mỗi lượt khởi tạo database, tài khoản MySQL, cặp khóa RSA và JVM
 - `runner.log`, `server.log`, `<api>-<VU>-warmup.log`, `<api>-<VU>-k6.log` và `<api>-<VU>.json` lưu log và số liệu k6 từng phép đo.
 - Chỉ tổng hợp thư mục có `status.txt` là `completed`. Lượt gặp lỗi ghi `failed`. Khi k6 trả mã 99, lượt đo vẫn hợp lệ và cột `passed` ghi `False` cho phép đo không đạt ngưỡng.
 
+## Chuẩn bị và kiểm tra dữ liệu (P0.3)
+
+`fixtures.py` chạy sau khi schema và seed đã sẵn sàng. Mỗi lượt dùng database tạm mới. Phase 1 nạp `schema.sql` và seed, Phase 2 dùng Flyway rồi nạp seed sau healthcheck. Không có thay đổi nào trong seed ứng dụng.
+
+- Số khách hàng và giỏ riêng bằng `max(levels)`. ID bắt đầu từ 10001. `cart_size` nhận số nguyên từ 1 đến 50, mặc định 3. Ba món đầu lấy lần lượt từ ID 1, 2 và 14 với số lượng 2, 1 và 2. Các món bổ sung dùng ID từ 10001, mỗi món có số lượng 2. ID từng dòng giỏ được tính từ ID khách và vị trí món.
+- Mỗi món trong các giỏ benchmark có tồn kho tối thiểu bằng hai lần số khách. Ví dụ với 500 khách, mỗi món có ít nhất 1.000 đơn vị, đủ cho một lần mua tối đa hai đơn vị mỗi khách. Các món ngoài giỏ giữ nguyên tồn kho.
+- Runner kiểm tra số dòng seed của 7 bảng, tạo dữ liệu trong một transaction rồi đối chiếu dữ liệu thực tế với dữ liệu dự kiến. SHA-256 được tính trên các cột nghiệp vụ theo thứ tự khóa chính. Danh sách cột nằm trong `fixtures.COLUMNS`. Mật khẩu, JWT, metadata Flyway và thời điểm cập nhật tự động không tham gia checksum.
+- Mỗi token khách phải đọc đúng giỏ, đúng các dòng món và số lượng. Tất cả món phải đang bán và đủ tồn kho. GET /api/cart phải trả 401 với khách ẩn danh và 403 với ADMIN. Bước xác minh này nằm ngoài thời gian đo.
+- Trước mỗi phép đo, runner kiểm tra lại số dòng và checksum. Với `cart_write`, sau warm-up và sau lượt ghi, runner đưa món ID 1 trong các giỏ benchmark về số lượng 2 rồi kiểm tra lại dữ liệu và quyền. Các thay đổi ngoài dự kiến ở những dòng khác làm lượt đo thất bại.
+- Khi lượt đo hoàn tất, `manifest.json` có `fixture.counts` và `fixture.logical_sha256`. So sánh manifest để đối chiếu giữa hai commit. Khi setup, reset hoặc kiểm tra quyền thất bại, xem `runner.log` và loại toàn bộ lượt có `status.txt` là `failed`, kể cả khi đã có một phần CSV.
+
 ## Kiểm tra môi trường trước khi tổng hợp (P0.1)
 
 Notebook tạo `manifest.json` trong thư mục output của commit trước khi khởi động backend. Manifest ghi commit ứng dụng, SHA-256 của JAR, seed, schema nếu có và các script trong dataset. Đây là bản ghi đầu vào. Kiểm tra cả `summary.csv` và `server.csv` để xác nhận lượt đo đã hoàn tất.
@@ -79,15 +91,13 @@ python3 kaggle/script/manifest.py before/manifest.json after/manifest.json
 
 Có thể truyền thêm nhiều file. Lệnh trả mã 1 và liệt kê trường khác nhau hoặc không xác định. Hãy kiểm tra nguyên nhân trước khi gộp số liệu. Khi so sánh hai commit khác nhau, cho phép khác JAR, `revision.txt` và `schema.sql` do chuyển sang Flyway. Seed, script, môi trường và cấu hình đo vẫn phải khớp. Khi cùng commit, dùng lại đúng dataset để tránh khác SHA-256 của JAR giữa các lần build.
 
-Kiểm thử phần manifest bằng `python3 -m unittest discover -s kaggle/script`.
+Kiểm thử bộ chạy bằng `python3 -m unittest discover -s kaggle/script`.
 
 ## Kịch bản và kết quả
 
 k6 chạy tuần tự từng API. Mỗi API có ba lượt độc lập ở 50, 200 và 500 VU, mỗi lượt giữ tải 60 giây. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
 
-Trước khi đo, `benchmark.py` tạo số tài khoản bằng mức VU cao nhất (mặc định 500), mỗi tài khoản có một giỏ riêng chứa ba món giống giỏ mẫu của An. Script đăng nhập từng khách và kiểm tra chủ giỏ, ID giỏ và ID dòng món ăn qua API. Bước chuẩn bị nằm ngoài thời gian đo. JWT được lưu trong thư mục tạm, tự xóa khi kết thúc.
-
-Các tài khoản thử nghiệm dùng dải ID từ 10001 trên database tạm của mỗi lượt. Khi đổi phiên bản ứng dụng, hãy build lại cả hai dataset với cùng `benchmark.py` và `load.js`.
+JWT được lưu trong thư mục tạm và tự xóa sau mỗi lượt. Khi so sánh hai phiên bản, build lại cả hai dataset với cùng bộ script và cùng cấu hình dữ liệu.
 
 | Kịch bản | Yêu cầu |
 | --- | --- |

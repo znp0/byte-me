@@ -37,7 +37,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_checksum_list_must_cover_all_inputs(self):
         (self.root / "revision.txt").write_text("a" * 40)
-        names = ["revision.txt", "application.jar", "benchmark.py", "load.js", "seed.sql", "manifest.py", "runner.py"]
+        names = ["revision.txt", "application.jar", "benchmark.py", "load.js", "seed.sql", "manifest.py", "runner.py", "fixtures.py"]
         (self.root / "SHA256SUMS").write_text("".join("b" * 64 + "  " + f + "\n" for f in names))
         revision, hashes = manifest.inputs(self.root)
         self.assertEqual(revision, "a" * 40)
