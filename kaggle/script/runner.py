@@ -26,13 +26,21 @@ import manifest
 
 @dataclass(frozen=True)
 class Config:
-    apis: tuple = tuple(case[0] for case in benchmark.CASES)
+    apis: tuple = ("foods", "search", "cart", "login", "cart_write")
     levels: tuple = (50, 200, 500)
     executor: str = "constant-vus"
     arrival_vus: int = 50
     mixed_load: dict = field(default_factory=dict)
     cart_mode: str = "independent"
     cart_size: int = 3
+    menu_extra: int = 0
+    order_count: int = 0
+    order_statuses: tuple = ("PENDING", "CONFIRMED", "PROCESSING", "SHIPPING", "COMPLETED", "CANCELLED")
+    order_page: int = 0
+    order_size: int = 20
+    order_status: str = ""
+    order_type: str = ""
+    checkout_mode: str = "same"
     duration: str = "60s"
     warmup: str = "10s"
     runs: int = 3
@@ -73,7 +81,27 @@ class Config:
         for n in (*self.levels, self.runs, self.mysql_port, self.hikari_maximum_pool_size, self.tomcat_max_threads):
             if type(n) is not int or n < 1:
                 raise ValueError("VU levels, runs and pool sizes must be positive integers")
-        if self.executor not in ("constant-vus", "constant-arrival-rate"):
+        for value in (self.menu_extra, self.order_count, self.order_page):
+            if type(value) is not int or value < 0:
+                raise ValueError("menu_extra, order_count and order_page must be non-negative integers")
+        if (type(self.order_size) is not int or not 1 <= self.order_size <= 100
+                or self.order_page * self.order_size > 2147483647):
+            raise ValueError("Invalid order page or size")
+        statuses = ("PENDING", "CONFIRMED", "PROCESSING", "SHIPPING", "COMPLETED", "CANCELLED")
+        if (not isinstance(self.order_statuses, (tuple, list)) or not self.order_statuses
+                or any(status not in statuses for status in self.order_statuses)):
+            raise ValueError("Invalid order_statuses cycle")
+        object.__setattr__(self, "order_statuses", tuple(self.order_statuses))
+        if self.order_status not in ("", *statuses) or self.order_type not in ("", "DINE_IN", "DELIVERY"):
+            raise ValueError("Invalid order filters")
+        if self.checkout_mode not in ("same", "distinct"):
+            raise ValueError("Invalid checkout_mode")
+        if "checkout" in self.apis and (self.apis != ("checkout",) or self.mixed_load or self.arrival):
+            raise ValueError("Checkout requires its own VU run with one purchase per customer")
+        if "checkout" in self.apis and self.executor == "constant-vus":
+            object.__setattr__(self, "executor", "per-vu-iterations")
+        executors = ("per-vu-iterations",) if "checkout" in self.apis else ("constant-vus", "constant-arrival-rate")
+        if self.executor not in executors:
             raise ValueError("Unsupported executor")
         if type(self.arrival_vus) is not int or self.arrival_vus < 1:
             raise ValueError("arrival_vus must be a positive integer")
@@ -237,7 +265,7 @@ def aggregate(outputs, config):
             passed = sum(row["passed"] == "True" for row in group)
             for metric in group[0]:
                 if metric in {"api", "vus", "target_rps", "executor", "cart_mode", "cart_size",
-                              "duration", "passed", "status_counts", "error_code_counts"}:
+                              "checkout_mode", "warmup_data_errors", "duration", "passed", "status_counts", "error_code_counts"}:
                     continue
                 values = [float(row[metric]) for row in group if row[metric] != ""]
                 stats = (median(values), min(values), max(values)) if values else (None, None, None)
@@ -282,7 +310,8 @@ def run(root, config):
 
 def cart_matrix(config):
     """One independent dataset setup and report per cart size and contention mode."""
-    return [replace(config, apis=("cart_write",), mixed_load={}, cart_mode=mode, cart_size=size)
+    executor = "constant-arrival-rate" if config.arrival else "constant-vus"
+    return [replace(config, apis=("cart_write",), executor=executor, mixed_load={}, cart_mode=mode, cart_size=size)
             for size in (1, 10, 50) for mode in ("shared", "independent")]
 
 

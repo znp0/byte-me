@@ -49,8 +49,8 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
 ```
 
 - `apis` chọn và sắp thứ tự các API trong bảng bên dưới. Mỗi lượt chạy lần lượt từng API với từng mức `levels`. Ví dụ trên tạo 3 thư mục lượt chạy, mỗi thư mục có 4 dòng kết quả.
-- `duration` và `warmup` nhận số nguyên dương kèm `s`, `m` hoặc `h`. Đặt `warmup="0s"` để bỏ bước tạo tải làm nóng. Trước mỗi phép đo, runner vẫn gọi thử route để khởi tạo metric. Warm-up dùng tiến trình k6 riêng, kết thúc trước mốc lấy mẫu đầu tiên. Bài ghi giỏ khôi phục dữ liệu sau warm-up, trước khi lấy mẫu.
-- Mặc định chạy cả 5 API, 50/200/500 VU, warm-up 10 giây và đo 60 giây mỗi tổ hợp, lặp toàn bộ 3 lần. Với 45 phép đo và 44 khoảng nghỉ mặc định, tổng thời gian khoảng 59 phút 50 giây, chưa gồm khởi động, chuẩn bị và kiểm tra dữ liệu.
+- `duration` và `warmup` nhận số nguyên dương kèm `s`, `m` hoặc `h`. Đặt `warmup="0s"` để bỏ bước tạo tải làm nóng. Runner gọi thử các route GET và PUT để khởi tạo metric. Nếu bỏ warm-up Checkout, mẫu HTTP đầu tiên có thể thiếu mốc ban đầu. Warm-up dùng tiến trình k6 riêng, kết thúc trước mốc lấy mẫu đầu tiên. Bài ghi giỏ khôi phục dữ liệu sau warm-up, trước khi lấy mẫu.
+- Mặc định chạy 5 API ban đầu, 50/200/500 VU, warm-up 10 giây và đo 60 giây mỗi tổ hợp, lặp toàn bộ 3 lần. Với 45 phép đo và 44 khoảng nghỉ mặc định, tổng thời gian khoảng 59 phút 50 giây, chưa gồm khởi động, chuẩn bị và kiểm tra dữ liệu.
 - Mặc định API dùng `127.0.0.1:8080`, Actuator dùng `127.0.0.1:9090` để vẫn đọc được health và metrics khi các luồng API đang bận. Cả hai URL chỉ cho phép HTTP loopback.
 - `sample_interval_s` là chu kỳ lấy mẫu theo giây nguyên dương. `sample_timeout_s` là timeout cho từng truy vấn Actuator và MySQL, phải dương và không vượt quá chu kỳ.
 - `jvm` hỗ trợ `-Xms`, `-Xmx`, `-XX:ActiveProcessorCount`. Thông số mặc định của JVM, Hikari và Tomcat như ví dụ.
@@ -142,9 +142,54 @@ Chạy cả 6 tổ hợp gồm hai chế độ với 1, 10, 50 món bằng CLI. 
 python3 kaggle/dataset/benchmark/runner.py --config smoke.json --cart-matrix --output /tmp/byteme-cart
 ```
 
+## Order listing và Checkout (P0.8)
+
+Hai bài này được chọn riêng qua `apis`. Giữ `mixed_load={}` và build lại dataset cho cả hai phiên bản. Các ví dụ dưới đây dùng JSON cho `--config`. Notebook nhận các trường cùng tên.
+
+### Đo danh sách đơn với dữ liệu lớn
+
+```json
+{
+  "apis": ["orders", "foods"],
+  "levels": [10, 50],
+  "menu_extra": 1000,
+  "order_count": 10000,
+  "order_statuses": ["PENDING", "PENDING", "COMPLETED", "CANCELLED", "SHIPPING"],
+  "order_page": 2,
+  "order_size": 50,
+  "order_status": "PENDING",
+  "order_type": "DELIVERY"
+}
+```
+
+- `menu_extra` và `order_count` là số món đang bán và số đơn thêm vào dữ liệu gốc. Mỗi đơn sinh thêm có một dòng món. Danh sách `order_statuses` lặp theo chu kỳ. Ví dụ trên tạo 40% đơn PENDING. Loại đơn luân phiên giữa các chu kỳ, riêng SHIPPING luôn là DELIVERY. Các đơn sinh thêm cùng thời điểm để kiểm tra thứ tự phụ theo ID.
+- Tất cả VU của `orders` dùng tài khoản EMPLOYEE có sẵn. Khi để trống `order_status`, hàng đợi gồm PENDING, CONFIRMED, PROCESSING và SHIPPING. Có thể chọn từng trạng thái, kể cả COMPLETED và CANCELLED. `order_type` nhận chuỗi rỗng, DINE_IN hoặc DELIVERY. Hai bộ lọc kết hợp bằng AND.
+- `order_page` bắt đầu từ 0, `order_size` từ 1 đến 100. Khi so sánh, thử size 10, 50, 100 với cùng dữ liệu và bộ lọc. k6 kiểm tra page, size, tổng số đơn khớp, ID theo thứ tự, chủ đơn, loại, trạng thái và tổng tiền. Trang vượt phạm vi phải rỗng.
+
+### Đo Checkout đồng thời
+
+```json
+{
+  "apis": ["checkout"],
+  "levels": [10, 50],
+  "cart_size": 3,
+  "checkout_mode": "same",
+  "warmup": "10s",
+  "duration": "60s",
+  "runs": 3
+}
+```
+
+Chạy lại với `checkout_mode="distinct"` để so sánh với `"same"`. Hai cấu hình tạo cùng số khách, món, tồn kho và giỏ riêng. Ở chế độ `same`, mọi giỏ chứa cùng tập món. Ở chế độ `distinct`, các giỏ không trùng món. Mỗi món bổ sung cho Checkout có giá 50.000 và tồn kho ban đầu bằng hai lần số khách.
+
+- Chạy riêng Checkout. Runner tự chọn `per-vu-iterations`. Mỗi VU gửi đúng một POST tạo đơn DINE_IN, thanh toán CASH. `levels` là số khách đồng thời. `warmup` và `duration` là thời gian tối đa cho mỗi đợt, vì đơn thành công làm rỗng giỏ. RPS của đợt ngắn không đại diện cho thông lượng duy trì. Bài này không dùng arrival-rate.
+- k6 lưu ID khách và ID đơn thành công trong JSON từng đợt. Sau warm-up và sau đo, runner đối chiếu từng khách với MySQL trước khi reset. Kiểm tra đơn PENDING, chủ đơn, tên món, giá, số lượng, lượng tồn trừ theo từng món, giỏ đã mua, giỏ thất bại và dữ liệu đơn cũ.
+- `checkout-<VU>-correctness.json` và `checkout-<VU>-warmup-correctness.json` lưu kết quả, gồm tồn kho dự kiến và thực tế khi lệch. `data_errors` đếm nhóm lỗi của đợt đo, lớn hơn 0 làm `passed=False`. `warmup_data_errors` báo riêng lỗi warm-up và không tính vào thống kê. Xem cả file chi tiết và các lượt riêng vì median có thể che lỗi chỉ xuất hiện ở một lượt.
+- Khi phát hiện lỗi dữ liệu, runner lưu báo cáo rồi khôi phục dữ liệu trong schema tạm. Chỉ chạy tiếp khi checksum, giỏ và quyền đã được xác minh lại. Nếu không thể khôi phục, lượt chạy dừng với trạng thái `failed`.
+
 ## Kịch bản và kết quả (P0.4)
 
-Ở chế độ VU mặc định, k6 chạy tuần tự từng API. Mặc định mỗi API được đo 60 giây tại từng mức 50, 200 và 500 VU trong mỗi lượt. Ba lượt lặp cho 9 phép đo trên mỗi API. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
+Ở chế độ VU mặc định, k6 chạy tuần tự từng API. Mặc định mỗi API được đo 60 giây tại từng mức 50, 200 và 500 VU trong mỗi lượt. Ba lượt lặp cho 9 phép đo trên mỗi API. Mỗi VU của 5 API mặc định nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
 
 JWT được lưu trong thư mục tạm và tự xóa sau mỗi lượt. Khi so sánh hai phiên bản, build lại cả hai dataset với cùng bộ script và cùng cấu hình dữ liệu.
 
@@ -155,6 +200,8 @@ JWT được lưu trong thư mục tạm và tự xóa sau mỗi lượt. Khi so
 | cart | GET /api/cart |
 | login | POST /api/auth/token |
 | cart_write | PUT /api/cart/items/{cartItemId} |
+| orders | GET /api/orders |
+| checkout | POST /api/orders |
 
 Mặc định VU thứ N dùng tài khoản thứ N suốt lượt đo. Bài đăng nhập dùng email riêng của VU. Hai bài giỏ hàng dùng JWT đã cấp. Theo cấu hình mặc định, bài ghi chạy cuối và luân phiên số lượng 1 và 2 cho món có `foodId=1` theo `cartItemId` riêng của từng giỏ.
 
@@ -162,7 +209,7 @@ Kết quả cũ trong `phase2-baseline-510f641` và `local-510f641-vs-e9a4a81` d
 
 ### Phân loại request
 
-Mỗi API có danh sách HTTP status thành công và hàm kiểm tra nội dung riêng trong `load.js`. Cả 5 API hiện yêu cầu 200. k6 không theo redirect. Bài danh sách và tìm kiếm kiểm tra ID và thứ tự các món đang bán theo fixture. Bài đọc và ghi giỏ kiểm tra chủ giỏ, dòng món, món ăn và số lượng. Bài đăng nhập kiểm tra token Bearer, thời hạn và thông tin tài khoản.
+Mỗi API có danh sách HTTP status thành công và hàm kiểm tra nội dung riêng trong `load.js`. Checkout yêu cầu 201, các API còn lại yêu cầu 200. k6 không theo redirect. Bài danh sách và tìm kiếm kiểm tra ID và thứ tự các món đang bán theo fixture. Bài đọc và ghi giỏ kiểm tra chủ giỏ, dòng món, món ăn và số lượng. Bài đăng nhập kiểm tra token Bearer, thời hạn và thông tin tài khoản.
 
 Mỗi request thuộc đúng một trong ba nhóm sau trong `summary.csv` và file JSON của phép đo.
 
