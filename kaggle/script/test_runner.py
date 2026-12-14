@@ -17,12 +17,28 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(config.apis, ("cart",))
         self.assertEqual(config.levels, (2,))
         for invalid in (dict(apis=["nope"]), dict(levels=[]), dict(levels=[1, 1]), dict(runs=0),
+                        dict(executor="unknown"), dict(arrival_vus=0), dict(cart_mode="other"),
+                        dict(mixed_load={"foods": 1}), dict(mixed_load={"cart": True, "foods": 1}),
+                        dict(mixed_load={"login": 1, "cart_write": 1}),
                         dict(cooldown_s=0), dict(cooldown_s=True), dict(sample_interval_s=0), dict(sample_timeout_s=0), dict(sample_timeout_s=6),
                         dict(duration="0s"), dict(warmup="-1s"), dict(tomcat_max_threads=-1),
                         dict(hikari_maximum_pool_size=0), dict(app_url="http://example.com:80"),
                         dict(metrics_url="http://127.0.0.1:99999"), dict(jvm=["-Dpassword=secret"])):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 runner.Config(**invalid)
+
+    def test_cart_matrix_keeps_same_fixtures_for_both_modes(self):
+        cases = runner.cart_matrix(runner.Config(levels=[2, 5]))
+        self.assertEqual({(c.cart_size, c.cart_mode) for c in cases},
+                         {(n, mode) for n in (1, 10, 50) for mode in ("independent", "shared")})
+        self.assertTrue(all(c.account_count == 5 and c.apis == ("cart_write",) for c in cases))
+
+    def test_mixed_uses_one_workload_and_disjoint_vus(self):
+        loads = {"login": 2, "foods": 3, "cart": 4}
+        self.assertEqual(runner.Config(mixed_load=loads).account_count, 9)
+        config = runner.Config(mixed_load=loads, executor="constant-arrival-rate", arrival_vus=2)
+        self.assertEqual(config.account_count, 6)
+        self.assertEqual(config.workloads, [loads])
 
     def test_same_config_has_distinct_runs(self):
         with TemporaryDirectory() as tmp:
@@ -52,7 +68,7 @@ class RunnerTests(unittest.TestCase):
     @patch("benchmark.time.sleep")
     @patch("benchmark.telemetry.mysql_pid", return_value=1)
     @patch("benchmark.Fixture")
-    @patch("benchmark.run_case", return_value={"passed": True})
+    @patch("benchmark.run_case", return_value=[{"passed": True}])
     def test_cooldown_only_between_cases(self, run_case, fixture, mysql_pid, sleep):
         config = runner.Config(apis=["foods", "cart"], levels=[1, 3], cooldown_s=7)
         fixture.return_value.accounts = [{"token": "test"}]
@@ -118,6 +134,20 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(stats["1", "successful_p95_ms"]["samples"], "2")
         empty = stats["3", "successful_p95_ms"]
         self.assertEqual([empty[k] for k in ("samples", "median", "min", "max")], ["0", "", "", ""])
+
+    def test_arrival_groups_by_rate_even_when_vu_pools_match(self):
+        config = runner.Config(apis=["cart"], levels=[1, 3], executor="constant-arrival-rate")
+        for output in self.outputs:
+            path = output / "manifest.json"
+            path.write_text(json.dumps(dict(json.loads(path.read_text()), config=runner.asdict(config))))
+            (output / "summary.csv").write_text(
+                "api,vus,target_rps,executor,duration,passed,dropped_iterations,load_met\n"
+                "cart,50,1,constant-arrival-rate,60s,True,0,1\n"
+                "cart,50,3,constant-arrival-rate,60s,False,5,0\n")
+        folder = runner.aggregate(self.outputs, config)
+        with (folder / "aggregate.csv").open() as stream:
+            rows = [r for r in csv.DictReader(stream) if r["metric"] == "dropped_iterations"]
+        self.assertEqual([(r["target_rps"], r["median"]) for r in rows], [("1", "0.0"), ("3", "5.0")])
 
     def test_smoke_does_not_publish_statistics(self):
         self.assertIsNone(runner.aggregate(self.outputs[:1], runner.Config(runs=1)))

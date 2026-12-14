@@ -9,7 +9,7 @@ import requests
 
 
 FIELDS = [
-    "api", "vus", "timestamp", "interval_s", "phase", "late_s", "missed_intervals", "collection_s",
+    "api", "vus", "target_rps", "timestamp", "interval_s", "phase", "late_s", "missed_intervals", "collection_s",
     "jvm_pid", "jvm_cpu_pct", "jvm_rss_bytes", "mysql_pid", "mysql_cpu_pct", "mysql_rss_bytes",
     "k6_pid", "k6_cpu_pct", "k6_rss_bytes", "hikari_pending", "http_interval_s", "server_rps",
     "server_avg_ms", "sql_interval_s", "sql_count", "sql_avg_ms", "errors",
@@ -107,9 +107,11 @@ def collect(pool, config, database, headers, tags, errors):
     args = (config.metrics_url, headers, timeout)
     jobs = {
         "hikari": pool.submit(timed, metric, *args, "hikaricp.connections.pending"),
-        "http": pool.submit(timed, metric, *args, "http.server.requests", tags),
         "sql": pool.submit(timed, sql_counters, database, timeout),
     }
+    # A mixed run has no single route. Avoid including management traffic in its RPS.
+    if tags is not None:
+        jobs["http"] = pool.submit(timed, metric, *args, "http.server.requests", tags)
     return {key: attempt(errors, key, job.result) for key, job in jobs.items()}
 
 
@@ -139,13 +141,13 @@ def sample_processes(row, pids, previous, seconds, errors):
             row[name + "_cpu_pct"] = 100 * (current[1] - last[1]) / TICKS / seconds
 
 
-def monitor(process, writer, api, users, config, database, headers, tags, pids, pool, baseline):
+def monitor(process, writer, api, users, config, database, headers, tags, pids, pool, baseline, target_rps=None):
     """Sample on monotonic deadlines. Skip missed ticks instead of issuing catch-up bursts."""
     period = config.sample_interval_s
     previous = {}
     pids = dict(pids, k6=process.pid)
     start = time.monotonic()
-    row = dict(api=api, vus=users, timestamp=time.time(), phase="start")
+    row = dict(api=api, vus=users, target_rps=target_rps, timestamp=time.time(), phase="start")
     errors, before = baseline
     sample_processes(row, pids, previous, None, errors)
     if before["hikari"] is not None:
@@ -162,7 +164,7 @@ def monitor(process, writer, api, users, config, database, headers, tags, pids, 
         seconds = now - start
         late = max(0, now - deadline)
         missed = int(late // period)
-        row = dict(api=api, vus=users, timestamp=time.time(), interval_s=seconds,
+        row = dict(api=api, vus=users, target_rps=target_rps, timestamp=time.time(), interval_s=seconds,
                    phase="end" if ended else "sample", late_s=late, missed_intervals=missed)
         errors = []
         if ended:
@@ -172,7 +174,9 @@ def monitor(process, writer, api, users, config, database, headers, tags, pids, 
         after = collect(pool, config, database, headers, tags, errors)
         if after["hikari"] is not None:
             row["hikari_pending"] = after["hikari"][1]
-        for source in ("http", "sql"):
+        for source in ("sql", "http"):
+            if source not in after:
+                continue
             counter_delta(row, source, before[source], after[source], errors)
         row["collection_s"] = time.monotonic() - now
         row["errors"] = ";".join(errors)

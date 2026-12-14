@@ -2,7 +2,7 @@
 import argparse
 import csv
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 import hashlib
 from statistics import median
 import json
@@ -28,6 +28,10 @@ import manifest
 class Config:
     apis: tuple = tuple(case[0] for case in benchmark.CASES)
     levels: tuple = (50, 200, 500)
+    executor: str = "constant-vus"
+    arrival_vus: int = 50
+    mixed_load: dict = field(default_factory=dict)
+    cart_mode: str = "independent"
     cart_size: int = 3
     duration: str = "60s"
     warmup: str = "10s"
@@ -42,6 +46,22 @@ class Config:
     hikari_maximum_pool_size: int = 50
     tomcat_max_threads: int = 200
 
+    @property
+    def arrival(self):
+        return self.executor == "constant-arrival-rate"
+
+    @property
+    def account_count(self):
+        if self.mixed_load:
+            return len(self.mixed_load) * self.arrival_vus if self.arrival else sum(self.mixed_load.values())
+        return self.arrival_vus if self.arrival else max(self.levels)
+
+    @property
+    def workloads(self):
+        if self.mixed_load:
+            return [self.mixed_load]
+        return [{api: level} for api in self.apis for level in self.levels]
+
     def __post_init__(self):
         for key in ("apis", "levels", "jvm"):
             values = getattr(self, key)
@@ -53,6 +73,18 @@ class Config:
         for n in (*self.levels, self.runs, self.mysql_port, self.hikari_maximum_pool_size, self.tomcat_max_threads):
             if type(n) is not int or n < 1:
                 raise ValueError("VU levels, runs and pool sizes must be positive integers")
+        if self.executor not in ("constant-vus", "constant-arrival-rate"):
+            raise ValueError("Unsupported executor")
+        if type(self.arrival_vus) is not int or self.arrival_vus < 1:
+            raise ValueError("arrival_vus must be a positive integer")
+        if self.cart_mode not in ("shared", "independent"):
+            raise ValueError("Unsupported cart_mode")
+        if self.mixed_load != {}:
+            if (not isinstance(self.mixed_load, dict) or len(self.mixed_load) < 2
+                    or not self.mixed_load.keys() <= {"login", "foods", "cart"}
+                    or any(type(n) is not int or n < 1 for n in self.mixed_load.values())):
+                raise ValueError("mixed_load needs positive loads for at least two of login, foods, cart")
+            object.__setattr__(self, "mixed_load", dict(sorted(self.mixed_load.items())))
         if type(self.cooldown_s) is not int or self.cooldown_s < 1:
             raise ValueError("cooldown_s must be a positive integer")
         if type(self.cart_size) is not int or not 1 <= self.cart_size <= 50:
@@ -168,7 +200,8 @@ def aggregate(outputs, config):
     if len(outputs) != config.runs or len(set(outputs)) != config.runs:
         raise ValueError("Expected one distinct output per repetition")
     first = json.loads((outputs[0] / "manifest.json").read_text())
-    groups = {(api, vus): [] for api in config.apis for vus in config.levels}
+    load_column = "target_rps" if config.arrival else "vus"
+    groups = {pair: [] for workload in config.workloads for pair in workload.items()}
     rows = []
     for index, output in enumerate(outputs, 1):
         if (output / "status.txt").read_text().strip() != "completed":
@@ -182,7 +215,7 @@ def aggregate(outputs, config):
         seen = set()
         with (output / "summary.csv").open() as summary:
             for row in csv.DictReader(summary):
-                key = row["api"], int(row["vus"])
+                key = row["api"], int(row[load_column])
                 if key not in groups or key in seen or row["duration"] != config.duration:
                     raise ValueError(f"Unexpected or duplicate measurement {key} in {output}")
                 seen.add(key)
@@ -199,15 +232,16 @@ def aggregate(outputs, config):
         writer.writerows(rows)
     with (folder / "aggregate.csv").open("w") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["api", "vus", "runs", "passed_runs", "metric", "samples", "median", "min", "max"])
-        for (api, vus), group in groups.items():
+        writer.writerow(["api", load_column, "runs", "passed_runs", "metric", "samples", "median", "min", "max"])
+        for (api, level), group in groups.items():
             passed = sum(row["passed"] == "True" for row in group)
             for metric in group[0]:
-                if metric in {"api", "vus", "duration", "passed", "status_counts", "error_code_counts"}:
+                if metric in {"api", "vus", "target_rps", "executor", "cart_mode", "cart_size",
+                              "duration", "passed", "status_counts", "error_code_counts"}:
                     continue
                 values = [float(row[metric]) for row in group if row[metric] != ""]
                 stats = (median(values), min(values), max(values)) if values else (None, None, None)
-                writer.writerow([api, vus, len(group), passed, metric, len(values), *stats])
+                writer.writerow([api, level, len(group), passed, metric, len(values), *stats])
     print(f"Aggregate -> {folder}", flush=True)
     return folder
 
@@ -246,9 +280,20 @@ def run(root, config):
     return outputs
 
 
+def cart_matrix(config):
+    """One independent dataset setup and report per cart size and contention mode."""
+    return [replace(config, apis=("cart_write",), mixed_load={}, cart_mode=mode, cart_size=size)
+            for size in (1, 10, 50) for mode in ("shared", "independent")]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, help="JSON file with Config fields")
     parser.add_argument("--output", type=Path, default=Path("/kaggle/working"))
+    parser.add_argument("--cart-matrix", action="store_true", help="Run all six cart write configurations")
     args = parser.parse_args()
-    run(args.output, Config(**json.loads(args.config.read_text())) if args.config else Config())
+    config = Config(**json.loads(args.config.read_text())) if args.config else Config()
+    for index, case in enumerate(cart_matrix(config) if args.cart_matrix else [config]):
+        if index:
+            time.sleep(config.cooldown_s)
+        run(args.output, case)

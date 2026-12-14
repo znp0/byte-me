@@ -17,7 +17,7 @@ Script build JAR và lấy `seed.sql` từ Git archive của commit đã chọn.
 - Với baseline `510f641`, dataset có thêm `schema.sql`. Notebook nạp schema và dữ liệu mẫu trước khi chạy ứng dụng.
 - Với bản dùng Flyway, JAR chứa các migration. Ứng dụng khởi tạo bảng và Hibernate kiểm tra schema trước khi notebook nạp `seed.sql` sau khi healthcheck báo `UP`.
 
-Các file `runner.py`, `benchmark.py`, `telemetry.py`, `load.js`, `manifest.py` và `fixtures.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `telemetry.py` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
+Các file `runner.py`, `benchmark.py`, `telemetry.py`, `load.js`, `mixed.js`, `manifest.py` và `fixtures.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `mixed.js` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
 
 ## Chạy trên Kaggle
 
@@ -73,15 +73,15 @@ Mỗi lượt khởi tạo database, tài khoản MySQL, cặp khóa RSA và JVM
 
 - `cooldown_s` là số giây nghỉ nguyên dương giữa hai phép đo liên tiếp, mặc định 10. Trong một lượt, runner nghỉ sau khi kiểm tra hoặc khôi phục dữ liệu và trước warm-up tiếp theo. Giữa hai lượt, runner nghỉ sau khi dọn JVM và database. Không nghỉ sau phép đo cuối cùng.
 - Dùng `runs >= 3` và warm-up khác `0s` để tổng hợp. Cấu hình ít lượt hơn hoặc bỏ warm-up chỉ dùng để chạy thử và vẫn lưu kết quả từng lượt.
-- Runner chỉ gộp các lượt vừa chạy khi đủ mọi cặp API và VU, cùng commit, cấu hình, môi trường, checksum và fixture. Nếu một lượt lỗi hoặc manifest không tương thích, các thư mục từng lượt vẫn được giữ nguyên.
+- Runner chỉ gộp các lượt vừa chạy khi đủ mọi cặp API và mức tải, cùng commit, cấu hình, môi trường, checksum và fixture. Nếu một lượt lỗi hoặc manifest không tương thích, các thư mục từng lượt vẫn được giữ nguyên.
 - Thư mục `<commit>/<hash cấu hình>/aggregate-<run ID đầu tiên>/` chứa `runs.csv` với số thứ tự, ID và kết quả từng phép đo. Dùng ID để tra manifest, JSON gốc, log và mẫu tài nguyên. Các số đếm theo HTTP status và mã lỗi được giữ trong `runs.csv`.
-- `aggregate.csv` ghi một dòng cho từng API, mức VU và chỉ số số học. `runs` là số lượt, `passed_runs` là số lượt đạt ngưỡng. `median`, `min`, `max` tính trên `samples` giá trị có dữ liệu, gồm cả lượt không đạt ngưỡng. Khi không có giá trị, cả ba ô để trống. Ví dụ median P95 là trung vị các P95 từng lượt. Kiểm tra `samples` trước khi so sánh độ trễ request thành công.
+- `aggregate.csv` ghi một dòng cho từng API, mức tải và chỉ số số học. `runs` là số lượt, `passed_runs` là số lượt đạt ngưỡng. `median`, `min`, `max` tính trên `samples` giá trị có dữ liệu, gồm cả lượt không đạt ngưỡng. Khi không có giá trị, cả ba ô để trống. Ví dụ median P95 là trung vị các P95 từng lượt. Kiểm tra `samples` trước khi so sánh độ trễ request thành công.
 
 ## Chuẩn bị và kiểm tra dữ liệu (P0.3)
 
 `fixtures.py` chạy sau khi schema và seed đã sẵn sàng. Mỗi lượt dùng database tạm mới. Phase 1 nạp `schema.sql` và seed, Phase 2 dùng Flyway rồi nạp seed sau healthcheck. Không có thay đổi nào trong seed ứng dụng.
 
-- Số khách hàng và giỏ riêng bằng `max(levels)`. ID bắt đầu từ 10001. `cart_size` nhận số nguyên từ 1 đến 50, mặc định 3. Ba món đầu lấy lần lượt từ ID 1, 2 và 14 với số lượng 2, 1 và 2. Các món bổ sung dùng ID từ 10001, mỗi món có số lượng 2. ID từng dòng giỏ được tính từ ID khách và vị trí món.
+- Số khách hàng và giỏ riêng bằng số VU tối đa cần cấp. Bài VU từng API dùng `max(levels)`, bài arrival-rate dùng `arrival_vus`. Khi chạy mixed, cộng số VU của các scenario. ID bắt đầu từ 10001. `cart_size` nhận số nguyên từ 1 đến 50, mặc định 3. Ba món đầu lấy lần lượt từ ID 1, 2 và 14 với số lượng 2, 1 và 2. Các món bổ sung dùng ID từ 10001, mỗi món có số lượng 2. ID từng dòng giỏ được tính từ ID khách và vị trí món.
 - Mỗi món trong các giỏ benchmark có tồn kho tối thiểu bằng hai lần số khách. Ví dụ với 500 khách, mỗi món có ít nhất 1.000 đơn vị, đủ cho một lần mua tối đa hai đơn vị mỗi khách. Các món ngoài giỏ giữ nguyên tồn kho.
 - Runner kiểm tra số dòng seed của 7 bảng, tạo dữ liệu trong một transaction rồi đối chiếu dữ liệu thực tế với dữ liệu dự kiến. SHA-256 được tính trên các cột nghiệp vụ theo thứ tự khóa chính. Danh sách cột nằm trong `fixtures.COLUMNS`. Mật khẩu, JWT, metadata Flyway và thời điểm cập nhật tự động không tham gia checksum.
 - Mỗi token khách phải đọc đúng giỏ, đúng các dòng món và số lượng. Tất cả món phải đang bán và đủ tồn kho. GET /api/cart phải trả 401 với khách ẩn danh và 403 với ADMIN. Bước xác minh này nằm ngoài thời gian đo.
@@ -106,9 +106,45 @@ Có thể truyền thêm nhiều file. Lệnh trả mã 1 và liệt kê trườ
 
 Cài k6 trong PATH để chạy cả kiểm thử HTTP với server tạm trên loopback. Kiểm thử bộ chạy bằng `python3 -m unittest discover -s kaggle/script`.
 
+## Tải hỗn hợp và đối chứng giỏ hàng (P0.7)
+
+### Chọn cách phát tải
+
+- `executor="constant-vus"` giữ cách đo cũ. Mỗi mức trong `levels` là số VU đồng thời. Mỗi VU nghỉ 100 ms sau request.
+- `executor="constant-arrival-rate"` dùng `levels` làm số iteration mục tiêu mỗi giây. Mỗi iteration gửi một request và không chèn thời gian nghỉ. `arrival_vus` (mặc định 50) cố định số VU cấp trước cho mỗi scenario. Tăng giá trị này nếu thiếu VU và kiểm tra CPU, RSS của k6 trước khi kết luận về backend.
+- Với `mixed_load={}`, các API chạy tuần tự. Đặt `mixed_load` để thay thế `apis` và `levels` bằng ít nhất hai trong ba API `login`, `foods`, `cart`. Mỗi scenario trong `mixed.js` có lịch và nhóm VU riêng, chạy đồng thời cùng thời lượng. Đơn vị tải theo `executor`.
+
+Ví dụ `mixed.json` để đo độ trễ Foods và Cart khi có tải Login.
+
+```json
+{
+  "executor": "constant-arrival-rate",
+  "mixed_load": {"login": 10, "foods": 30, "cart": 20},
+  "arrival_vus": 25,
+  "duration": "60s",
+  "warmup": "10s",
+  "runs": 3
+}
+```
+
+Chạy đối chứng với `"mixed_load": {"foods": 30, "cart": 20}` và giữ nguyên các tham số còn lại. So sánh P95 Foods/Cart tại cùng tải thực gửi, kiểm tra thêm successful RPS và 429/503 của Login. Khi thay đổi số scenario, số tài khoản được cấp cũng thay đổi. Dùng cùng cấu hình mixed khi đối chiếu hai phiên bản ứng dụng.
+
+- `mixed.json` trong thư mục kết quả lưu kết quả k6 theo API. `summary.csv` có một dòng mỗi scenario với ngưỡng, độ trễ, mã lỗi và thông lượng riêng. `server.csv` ghi tài nguyên và SQL chung dưới tên `mixed`, tổng VU và tổng tốc độ mục tiêu. Các cột HTTP phía server theo route để trống khi chạy mixed.
+- Với arrival-rate, `vus` là kích thước nhóm VU. `target_rps` là tốc độ yêu cầu, `target_iterations` bằng tốc độ nhân thời lượng theo giây. Đối chiếu `requests`, `rps` và `dropped_iterations`. Một iteration bị bỏ chưa gửi request, nên không tính là lỗi HTTP. `load_met=1` khi gửi đủ số lượng và không bỏ lượt. Nếu thiếu tải, `load_met=0` và `passed=False` dù mọi request thành công. Bài VU để trống mục tiêu và `load_met`. Báo cáo tổng hợp nhóm theo `target_rps` cho arrival-rate và `vus` cho VU.
+
+### Đối chứng ghi giỏ
+
+`cart_mode="shared"` cho mọi VU của `cart_write` dùng token và dòng món đầu tiên của cùng một giỏ. `"independent"` dùng giỏ riêng theo VU. Cả hai tạo cùng số khách và giỏ cho cùng cấu hình tải. Để chạy một tổ hợp, chọn `apis=("cart_write",)`, `cart_mode` và `cart_size` trong notebook.
+
+Chạy cả 6 tổ hợp gồm hai chế độ với 1, 10, 50 món bằng CLI. Cờ này thay thế lựa chọn API, mixed và cấu hình giỏ, giữ nguyên executor, mức tải, thời lượng và số lượt. Mỗi tổ hợp có thư mục và báo cáo riêng.
+
+```bash
+python3 kaggle/dataset/benchmark/runner.py --config smoke.json --cart-matrix --output /tmp/byteme-cart
+```
+
 ## Kịch bản và kết quả (P0.4)
 
-k6 chạy tuần tự từng API. Mặc định mỗi API được đo 60 giây tại từng mức 50, 200 và 500 VU trong mỗi lượt. Ba lượt lặp cho 9 phép đo trên mỗi API. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
+Ở chế độ VU mặc định, k6 chạy tuần tự từng API. Mặc định mỗi API được đo 60 giây tại từng mức 50, 200 và 500 VU trong mỗi lượt. Ba lượt lặp cho 9 phép đo trên mỗi API. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
 
 JWT được lưu trong thư mục tạm và tự xóa sau mỗi lượt. Khi so sánh hai phiên bản, build lại cả hai dataset với cùng bộ script và cùng cấu hình dữ liệu.
 
@@ -120,9 +156,9 @@ JWT được lưu trong thư mục tạm và tự xóa sau mỗi lượt. Khi so
 | login | POST /api/auth/token |
 | cart_write | PUT /api/cart/items/{cartItemId} |
 
-Trong mỗi tiến trình k6, VU thứ N dùng tài khoản thứ N suốt lượt đo. Bài đăng nhập dùng email riêng của VU. Hai bài giỏ hàng dùng JWT đã cấp. Theo cấu hình mặc định, bài ghi chạy cuối và luân phiên số lượng 1 và 2 cho món có `foodId=1` theo `cartItemId` riêng của từng giỏ.
+Mặc định VU thứ N dùng tài khoản thứ N suốt lượt đo. Bài đăng nhập dùng email riêng của VU. Hai bài giỏ hàng dùng JWT đã cấp. Theo cấu hình mặc định, bài ghi chạy cuối và luân phiên số lượng 1 và 2 cho món có `foodId=1` theo `cartItemId` riêng của từng giỏ.
 
-Kết quả cũ trong `phase2-baseline-510f641` và `local-510f641-vs-e9a4a81` dùng chung một giỏ. Để đánh giá thay đổi code, chỉ so sánh hai lượt cùng dùng giỏ độc lập.
+Kết quả cũ trong `phase2-baseline-510f641` và `local-510f641-vs-e9a4a81` dùng chung một giỏ. Khi so sánh hai phiên bản, giữ nguyên chế độ giỏ và kích thước giỏ.
 
 ### Phân loại request
 
