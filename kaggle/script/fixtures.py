@@ -74,6 +74,10 @@ class Fixture:
                                       f"09{user:08d}", "CUSTOMER", "ACTIVE"])
             expected["carts"].append([user, user])
             expected["cart_items"].extend(self.items(user))
+        active = [row for row in expected["foods"] if row[7] == "ACTIVE"]
+        self.active_ids = [row[0] for row in active]
+        self.search_ids = [row[0] for row in active
+                           if "phở" in row[2].casefold() or "phở" in (row[3] or "").casefold()]
         self.reference = fingerprint(expected)
 
         users = ",".join(f"({user})" for user in self.customers)
@@ -149,7 +153,8 @@ class Fixture:
         for user in self.customers:
             email = f"vu{user}@byteme.example"
             token = self.login(session, user, email, "CUSTOMER")
-            self.accounts.append({"email": email, "token": token, "itemId": self.items(user)[0][0]})
+            self.accounts.append({"userId": user, "email": email, "token": token,
+                                  "itemId": self.items(user)[0][0]})
         self.verify_access(session)
 
     def reset(self, session):
