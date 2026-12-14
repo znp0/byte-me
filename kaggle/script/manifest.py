@@ -11,7 +11,7 @@ import subprocess
 
 def inputs(dataset):
     # The notebook runs sha256sum -c before loading this module.
-    required = {"application.jar", "seed.sql", "revision.txt", "benchmark.py", "load.js", "manifest.py"}
+    required = {"application.jar", "seed.sql", "revision.txt", "benchmark.py", "load.js", "manifest.py", "runner.py"}
     if (dataset / "schema.sql").is_file():
         required.add("schema.sql")
     hashes = {}
@@ -100,21 +100,15 @@ def environment():
     }
 
 
-def write_manifest(output, revision, hashes, jvm, env, levels, duration):
-    # Explicit fields only: the process environment also contains credentials.
+def write_manifest(output, revision, hashes, config):
     manifest = {
         "version": 1,
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "revision": revision,
+        "run_id": output.name,
         "sha256": hashes,
         "environment": environment(),
-        "config": {
-            "jvm": jvm,
-            "hikari_maximum_pool_size": int(env["SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE"]),
-            "tomcat_max_threads": int(env["SERVER_TOMCAT_THREADS_MAX"]),
-            "levels": levels,
-            "duration": duration,
-        },
+        "config": config,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
