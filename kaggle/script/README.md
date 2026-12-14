@@ -27,7 +27,11 @@ Hai script đo tải lấy từ thư mục hiện tại để dùng cùng kịch
 
 ## Kịch bản và kết quả
 
-k6 chạy tuần tự từng API. Mỗi API có ba lượt độc lập ở 50, 200 và 500 VU, mỗi lượt giữ tải 60 giây. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Token của khách An được cấp trước khi đo. Chỉ bài đăng nhập gọi API cấp token trong vòng lặp.
+k6 chạy tuần tự từng API. Mỗi API có ba lượt độc lập ở 50, 200 và 500 VU, mỗi lượt giữ tải 60 giây. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
+
+Trước khi đo, `benchmark.py` tạo số tài khoản bằng mức VU cao nhất (mặc định 500), mỗi tài khoản có một giỏ riêng chứa ba món giống giỏ mẫu của An. Script đăng nhập từng khách và kiểm tra chủ giỏ, ID giỏ và ID dòng món ăn qua API. Bước chuẩn bị nằm ngoài thời gian đo. JWT được lưu trong thư mục tạm, tự xóa khi kết thúc.
+
+Chỉ chạy trên database `starter` mới nạp seed của phiên benchmark. Script cần quyền ghi qua MySQL CLI và dùng dải ID từ 10001. Nếu chạy lại, hãy tạo phiên mới. Khi đổi phiên bản ứng dụng, hãy build lại cả hai dataset với cùng `benchmark.py` và `load.js`.
 
 | Kịch bản | Yêu cầu |
 | --- | --- |
@@ -35,12 +39,16 @@ k6 chạy tuần tự từng API. Mỗi API có ba lượt độc lập ở 50, 
 | search | GET /api/foods/search?q=phở |
 | cart | GET /api/cart |
 | login | POST /api/auth/token |
-| cart_write | PUT /api/cart/items/1 |
+| cart_write | PUT /api/cart/items/{cartItemId} |
 
-Bài ghi luân phiên gửi số lượng 1 và 2 cho cùng một món trong giỏ của An. Kết quả phản ánh tranh chấp trên một giỏ. Bài này chạy cuối để dữ liệu đọc ổn định.
+Trong mỗi tiến trình k6, VU thứ N dùng tài khoản thứ N suốt lượt đo. Bài đăng nhập dùng email riêng của VU. Hai bài giỏ hàng dùng JWT đã cấp. Bài ghi chạy cuối và luân phiên số lượng 1 và 2 cho món có `foodId=1` theo `cartItemId` riêng của từng giỏ.
+
+Kết quả cũ trong `phase2-baseline-510f641` và `local-510f641-vs-e9a4a81` dùng chung một giỏ. Để đánh giá thay đổi code, chỉ so sánh hai lượt cùng dùng giỏ độc lập.
 
 - `summary.csv` ghi số yêu cầu, RPS, tỷ lệ lỗi, tỷ lệ HTTP 200, P50/P90/P95/P99 và độ trễ lớn nhất theo API và mức tải. `passed` yêu cầu P95 dưới 500 ms, P99 dưới 1.200 ms, lỗi dưới 1% và trên 99% phản hồi HTTP 200.
 - `server.csv` lấy mẫu khoảng 5 giây một lần. Actuator cung cấp CPU của JVM, số luồng chờ kết nối Hikari, RPS và thời gian xử lý trung bình của route. MySQL Performance Schema cung cấp số câu SELECT/INSERT/UPDATE/DELETE và thời gian trung bình mỗi câu trong khoảng đo trên toàn schema `starter`. Cột thời gian để trống khi không có sự kiện.
 - `load_test_report.png` so sánh P95 và RPS theo mức tải.
 
 Báo cáo cũ trong `kaggle/results/phase1-baseline/` dùng commit `ed8be73` và gộp nhiều API. Dùng kết quả từ `510f641` với cùng kịch bản tách API làm mốc so sánh cho Pha 2.
+
+Xem [kết quả local với 500 giỏ độc lập](../results/local-multi-510f641-vs-e9a4a81/README.md) cho hai bản `510f641` và `e9a4a81`.
