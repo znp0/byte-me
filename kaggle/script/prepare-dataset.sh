@@ -21,8 +21,8 @@ else
     cp "$db/schema.sql" "$dataset/"
     schema=(schema.sql)
 fi
-cp kaggle/script/{benchmark.py,load.js,manifest.py} "$dataset/"
+cp kaggle/script/{benchmark.py,load.js,manifest.py,runner.py} "$dataset/"
 cd "$dataset"
 echo "$revision" > revision.txt
-sha256sum application.jar "${schema[@]}" seed.sql revision.txt benchmark.py load.js manifest.py > SHA256SUMS
+sha256sum application.jar "${schema[@]}" seed.sql revision.txt benchmark.py load.js manifest.py runner.py > SHA256SUMS
 cat revision.txt SHA256SUMS

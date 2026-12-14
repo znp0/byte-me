@@ -1,0 +1,178 @@
+"""Run a verified ByteMe dataset in a disposable local MySQL schema."""
+import argparse
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+from tempfile import TemporaryDirectory
+import time
+import traceback
+from urllib.parse import urlsplit
+
+import requests
+
+import benchmark
+import manifest
+
+
+@dataclass(frozen=True)
+class Config:
+    apis: tuple = tuple(case[0] for case in benchmark.CASES)
+    levels: tuple = (50, 200, 500)
+    duration: str = "60s"
+    warmup: str = "10s"
+    runs: int = 3
+    app_url: str = "http://127.0.0.1:8080"
+    metrics_url: str = "http://127.0.0.1:8080"
+    mysql_port: int = 3306
+    jvm: tuple = ("-Xms2g", "-Xmx6g")
+    hikari_maximum_pool_size: int = 50
+    tomcat_max_threads: int = 200
+
+    def __post_init__(self):
+        for key in ("apis", "levels", "jvm"):
+            values = getattr(self, key)
+            if not isinstance(values, (tuple, list)) or not values or len(set(values)) != len(values):
+                raise ValueError(f"Expected distinct values in {key}")
+            object.__setattr__(self, key, tuple(values))
+        if not set(self.apis) <= {case[0] for case in benchmark.CASES}:
+            raise ValueError(f"Unknown API in {self.apis}")
+        for n in (*self.levels, self.runs, self.mysql_port, self.hikari_maximum_pool_size, self.tomcat_max_threads):
+            if type(n) is not int or n < 1:
+                raise ValueError("VU levels, runs and pool sizes must be positive integers")
+        if self.mysql_port > 65535:
+            raise ValueError("Invalid MySQL port")
+        if not re.fullmatch(r"[1-9]\d*[smh]", self.duration):
+            raise ValueError("Use a positive duration like 30s or 1m")
+        if self.warmup != "0s" and not re.fullmatch(r"[1-9]\d*[smh]", self.warmup):
+            raise ValueError("Use a positive warm-up duration or 0s to disable it")
+        for url in (self.app_url, self.metrics_url):
+            if not re.fullmatch(r"http://127\.0\.0\.1:[1-9]\d{0,4}", url) or not urlsplit(url).port:
+                raise ValueError("Use http://127.0.0.1:<port>")
+        for arg in self.jvm:
+            if not re.fullmatch(r"-Xm[sx][1-9]\d*[kKmMgG]|-XX:ActiveProcessorCount=[1-9]\d*", arg):
+                raise ValueError(f"Unsupported JVM option: {arg}")
+
+
+def new_output(root, revision, config):
+    digest = hashlib.sha256(json.dumps(asdict(config), sort_keys=True).encode()).hexdigest()[:16]
+    output = Path(root) / revision / digest / secrets.token_hex(8)
+    output.mkdir(parents=True, exist_ok=False)
+    return output
+
+
+@contextmanager
+def database(dataset, log):
+    # Only create/drop the randomly named schema and account owned by this run.
+    name = "bm" + secrets.token_hex(12)
+    password = secrets.token_hex(20)
+
+    def sql(statement):
+        subprocess.run(["mysql"], input=statement, text=True, check=True, stderr=log)
+
+    sql(f"CREATE DATABASE {name} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;")
+    try:
+        sql(f"CREATE USER '{name}'@'%' IDENTIFIED BY '{password}';")
+        try:
+            sql(f"GRANT ALL ON {name}.* TO '{name}'@'%';")
+            if (dataset / "schema.sql").exists():
+                load_sql(dataset / "schema.sql", name, log)
+                load_sql(dataset / "seed.sql", name, log)
+            yield name, password
+        finally:
+            sql(f"DROP USER '{name}'@'%';")
+    finally:
+        sql(f"DROP DATABASE {name};")
+
+
+def load_sql(path, name, log):
+    with path.open("rb") as source:
+        subprocess.run(["mysql", name], stdin=source, check=True, stderr=log)
+
+
+def wait_ready(process, config):
+    deadline = time.monotonic() + 600
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError("JVM exited during startup. Check server.log")
+        try:
+            response = requests.get(config.metrics_url + "/actuator/health", timeout=2)
+            if response.ok and response.json().get("status") == "UP":
+                return
+        except requests.RequestException:
+            pass
+        time.sleep(1)
+    raise TimeoutError("Backend health check timed out")
+
+
+def run_once(dataset, output, config, log):
+    # Never mistake an existing service on one of our ports for this run.
+    for url in {config.app_url, config.metrics_url}:
+        with socket.socket() as probe:
+            if probe.connect_ex(("127.0.0.1", urlsplit(url).port)) == 0:
+                raise RuntimeError(f"Port already in use: {url}")
+    with TemporaryDirectory() as tmp, database(dataset, log) as (name, password):
+        private, public = Path(tmp) / "private.pem", Path(tmp) / "public.pem"
+        subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-out", private,
+                        "-pkeyopt", "rsa_keygen_bits:2048"], check=True, stderr=log)
+        subprocess.run(["openssl", "pkey", "-in", private, "-pubout", "-out", public],
+                       check=True, stderr=log)
+        env = dict(os.environ,
+                   DB_URL=f"jdbc:mysql://localhost:{config.mysql_port}/{name}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                   DB_USERNAME=name, DB_PASSWORD=password,
+                   SERVER_PORT=str(urlsplit(config.app_url).port), SERVER_ADDRESS="127.0.0.1",
+                   MANAGEMENT_SERVER_PORT=str(urlsplit(config.metrics_url).port),
+                   MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE="health,metrics",
+                   AUTH_JWT_PRIVATE_KEY_FILE=str(private), AUTH_JWT_PUBLIC_KEY_FILE=str(public),
+                   AUTH_LOGIN_EMAIL_LIMIT="1000000", AUTH_LOGIN_IP_LIMIT="1000000",
+                   AUTH_LOGIN_WINDOW_SECONDS="900",
+                   SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=str(config.hikari_maximum_pool_size),
+                   SERVER_TOMCAT_THREADS_MAX=str(config.tomcat_max_threads))
+        if config.metrics_url != config.app_url:
+            env["MANAGEMENT_SERVER_ADDRESS"] = "127.0.0.1"
+        command = ["java", *config.jvm, "-jar", dataset / "application.jar"]
+        with (output / "server.log").open("w") as server, benchmark.managed_process(
+                command, env=env, stdout=server, stderr=subprocess.STDOUT) as process:
+            wait_ready(process, config)
+            if not (dataset / "schema.sql").exists():
+                load_sql(dataset / "seed.sql", name, log)
+            benchmark.run(output, config, name, log)
+
+
+def run(root, config):
+    dataset = Path(__file__).resolve().parent
+    subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=dataset, check=True)
+    revision, hashes = manifest.inputs(dataset)
+    outputs = []
+    for i in range(config.runs):
+        output = new_output(root, revision, config)
+        print(f"Run {i+1}/{config.runs} -> {output}", flush=True)
+        with (output / "runner.log").open("w", buffering=1) as log:
+            try:
+                for f in ("SHA256SUMS", "revision.txt"):
+                    shutil.copy(dataset / f, output)
+                (output / "config.json").write_text(json.dumps(asdict(config), indent=2) + "\n")
+                manifest.write_manifest(output, revision, hashes, asdict(config))
+                run_once(dataset, output, config, log)
+            except BaseException:
+                traceback.print_exc(file=log)
+                (output / "status.txt").write_text("failed\n")
+                raise
+            (output / "status.txt").write_text("completed\n")
+        outputs.append(output)
+    return outputs
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, help="JSON file with Config fields")
+    parser.add_argument("--output", type=Path, default=Path("/kaggle/working"))
+    args = parser.parse_args()
+    run(args.output, Config(**json.loads(args.config.read_text())) if args.config else Config())
