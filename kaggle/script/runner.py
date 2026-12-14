@@ -1,8 +1,10 @@
 """Run a verified ByteMe dataset in a disposable local MySQL schema."""
 import argparse
+import csv
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 import hashlib
+from statistics import median
 import json
 import os
 from pathlib import Path
@@ -30,6 +32,7 @@ class Config:
     duration: str = "60s"
     warmup: str = "10s"
     runs: int = 3
+    cooldown_s: int = 10
     app_url: str = "http://127.0.0.1:8080"
     metrics_url: str = "http://127.0.0.1:9090"
     sample_interval_s: int = 5
@@ -50,6 +53,8 @@ class Config:
         for n in (*self.levels, self.runs, self.mysql_port, self.hikari_maximum_pool_size, self.tomcat_max_threads):
             if type(n) is not int or n < 1:
                 raise ValueError("VU levels, runs and pool sizes must be positive integers")
+        if type(self.cooldown_s) is not int or self.cooldown_s < 1:
+            raise ValueError("cooldown_s must be a positive integer")
         if type(self.cart_size) is not int or not 1 <= self.cart_size <= 50:
             raise ValueError("cart_size must be between 1 and 50")
         if type(self.sample_interval_s) is not int or self.sample_interval_s < 1:
@@ -155,6 +160,58 @@ def run_once(dataset, output, config, log, reference):
             return benchmark.run(output, config, name, log, reference, process.pid)
 
 
+def aggregate(outputs, config):
+    """Combine only this invocation's complete, comparable repetitions."""
+    if config.runs < 3 or config.warmup == "0s":
+        print("Smoke test only. Aggregation requires warm-up and at least three runs.")
+        return None
+    if len(outputs) != config.runs or len(set(outputs)) != config.runs:
+        raise ValueError("Expected one distinct output per repetition")
+    first = json.loads((outputs[0] / "manifest.json").read_text())
+    groups = {(api, vus): [] for api in config.apis for vus in config.levels}
+    rows = []
+    for index, output in enumerate(outputs, 1):
+        if (output / "status.txt").read_text().strip() != "completed":
+            raise ValueError(f"Incomplete run: {output}")
+        report = json.loads((output / "manifest.json").read_text())
+        if report["revision"] != first["revision"] or report["run_id"] != output.name:
+            raise ValueError(f"Unexpected revision or run ID: {output}")
+        changes = list(manifest.differences(first, report))
+        if changes:
+            raise ValueError(f"Incompatible run {output}: {changes}")
+        seen = set()
+        with (output / "summary.csv").open() as summary:
+            for row in csv.DictReader(summary):
+                key = row["api"], int(row["vus"])
+                if key not in groups or key in seen or row["duration"] != config.duration:
+                    raise ValueError(f"Unexpected or duplicate measurement {key} in {output}")
+                seen.add(key)
+                groups[key].append(row)
+                rows.append(dict(run=index, run_id=output.name, **row))
+        if seen != groups.keys():
+            raise ValueError(f"Missing measurements in {output}: {groups.keys() - seen}")
+
+    folder = outputs[0].parent / ("aggregate-" + outputs[0].name)
+    folder.mkdir()
+    with (folder / "runs.csv").open("w") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    with (folder / "aggregate.csv").open("w") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["api", "vus", "runs", "passed_runs", "metric", "samples", "median", "min", "max"])
+        for (api, vus), group in groups.items():
+            passed = sum(row["passed"] == "True" for row in group)
+            for metric in group[0]:
+                if metric in {"api", "vus", "duration", "passed", "status_counts", "error_code_counts"}:
+                    continue
+                values = [float(row[metric]) for row in group if row[metric] != ""]
+                stats = (median(values), min(values), max(values)) if values else (None, None, None)
+                writer.writerow([api, vus, len(group), passed, metric, len(values), *stats])
+    print(f"Aggregate -> {folder}", flush=True)
+    return folder
+
+
 def run(root, config):
     dataset = Path(__file__).resolve().parent
     subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=dataset, check=True)
@@ -162,6 +219,8 @@ def run(root, config):
     outputs = []
     reference = None
     for i in range(config.runs):
+        if i:
+            time.sleep(config.cooldown_s)
         output = new_output(root, revision, config)
         print(f"Run {i+1}/{config.runs} -> {output}", flush=True)
         with (output / "runner.log").open("w", buffering=1) as log:
@@ -183,6 +242,7 @@ def run(root, config):
                 raise
             (output / "status.txt").write_text("completed\n")
         outputs.append(output)
+    aggregate(outputs, config)
     return outputs
 
 

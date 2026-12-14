@@ -6,6 +6,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 from concurrent.futures import ThreadPoolExecutor
 
@@ -131,6 +132,8 @@ def run(output, config, database, log, reference, jvm_pid):
         cases = {case[0]: case for case in CASES}
         for api in config.apis:
             for users in config.levels:
+                if writer is not None:
+                    time.sleep(config.cooldown_s)
                 print(api, users, file=log, flush=True)
                 result = run_case(session, cases[api], users, config, samples, accounts_file,
                                   fixture, output, pids)
