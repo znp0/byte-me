@@ -1,3 +1,4 @@
+import { SharedArray } from "k6/data";
 import http from "k6/http";
 import { check, sleep } from "k6";
 
@@ -12,15 +13,20 @@ export const options = {
   },
 };
 
-const headers = { "Content-Type": "application/json" };
-if (__ENV.TOKEN) headers.Authorization = "Bearer " + __ENV.TOKEN;
-const login = JSON.stringify({ email: "binh.customer@byteme.example", password: "ByteMeDemo!2026" });
+const accounts = new SharedArray("accounts", () => JSON.parse(open(__ENV.ACCOUNTS_FILE)));
+if (accounts.length < options.vus) throw new Error("Each VU needs its own account");
 
 export default function () {
+  const account = accounts[__VU - 1];
+  const headers = { "Content-Type": "application/json" };
+  if (__ENV.URL.includes("/api/cart")) headers.Authorization = "Bearer " + account.token;
+  const url = __ENV.URL.replace("{cartItemId}", String(account.itemId));
   let body = null;
-  if (__ENV.METHOD === "POST") body = login;
+  if (__ENV.METHOD === "POST") {
+    body = JSON.stringify({ email: account.email, password: "ByteMeDemo!2026" });
+  }
   if (__ENV.METHOD === "PUT") body = JSON.stringify({ quantity: 1 + (__ITER % 2) });
-  const response = http.request(__ENV.METHOD, __ENV.URL, body, { headers });
+  const response = http.request(__ENV.METHOD, url, body, { headers, tags: { name: __ENV.URL } });
   check(response, { "status 200": r => r.status === 200 });
   sleep(0.1);
 }

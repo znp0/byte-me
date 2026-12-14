@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 import time
 
 import requests
@@ -14,7 +15,7 @@ CASES = [
     ("search", "GET", "/api/foods/search?q=ph%E1%BB%9F"),
     ("cart", "GET", "/api/cart"),
     ("login", "POST", "/api/auth/token"),
-    ("cart_write", "PUT", "/api/cart/items/1"),
+    ("cart_write", "PUT", "/api/cart/items/{cartItemId}"),
 ]
 SQL = """
 SELECT COALESCE(SUM(COUNT_STAR), 0), COALESCE(SUM(SUM_TIMER_WAIT), 0)
@@ -44,20 +45,57 @@ def snapshot(session, tags):
     return time.monotonic(), http, cpu, pending, count, elapsed
 
 
-def run_case(session, case, users, duration, samples):
+def prepare_accounts(session, count):
+    # Only run against a fresh benchmark DB. Clone the three items in the seed cart.
+    ids = ",".join(f"({10000 + i})" for i in range(1, count + 1))
+    sql = f"""
+    CREATE TEMPORARY TABLE benchmark_ids (id BIGINT PRIMARY KEY);
+    INSERT INTO benchmark_ids VALUES {ids};
+    START TRANSACTION;
+    INSERT INTO users (id, full_name, email, phone, password_hash, role, status, created_at, updated_at)
+    SELECT b.id, CONCAT('Benchmark ', b.id), CONCAT('vu', b.id, '@byteme.example'),
+           CONCAT('09', LPAD(b.id, 8, '0')), u.password_hash, 'CUSTOMER', 'ACTIVE', NOW(), NOW()
+    FROM benchmark_ids b CROSS JOIN users u WHERE u.id = 4;
+    INSERT INTO carts (id, user_id, created_at, updated_at)
+    SELECT id, id, NOW(), NOW() FROM benchmark_ids;
+    INSERT INTO cart_items (cart_id, food_id, quantity, created_at, updated_at)
+    SELECT b.id, i.food_id, i.quantity, NOW(), NOW()
+    FROM benchmark_ids b CROSS JOIN cart_items i WHERE i.cart_id = 1 ORDER BY b.id, i.id;
+    COMMIT;
+    """
+    subprocess.run(["mysql", "starter"], input=sql, text=True, check=True)
+    accounts = []
+    for user_id in range(10001, 10001 + count):
+        email = f"vu{user_id}@byteme.example"
+        login = session.post(BASE + "/api/auth/token", timeout=30,
+                             json={"email": email, "password": "ByteMeDemo!2026"})
+        login.raise_for_status()
+        token = login.json()["accessToken"]
+        response = session.get(BASE + "/api/cart", headers={"Authorization": "Bearer " + token}, timeout=30)
+        response.raise_for_status()
+        cart = response.json()
+        if cart["userId"] != user_id or cart["id"] != user_id or len(cart["items"]) != 3:
+            raise ValueError(f"Unexpected cart for {email}")
+        item = next(i for i in cart["items"] if i["food"]["id"] == 1)
+        accounts.append({"email": email, "token": token, "itemId": item["id"]})
+    if len({a["itemId"] for a in accounts}) != count:
+        raise ValueError("Cart items must be unique per VU")
+    print(f"Verified {count} accounts with independent carts and items", flush=True)
+    return accounts
+
+
+def run_case(session, case, users, duration, samples, accounts_file, first):
     name, method, path = case
     url = BASE + path
-    uri = path.split("?")[0]
-    if method == "PUT":
-        uri = "/api/cart/items/{cartItemId}"
-    tags = ["method:" + method, "uri:" + uri]
-    # Register the route meter before taking deltas. Login already ran for the token.
+    tags = ["method:" + method, "uri:" + path.split("?")[0]]
+    # Register the route meter before taking deltas. Login already ran during setup.
     if method != "POST":
-        warmup = session.request(method, url, json={"quantity": 2} if method == "PUT" else None, timeout=30)
+        warmup = session.request(method, url.format(cartItemId=first["itemId"]),
+                                 json={"quantity": 2} if method == "PUT" else None, timeout=30)
         warmup.raise_for_status()
 
     env = dict(os.environ, USERS=str(users), DURATION=duration, URL=url, METHOD=method,
-               TOKEN=session.headers["Authorization"].split()[1] if path.startswith("/api/cart") else "")
+               ACCOUNTS_FILE=str(accounts_file))
     before = snapshot(session, tags)
     command = ["k6", "run", "--quiet", str(Path(__file__).with_name("load.js"))]
     with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, text=True) as process:
@@ -94,19 +132,20 @@ def run_case(session, case, users, duration, samples):
 def run(output, levels=(50, 200, 500), duration="60s"):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    with requests.Session() as session, (output / "server.csv").open("w", buffering=1) as server, \
+    with TemporaryDirectory() as tmp, requests.Session() as session, (output / "server.csv").open("w", buffering=1) as server, \
             (output / "summary.csv").open("w", buffering=1) as summary:
-        login = session.post(BASE + "/api/auth/token", timeout=30, json={
-            "email": "an.customer@byteme.example", "password": "ByteMeDemo!2026"})
-        login.raise_for_status()
-        session.headers["Authorization"] = "Bearer " + login.json()["accessToken"]
+        accounts = prepare_accounts(session, max(levels))
+        # Actuator metrics require authentication. k6 selects its own token per VU.
+        session.headers["Authorization"] = "Bearer " + accounts[0]["token"]
+        accounts_file = Path(tmp) / "accounts.json"
+        accounts_file.write_text(json.dumps(accounts))
         samples = csv.writer(server)
         samples.writerow(["api", "vus", "timestamp", "interval_s", "jvm_cpu_pct", "hikari_pending",
                           "server_rps", "server_avg_ms", "sql_count", "sql_avg_ms"])
         writer = None
         for case in CASES:
             for users in levels:
-                result = run_case(session, case, users, duration, samples)
+                result = run_case(session, case, users, duration, samples, accounts_file, accounts[0])
                 if writer is None:
                     writer = csv.DictWriter(summary, fieldnames=result)
                     writer.writeheader()
