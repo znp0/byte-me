@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import csv
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -62,6 +63,30 @@ def managed_process(command, **kwargs):
                 process.wait()
 
 
+def validate_result(result):
+    """Missing samples or inconsistent summaries indicate a broken measurement."""
+    total = result["requests"]
+    success = result["successful_requests"]
+    rejected = result["rejected_requests"]
+    errors = result["error_requests"]
+    statuses = result["status_counts"]
+    codes = result["error_code_counts"]
+    if (total <= 0 or any(type(n) is not int or n < 0 for n in
+                          (total, success, rejected, errors, *statuses.values(), *codes.values()))
+            or success + rejected + errors != total or sum(statuses.values()) != total
+            or rejected != statuses.get("429", 0) + statuses.get("503", 0)
+            or sum(codes.values()) != rejected + errors
+            or not math.isclose(result["successful_rps"], result["rps"] * success / total)
+            or not math.isclose(result["check_rate"], success / total)):
+        raise ValueError("Inconsistent k6 request counts or rates")
+    for key in ("p50_ms", "p90_ms", "p95_ms", "p99_ms", "max_ms"):
+        if not math.isfinite(result[key]) or result[key] < 0:
+            raise ValueError(f"Invalid latency: {key}")
+        value = result["successful_" + key]
+        if (success and (not math.isfinite(value) or value < 0)) or (not success and value is not None):
+            raise ValueError(f"Invalid successful latency: {key}")
+
+
 def run_case(session, case, users, config, samples, accounts_file, fixture, output):
     database = fixture.database
     name, method, path = case
@@ -74,7 +99,8 @@ def run_case(session, case, users, config, samples, accounts_file, fixture, outp
                                  json={"quantity": 2} if method == "PUT" else None, timeout=30)
         warmup.raise_for_status()
 
-    env = dict(os.environ, USERS=str(users), DURATION=config.duration, URL=url, METHOD=method,
+    expected = {"foods": fixture.active_ids, "search": fixture.search_ids}.get(name, fixture.foods)
+    env = dict(os.environ, API=name, EXPECTED_FOODS=json.dumps(expected), USERS=str(users), DURATION=config.duration, URL=url, METHOD=method,
                ACCOUNTS_FILE=str(accounts_file))
     command = ["k6", "run", "--quiet", str(Path(__file__).with_name("load.js"))]
     prefix = f"{name}-{users}"
@@ -115,6 +141,7 @@ def run_case(session, case, users, config, samples, accounts_file, fixture, outp
             raise subprocess.CalledProcessError(process.returncode, command)
         raw.seek(0)
         result = json.load(raw)
+        validate_result(result)
     return dict(api=name, vus=users, duration=config.duration, passed=process.returncode == 0, **result)
 
 
@@ -148,6 +175,7 @@ def run(output, config, database, log, reference):
                 if writer is None:
                     writer = csv.DictWriter(summary, fieldnames=result)
                     writer.writeheader()
-                writer.writerow(result)
+                writer.writerow({key: json.dumps(value, sort_keys=True) if isinstance(value, dict) else value
+                                 for key, value in result.items()})
                 print(result, flush=True)
         return fixture.reference

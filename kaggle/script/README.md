@@ -91,9 +91,9 @@ python3 kaggle/script/manifest.py before/manifest.json after/manifest.json
 
 Có thể truyền thêm nhiều file. Lệnh trả mã 1 và liệt kê trường khác nhau hoặc không xác định. Hãy kiểm tra nguyên nhân trước khi gộp số liệu. Khi so sánh hai commit khác nhau, cho phép khác JAR, `revision.txt` và `schema.sql` do chuyển sang Flyway. Seed, script, môi trường và cấu hình đo vẫn phải khớp. Khi cùng commit, dùng lại đúng dataset để tránh khác SHA-256 của JAR giữa các lần build.
 
-Kiểm thử bộ chạy bằng `python3 -m unittest discover -s kaggle/script`.
+Cài k6 trong PATH để chạy cả kiểm thử HTTP với server tạm trên loopback. Kiểm thử bộ chạy bằng `python3 -m unittest discover -s kaggle/script`.
 
-## Kịch bản và kết quả
+## Kịch bản và kết quả (P0.4)
 
 k6 chạy tuần tự từng API. Mỗi API có ba lượt độc lập ở 50, 200 và 500 VU, mỗi lượt giữ tải 60 giây. Mỗi VU nghỉ 100 ms sau từng yêu cầu. Hai API danh sách và tìm kiếm vẫn cho phép truy cập ẩn danh.
 
@@ -111,9 +111,30 @@ Trong mỗi tiến trình k6, VU thứ N dùng tài khoản thứ N suốt lư�
 
 Kết quả cũ trong `phase2-baseline-510f641` và `local-510f641-vs-e9a4a81` dùng chung một giỏ. Để đánh giá thay đổi code, chỉ so sánh hai lượt cùng dùng giỏ độc lập.
 
-- `summary.csv` ghi số yêu cầu, RPS, tỷ lệ lỗi, tỷ lệ HTTP 200, P50/P90/P95/P99 và độ trễ lớn nhất theo API và mức tải. `passed` yêu cầu P95 dưới 500 ms, P99 dưới 1.200 ms, lỗi dưới 1% và trên 99% phản hồi HTTP 200.
+### Phân loại request
+
+Mỗi API có danh sách HTTP status thành công và hàm kiểm tra nội dung riêng trong `load.js`. Cả 5 API hiện yêu cầu 200. k6 không theo redirect. Bài danh sách và tìm kiếm kiểm tra ID và thứ tự các món đang bán theo fixture. Bài đọc và ghi giỏ kiểm tra chủ giỏ, dòng món, món ăn và số lượng. Bài đăng nhập kiểm tra token Bearer, thời hạn và thông tin tài khoản.
+
+Mỗi request thuộc đúng một trong ba nhóm sau trong `summary.csv` và file JSON của phép đo.
+
+| Cột | Ý nghĩa |
+|---|---|
+| `successful_requests` | Đúng status và nội dung theo API |
+| `rejected_requests` | HTTP 429 hoặc 503, kể cả khi không có JSON |
+| `error_requests` | Mọi lỗi còn lại, gồm lỗi mạng, sai status, sai JSON và sai nội dung |
+| `status_counts` | Số lần theo HTTP status, 0 khi chưa nhận được phản hồi HTTP |
+| `error_code_counts` | Số lần theo mã lỗi cho cả lỗi và từ chối. Dùng trường `code` của ByteMe hoặc `HTTP_<status>`, `TRANSPORT_<mã k6>`, `INVALID_JSON`, `INVALID_BODY` |
+
+Hai cột đếm theo mã là đối tượng JSON, đọc bằng `json.loads` trong Python. Tổng ba nhóm bằng `requests`. `rps` tính trên toàn bộ yêu cầu. `successful_rps` bằng `rps × successful_requests / requests`, dùng cùng khoảng thời gian đo thực tế của k6.
+
+- `p50_ms`, `p90_ms`, `p95_ms`, `p99_ms`, `max_ms` tính trên toàn bộ yêu cầu. Các cột tương ứng có tiền tố `successful_` chỉ tính trên yêu cầu thành công, để trống trong CSV và ghi `null` trong JSON nếu không có mẫu.
+- `failed` là tỷ lệ lỗi HTTP hoặc kết nối theo k6. `check_rate` là tỷ lệ thành công sau khi kiểm tra cả nội dung. HTTP 200 sai nội dung làm giảm `check_rate`.
+- Giữ ngưỡng P95 chung dưới 500 ms, P99 chung dưới 1.200 ms, `failed < 0.01` và `check_rate > 0.99`. Không đạt ngưỡng trả mã k6 99, ghi `passed=False` và vẫn giữ kết quả. Lỗi script, thiếu số liệu hoặc số đếm không khớp làm lượt chạy `failed`. Dùng cùng phiên bản script để đo lại cả hai phía khi so sánh.
+
+### Tài nguyên và biểu đồ
+
 - `server.csv` lấy mẫu khoảng 5 giây một lần. Actuator cung cấp CPU của JVM, số luồng chờ kết nối Hikari, RPS và thời gian xử lý trung bình của route. MySQL Performance Schema cung cấp số câu SELECT/INSERT/UPDATE/DELETE và thời gian trung bình mỗi câu trong khoảng đo trên schema của lượt đo. Cột thời gian để trống khi không có sự kiện.
-- `load_test_report.png` so sánh P95 và RPS theo mức tải.
+- `load_test_report.png` so sánh P95 và RPS theo mức tải cho tất cả request và riêng nhóm thành công.
 
 Báo cáo cũ trong `kaggle/results/phase1-baseline/` dùng commit `ed8be73` và gộp nhiều API. Dùng kết quả từ `510f641` với cùng kịch bản tách API làm mốc so sánh cho Pha 2.
 
