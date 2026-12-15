@@ -58,6 +58,7 @@ import org.hibernate.SessionFactory;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -89,7 +90,6 @@ class OrderIntegrationTest {
         TestAuthKeys.register(properties);
     }
 
-    @Autowired
     JdbcTemplate db;
     @Autowired
     OrderService service;
@@ -104,6 +104,8 @@ class OrderIntegrationTest {
 
     @BeforeEach
     void seed() {
+        // Fixture writes and assertions use independent, autocommit connections.
+        db = new JdbcTemplate(new DriverManagerDataSource(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()));
         for (String table : List.of("order_items", "orders", "cart_items", "carts", "foods", "categories", "users"))
             db.update("DELETE FROM " + table);
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
@@ -407,8 +409,8 @@ class OrderIntegrationTest {
     }
 
     @Test
-    void timestampsAreStoredAsUtcWallClock() {
-        assertEquals("+00:00", db.queryForObject("SELECT @@session.time_zone", String.class));
+    void timestampsAreStoredAsUtcWallClock(@Autowired JdbcTemplate applicationJdbc) {
+        assertEquals("+00:00", applicationJdbc.queryForObject("SELECT @@session.time_zone", String.class));
         var order = service.create(CUSTOMER, dineIn());
         var stored = db.queryForObject("SELECT created_at FROM orders WHERE id = ?", LocalDateTime.class, order.id());
         assertEquals(order.createdAt(), stored.toInstant(ZoneOffset.UTC));

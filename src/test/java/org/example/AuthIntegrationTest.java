@@ -28,6 +28,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -61,7 +62,6 @@ class AuthIntegrationTest {
     MockMvc http;
     @Autowired
     ObjectMapper json;
-    @Autowired
     JdbcTemplate db;
     @Autowired
     JwtDecoder decoder;
@@ -73,6 +73,8 @@ class AuthIntegrationTest {
 
     @BeforeEach
     void seed() {
+        // Fixture writes and assertions use independent, autocommit connections.
+        db = new JdbcTemplate(new DriverManagerDataSource(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()));
         if (!seeded) {
             new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
                     .execute(Objects.requireNonNull(db.getDataSource()));
