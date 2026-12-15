@@ -1,5 +1,7 @@
 # Đo hiệu năng từng API ByteMe
 
+Đối chứng trước khi tối ưu: [cấu hình và tiêu chí cố định](BASELINE.md).
+
 ## Chuẩn bị dataset
 
 Từ thư mục gốc repo, dùng JDK 21 và chạy một trong hai lệnh sau. Mỗi lần chạy sẽ thay thế bộ file trong `kaggle/dataset/benchmark/`.
@@ -17,7 +19,7 @@ Script build JAR và lấy `seed.sql` từ Git archive của commit đã chọn.
 - Với baseline `510f641`, dataset có thêm `schema.sql`. Notebook nạp schema và dữ liệu mẫu trước khi chạy ứng dụng.
 - Với bản dùng Flyway, JAR chứa các migration. Ứng dụng khởi tạo bảng và Hibernate kiểm tra schema trước khi notebook nạp `seed.sql` sau khi healthcheck báo `UP`.
 
-Các file `runner.py`, `benchmark.py`, `telemetry.py`, `load.js`, `mixed.js`, `manifest.py` và `fixtures.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `mixed.js` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
+Các file `runner.py`, `benchmark.py`, `telemetry.py`, `mysql_client.py`, `load.js`, `mixed.js`, `manifest.py` và `fixtures.py` lấy từ thư mục hiện tại để dùng cùng bộ đo cho hai phiên bản. Build lại cả hai dataset khi đổi script. Dataset cũ thiếu `mixed.js` hoặc `mysql_client.py` sẽ không chạy được với notebook mới. Upload **nội dung** thư mục `kaggle/dataset/benchmark/` thành một phiên bản Kaggle Dataset riêng cho mỗi lần build.
 
 ## Chạy trên Kaggle
 
@@ -58,6 +60,8 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
 ### Chạy từ dòng lệnh
 
 Chạy **runner trong dataset đã build**. Cần Linux, Java 21, Python 3 với requests, OpenSSL, sha256sum, k6 và MySQL 8 dành riêng cho benchmark. Lệnh `mysql` phải kết nối được không cần tương tác, có quyền tạo/xóa database và user tạm, cấp quyền trong schema vừa tạo và đọc Performance Schema. JVM kết nối đến cùng MySQL qua localhost, `mysql_port` mặc định 3306. Không chạy trên database dùng chung hoặc production.
+
+Cổng 3306 giữ cách đăng nhập quản trị qua Unix socket của Kaggle/Ubuntu. Runner kiểm tra `@@port` trước khi tạo schema để tránh dùng nhầm server. Với `mysql_port` khác 3306, mọi bước quản trị, fixture, manifest và lấy mẫu dùng TCP đến `127.0.0.1` tại cổng đó; tài khoản quản trị của lệnh `mysql` phải đăng nhập được qua TCP. JDBC cũng dùng `127.0.0.1` và cùng cổng.
 
 ```bash
 python3 kaggle/dataset/benchmark/runner.py --config smoke.json --output /tmp/byteme-results
@@ -231,7 +235,7 @@ Hai cột đếm theo mã là đối tượng JSON, đọc bằng `json.loads` t
 
 - `server.csv` ghi mốc `start`, các mẫu `sample` và mốc `end` cho từng API và mức tải. `timestamp` là giây Unix. `interval_s` đo khoảng thực tế từ mẫu trước bằng đồng hồ đơn điệu. `late_s` là độ trễ so với lịch, `missed_intervals` đếm số chu kỳ bỏ qua và `collection_s` đo thời gian thu thập. Notebook hiển thị riêng các dòng lỗi, mất mẫu hoặc có khoảng đo vượt chu kỳ hơn 10%.
 - Linux `/proc` cung cấp PID, CPU và RSS (RAM thường trú tính bằng byte) của JVM, MySQL và k6. CPU 100% tương ứng một lõi logic, có thể vượt 100%. Không so trực tiếp với CPU chuẩn hóa từ Actuator trong kết quả cũ. Mốc đầu chưa có CPU, mốc cuối k6 đã thoát. Chạy lâu hơn một chu kỳ để có mẫu CPU của k6.
-- Runner đọc PID MySQL từ `@@pid_file`. Khi MySQL chạy trong Docker và runner chạy trên host Linux, có thể đặt `BENCHMARK_MYSQL_PID` bằng PID của `mysqld` trên host.
+- Runner đọc PID MySQL từ `@@pid_file`, ghép với `@@datadir` nếu đường dẫn tương đối và kiểm tra tiến trình còn sống. Nếu file thiếu hoặc PID cũ, runner tìm trong `/proc` và chỉ chọn khi có đúng một tiến trình `mysqld` còn sống. Nếu có nhiều server hoặc MySQL chạy trong Docker, đặt `BENCHMARK_MYSQL_PID` bằng PID `mysqld` trong không gian tiến trình của runner. PID chỉ định sai bị báo lỗi, không tự chuyển sang tiến trình khác.
 - Actuator cung cấp số luồng chờ kết nối Hikari, RPS và độ trễ trung bình của route. MySQL Performance Schema cung cấp số câu SELECT/INSERT/UPDATE/DELETE và thời gian trung bình trên schema của lượt đo. `http_interval_s` và `sql_interval_s` là khoảng thực tế giữa hai lần đọc thành công liên tiếp.
 - Lỗi lấy mẫu ghi vào `errors` theo nguồn. Các nguồn còn lại vẫn được đo. Ô trống biểu thị thiếu dữ liệu hoặc đại lượng chưa tính được, ví dụ độ trễ trung bình khi không có sự kiện. Sau lỗi đọc bộ đếm, mẫu hợp lệ kế tiếp làm mốc mới.
 - `load_test_report.png` so sánh P95 và RPS theo mức tải cho tất cả request và riêng nhóm thành công.

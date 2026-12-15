@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "id": "phase2-initial-baseline-20261215",
+  "common": {
+    "duration": "60s",
+    "warmup": "10s",
+    "runs": 3,
+    "cooldown_s": 10,
+    "levels": [
+      50,
+      200,
+      500
+    ],
+    "sample_interval_s": 5,
+    "sample_timeout_s": 1,
+    "jvm": [
+      "-Xms2g",
+      "-Xmx6g"
+    ],
+    "hikari_maximum_pool_size": 50,
+    "tomcat_max_threads": 200
+  },
+  "groups": {
+    "reads": [
+      {
+        "name": "read-apis",
+        "config": {
+          "apis": [
+            "foods",
+            "search",
+            "cart"
+          ]
+        }
+      }
+    ],
+    "auth": [
+      {
+        "name": "login",
+        "config": {
+          "apis": [
+            "login"
+          ]
+        }
+      },
+      {
+        "name": "mixed-without-login",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "foods": 300,
+            "cart": 200
+          },
+          "arrival_vus": 100,
+          "levels": [
+            1
+          ]
+        }
+      },
+      {
+        "name": "mixed-login-30",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "foods": 300,
+            "cart": 200,
+            "login": 30
+          },
+          "arrival_vus": 100,
+          "levels": [
+            1
+          ]
+        }
+      },
+      {
+        "name": "mixed-login-60",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "foods": 300,
+            "cart": 200,
+            "login": 60
+          },
+          "arrival_vus": 100,
+          "levels": [
+            1
+          ]
+        }
+      }
+    ],
+    "cart": [
+      {
+        "name": "cart-write",
+        "config": {
+          "apis": [
+            "cart_write"
+          ]
+        }
+      },
+      {
+        "name": "cart-shared-1",
+        "config": {
+          "apis": [
+            "cart_write"
+          ],
+          "levels": [
+            200
+          ],
+          "duration": "30s",
+          "cart_size": 1,
+          "cart_mode": "shared"
+        }
+      },
+      {
+        "name": "cart-independent-1",
+        "config": {
+          "apis": [
+            "cart_write"
+          ],
+          "levels": [
+            200
+          ],
+          "duration": "30s",
+          "cart_size": 1,
+          "cart_mode": "independent"
+        }
+      },
+      {
+        "name": "cart-shared-10",
+        "config": {
+          "apis": [
+            "cart_write"
+          ],
+          "levels": [
+            200
+          ],
+          "duration": "30s",
+          "cart_size": 10,
+          "cart_mode": "shared"
+        }
+      },
+      {
+        "name": "cart-independent-10",
+        "config": {
+          "apis": [
+            "cart_write"
+          ],
+          "levels": [
+            200
+          ],
+          "duration": "30s",
+          "cart_size": 10,
+          "cart_mode": "independent"
+        }
+      },
+      {
+        "name": "cart-shared-50",
+        "config": {
+          "apis": [
+            "cart_write"
+          ],
+          "levels": [
+            200
+          ],
+          "duration": "30s",
+          "cart_size": 50,
+          "cart_mode": "shared"
+        }
+      },
+      {
+        "name": "cart-independent-50",
+        "config": {
+          "apis": [
+            "cart_write"
+          ],
+          "levels": [
+            200
+          ],
+          "duration": "30s",
+          "cart_size": 50,
+          "cart_mode": "independent"
+        }
+      }
+    ],
+    "orders": [
+      {
+        "name": "orders-queue-10",
+        "config": {
+          "apis": [
+            "orders"
+          ],
+          "levels": [
+            50
+          ],
+          "duration": "30s",
+          "menu_extra": 1000,
+          "order_count": 10000,
+          "order_size": 10
+        }
+      },
+      {
+        "name": "orders-queue-50",
+        "config": {
+          "apis": [
+            "orders"
+          ],
+          "levels": [
+            50
+          ],
+          "duration": "30s",
+          "menu_extra": 1000,
+          "order_count": 10000,
+          "order_size": 50
+        }
+      },
+      {
+        "name": "orders-queue-100",
+        "config": {
+          "apis": [
+            "orders"
+          ],
+          "levels": [
+            50
+          ],
+          "duration": "30s",
+          "menu_extra": 1000,
+          "order_count": 10000,
+          "order_size": 100
+        }
+      },
+      {
+        "name": "orders-pending-delivery",
+        "config": {
+          "apis": [
+            "orders"
+          ],
+          "levels": [
+            50
+          ],
+          "duration": "30s",
+          "menu_extra": 1000,
+          "order_count": 10000,
+          "order_status": "PENDING",
+          "order_type": "DELIVERY",
+          "order_page": 2,
+          "order_size": 50
+        }
+      },
+      {
+        "name": "orders-completed-heavy",
+        "config": {
+          "apis": [
+            "orders"
+          ],
+          "levels": [
+            50
+          ],
+          "duration": "30s",
+          "menu_extra": 1000,
+          "order_count": 10000,
+          "order_statuses": [
+            "COMPLETED",
+            "COMPLETED",
+            "COMPLETED",
+            "COMPLETED",
+            "COMPLETED",
+            "COMPLETED",
+            "COMPLETED",
+            "COMPLETED",
+            "PENDING",
+            "CANCELLED"
+          ],
+          "order_size": 50
+        }
+      },
+      {
+        "name": "checkout-same",
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "checkout_mode": "same",
+          "cart_size": 10,
+          "warmup": "60s"
+        }
+      },
+      {
+        "name": "checkout-distinct",
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "checkout_mode": "distinct",
+          "cart_size": 10,
+          "warmup": "60s"
+        }
+      }
+    ]
+  },
+  "artifacts": {
+    "before": {
+      "revision": "510f6415b6af535ceec77213f0b0c7d5082123f7",
+      "sha256": {
+        "application.jar": "fad6169777f0f63d2dfc78f766a474f0725e6baed264fedfe728996a69b0b04e",
+        "schema.sql": "eff58721da9ba057b90d608b312fb450d9a6955fb133731ce03a6f9368f8dd07",
+        "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+        "revision.txt": "4d0b8d6d7782b95ff857d241320a4eaddf7dd5663df2454dd2c73571fc587d45",
+        "benchmark.py": "3d374fe3594410b71e793d81be24f04d317f4d3e03e4f4c6888e7f5a28bc576b",
+        "load.js": "84c4397b72effbfb5c89c23d4effe2f7a23a70c39ee9a941c0e16b0ec8d1ebe1",
+        "mixed.js": "c45bfcbf2b4855d986ee883d642d2c191ceb95ca2d92bcf9a44e66f4c5d10337",
+        "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+        "runner.py": "70c81f372b006080b92fdb2ec7fa4898dadc476ac1f40c10030694d205d28e88",
+        "fixtures.py": "9d4a5d5784e46cc17b54efb10694ebc121e65780fe2430a6d2ca355788204d2a",
+        "telemetry.py": "00626e4caff7bf90d5002afed6f232da6d531a582dd71816ab3dc30e388ef5e8",
+        "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969"
+      }
+    },
+    "after": {
+      "revision": "9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd",
+      "sha256": {
+        "application.jar": "827afe078c771a3afcd2d0662cee734b47942e0ad3618c221407e859b01118fa",
+        "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+        "revision.txt": "869ad48ec0d60fff8f9816d07701b8bad02ac4b3f0506b1f405693b179ba8bcc",
+        "benchmark.py": "3d374fe3594410b71e793d81be24f04d317f4d3e03e4f4c6888e7f5a28bc576b",
+        "load.js": "84c4397b72effbfb5c89c23d4effe2f7a23a70c39ee9a941c0e16b0ec8d1ebe1",
+        "mixed.js": "c45bfcbf2b4855d986ee883d642d2c191ceb95ca2d92bcf9a44e66f4c5d10337",
+        "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+        "runner.py": "70c81f372b006080b92fdb2ec7fa4898dadc476ac1f40c10030694d205d28e88",
+        "fixtures.py": "9d4a5d5784e46cc17b54efb10694ebc121e65780fe2430a6d2ca355788204d2a",
+        "telemetry.py": "00626e4caff7bf90d5002afed6f232da6d531a582dd71816ab3dc30e388ef5e8",
+        "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969"
+      }
+    }
+  },
+  "request_thresholds": {
+    "p95_ms": 500,
+    "p99_ms": 1200,
+    "http_failed_rate": 0.01,
+    "check_rate": 0.99
+  },
+  "future_bulkhead_acceptance": {
+    "mixed_target": "mixed-login-60",
+    "minimum_read_p95_reduction_pct": 20,
+    "minimum_successful_login_rps_ratio": 0.8,
+    "minimum_normal_read_successful_rps_ratio": 0.95,
+    "normal_read_p95_regression_max_pct": 10,
+    "unexpected_errors_must_not_increase": true,
+    "correctness_errors": 0,
+    "report_rejections_separately": true
+  },
+  "notes": [
+    "Each comparison uses the same configuration, artifacts and fixture on both revisions.",
+    "Mixed without Login allocates 200 accounts; with Login allocates 300. Do not pool these configurations or claim a perfectly matched fixture ablation.",
+    "Checkout is a finite burst: its RPS is not sustained throughput.",
+    "Performance threshold failures are retained; execution or fixture errors invalidate a run."
+  ]
+}

@@ -22,6 +22,7 @@ import requests
 
 import benchmark
 import manifest
+from mysql_client import command as mysql_command
 
 
 @dataclass(frozen=True)
@@ -143,22 +144,26 @@ def new_output(root, revision, config):
 
 
 @contextmanager
-def database(dataset, log):
+def database(dataset, log, port=3306):
     # Only create/drop the randomly named schema and account owned by this run.
     name = "bm" + secrets.token_hex(12)
     password = secrets.token_hex(20)
 
     def sql(statement):
-        subprocess.run(["mysql"], input=statement, text=True, check=True, stderr=log)
+        subprocess.run(mysql_command(port=port), input=statement, text=True, check=True, stderr=log)
 
+    actual_port = subprocess.check_output(mysql_command("-NB", "-e", "SELECT @@port", port=port),
+                                          text=True, stderr=log).strip()
+    if int(actual_port) != port:
+        raise ValueError("MySQL client and JDBC must use the same server port")
     sql(f"CREATE DATABASE {name} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;")
     try:
         sql(f"CREATE USER '{name}'@'%' IDENTIFIED BY '{password}';")
         try:
             sql(f"GRANT ALL ON {name}.* TO '{name}'@'%';")
             if (dataset / "schema.sql").exists():
-                load_sql(dataset / "schema.sql", name, log)
-                load_sql(dataset / "seed.sql", name, log)
+                load_sql(dataset / "schema.sql", name, log, port)
+                load_sql(dataset / "seed.sql", name, log, port)
             yield name, password
         finally:
             sql(f"DROP USER '{name}'@'%';")
@@ -166,9 +171,9 @@ def database(dataset, log):
         sql(f"DROP DATABASE {name};")
 
 
-def load_sql(path, name, log):
+def load_sql(path, name, log, port=3306):
     with path.open("rb") as source:
-        subprocess.run(["mysql", name], stdin=source, check=True, stderr=log)
+        subprocess.run(mysql_command(name, port=port), stdin=source, check=True, stderr=log)
 
 
 def wait_ready(process, config):
@@ -192,14 +197,14 @@ def run_once(dataset, output, config, log, reference):
         with socket.socket() as probe:
             if probe.connect_ex(("127.0.0.1", urlsplit(url).port)) == 0:
                 raise RuntimeError(f"Port already in use: {url}")
-    with TemporaryDirectory() as tmp, database(dataset, log) as (name, password):
+    with TemporaryDirectory() as tmp, database(dataset, log, config.mysql_port) as (name, password):
         private, public = Path(tmp) / "private.pem", Path(tmp) / "public.pem"
         subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-out", private,
                         "-pkeyopt", "rsa_keygen_bits:2048"], check=True, stderr=log)
         subprocess.run(["openssl", "pkey", "-in", private, "-pubout", "-out", public],
                        check=True, stderr=log)
         env = dict(os.environ,
-                   DB_URL=f"jdbc:mysql://localhost:{config.mysql_port}/{name}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                   DB_URL=f"jdbc:mysql://127.0.0.1:{config.mysql_port}/{name}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
                    DB_USERNAME=name, DB_PASSWORD=password,
                    SERVER_PORT=str(urlsplit(config.app_url).port), SERVER_ADDRESS="127.0.0.1",
                    MANAGEMENT_SERVER_PORT=str(urlsplit(config.metrics_url).port),
@@ -216,7 +221,7 @@ def run_once(dataset, output, config, log, reference):
                 command, env=env, stdout=server, stderr=subprocess.STDOUT) as process:
             wait_ready(process, config)
             if not (dataset / "schema.sql").exists():
-                load_sql(dataset / "seed.sql", name, log)
+                load_sql(dataset / "seed.sql", name, log, config.mysql_port)
             return benchmark.run(output, config, name, log, reference, process.pid)
 
 

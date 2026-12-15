@@ -5,6 +5,8 @@ import json
 import subprocess
 from urllib.parse import urlencode
 
+from mysql_client import command as mysql_command
+
 # Explicit business columns in primary-key order. No schema metadata, JWTs or audit clocks.
 COLUMNS = {
     "users": "id,full_name,email,phone,role,status",
@@ -21,12 +23,12 @@ SEED_COUNTS = {"users": 8, "categories": 6, "foods": 18, "carts": 5, "cart_items
 START = 10001
 
 
-def read_rows(database, log):
+def read_rows(database, log, port=3306):
     queries = [
         f"SELECT '{table}', JSON_ARRAY({columns}) FROM {table} ORDER BY id;"
         for table, columns in COLUMNS.items()
     ]
-    result = subprocess.run(["mysql", "--default-character-set=utf8mb4", "-NBr", database],
+    result = subprocess.run(mysql_command("--default-character-set=utf8mb4", "-NBr", database, port=port),
                             input="\n".join(queries), stdout=subprocess.PIPE,
                             stderr=log, encoding="utf-8", check=True)
     rows = {table: [] for table in COLUMNS}
@@ -62,7 +64,8 @@ class Fixture:
         self.accounts = []
 
     def sql(self, statement):
-        subprocess.run(["mysql", self.database], input=statement, text=True, stderr=self.log, check=True)
+        subprocess.run(mysql_command(self.database, port=self.config.mysql_port),
+                       input=statement, text=True, stderr=self.log, check=True)
 
     def items(self, user):
         base = START + (user - START) * len(self.foods)
@@ -70,7 +73,7 @@ class Fixture:
         return [[base + i, user, food + offset, 1 if i == 1 else 2] for i, food in enumerate(self.foods)]
 
     def create(self):
-        expected = read_rows(self.database, self.log)
+        expected = read_rows(self.database, self.log, self.config.mysql_port)
         if fingerprint(expected)["counts"] != SEED_COUNTS:
             raise ValueError("Unexpected record counts in seed.sql")
         for row in expected["foods"]:
@@ -173,7 +176,7 @@ class Fixture:
         """
 
     def verify_data(self):
-        actual = fingerprint(read_rows(self.database, self.log))
+        actual = fingerprint(read_rows(self.database, self.log, self.config.mysql_port))
         if actual != self.reference:
             raise ValueError(f"Fixture mismatch: expected {self.reference}, found {actual}")
         print(f"Verified {actual}", file=self.log, flush=True)
@@ -234,7 +237,7 @@ class Fixture:
         self.verify_access(session)
 
     def check_checkout(self, result, users, path):
-        current = read_rows(self.database, self.log)
+        current = read_rows(self.database, self.log, self.config.mysql_port)
         report = checkout_report(self.before, current, result, self.customers[:users])
         path.write_text(json.dumps(report, indent=2) + "\n")
         if report["errors"]:
