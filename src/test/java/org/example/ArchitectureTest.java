@@ -29,7 +29,7 @@ class ArchitectureTest {
                 .should().callMethodWhere(describe("phương thức khai báo trong JpaRepository (flush, saveAndFlush...)",
                         call -> call.getTarget().resolveMember()
                                 .map(method -> method.getOwner().isEquivalentTo(JpaRepository.class)).orElse(false)))
-                .because("flush/batch là khái niệm của ORM; gói chúng trong repository (vd CartRepository.saveChanges)")
+                .because("flush/batch là khái niệm của ORM; gói chúng trong repository khi cần")
                 .check(CLASSES);
     }
 

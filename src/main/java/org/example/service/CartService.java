@@ -8,6 +8,7 @@ import org.example.dto.UpdateCartItemRequest;
 import org.example.entity.Cart;
 import org.example.entity.CartItem;
 import org.example.repository.CartRepository;
+import org.example.repository.CartItemRepository;
 import org.example.common.BusinessException;
 import org.example.dto.FoodDto;
 import org.springframework.stereotype.Service;
@@ -23,13 +24,12 @@ import java.util.Optional;
 public class CartService {
 
     private final CartRepository cartRepository;
+    private final CartItemRepository cartItemRepository;
     private final FoodService foodService;
 
     @Transactional(readOnly = true)
     public CartDto getCart(long userId) {
-        return cartRepository.findByUserId(userId)
-                .map(this::toCartDto)
-                .orElseGet(() -> new CartDto(null, userId, List.of()));
+        return cartRepository.readCart(userId);
     }
 
     @Transactional
@@ -55,10 +55,11 @@ public class CartService {
                     .foodId(food.id())
                     .quantity(request.quantity())
                     .build();
+            // IDENTITY assigns the response's item id without flushing the whole cart.
+            cartItemRepository.save(newItem);
             cart.getItems().add(newItem);
         }
 
-        cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
 
@@ -72,7 +73,6 @@ public class CartService {
                 .orElseThrow(CartService::cartItemNotFound);
 
         cartItem.setQuantity(request.quantity());
-        cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
 
@@ -85,7 +85,6 @@ public class CartService {
             throw cartItemNotFound();
         }
 
-        cartRepository.saveChanges(cart);
         return toCartDto(cart);
     }
 
@@ -100,13 +99,14 @@ public class CartService {
 
     @Transactional
     public void clearCart(long userId) {
-        cartRepository.findForUpdate(userId).ifPresent(cart -> {
-            cart.getItems().clear();
-            cartRepository.saveChanges(cart);
-        });
+        cartRepository.findForUpdate(userId).ifPresent(cart -> cart.getItems().clear());
     }
 
     private CartDto toCartDto(Cart cart) {
+        // Managed items are updated by dirty checking / orphan removal at commit.
+        if (cart.getItems().isEmpty()) {
+            return new CartDto(cart.getId(), cart.getUserId(), List.of());
+        }
         Map<Long, FoodDto> foods = foodService.findByIds(
                 cart.getItems().stream().map(CartItem::getFoodId).toList());
         List<CartItemDto> items = cart.getItems().stream()

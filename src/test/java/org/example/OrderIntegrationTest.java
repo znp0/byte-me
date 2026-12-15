@@ -565,6 +565,187 @@ class OrderIntegrationTest {
     }
 
     @Test
+    void cartProjectionPreservesEveryFoodFieldAndEmptyCartId(@Autowired EntityManagerFactory factory) {
+        db.update("UPDATE foods SET status = 'INACTIVE', image_url = 'https://example.test/pho.png' WHERE id = 2");
+        var expected = foodService.findByIds(List.of(1L, 2L, 14L));
+        var statistics = factory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+        var cart = carts.getCart(4L);
+        assertEquals(1L, cart.id());
+        assertEquals(4L, cart.userId());
+        assertEquals(List.of(1L, 2L, 3L), cart.items().stream().map(item -> item.id()).toList());
+        assertEquals(List.of(2, 1, 2), cart.items().stream().map(item -> item.quantity()).toList());
+        cart.items().forEach(item -> assertEquals(expected.get(item.food().id()), item.food()));
+        assertEquals(1, statistics.getPrepareStatementCount());
+        assertEquals(0, statistics.getEntityLoadCount());
+        assertEquals(0, statistics.getCollectionLoadCount());
+
+        db.update("DELETE FROM cart_items WHERE cart_id = 1");
+        statistics.clear();
+        var empty = carts.getCart(4L);
+        assertEquals(1L, empty.id());
+        assertTrue(empty.items().isEmpty());
+        assertEquals(1, statistics.getPrepareStatementCount());
+        db.update("DELETE FROM carts WHERE user_id = 6");
+        statistics.clear();
+        assertNull(carts.getCart(6L).id());
+        assertEquals(1, statistics.getPrepareStatementCount());
+        assertEquals(0, statistics.getEntityLoadCount());
+    }
+
+    @Test
+    void cartReadCostStaysBoundedForOneTenAndFiftyItems(@Autowired EntityManagerFactory factory) {
+        db.update("""
+                INSERT INTO foods (id, category_id, name, price, stock_quantity, status)
+                WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 50)
+                SELECT 100 + i, 1, CONCAT('Cart food ', i), 12345.67, 100, 'ACTIVE' FROM n
+                """);
+        var statistics = factory.unwrap(SessionFactory.class).getStatistics();
+        for (int size : List.of(1, 10, 50)) {
+            db.update("DELETE FROM cart_items WHERE cart_id = 1");
+            db.update("""
+                    INSERT INTO cart_items (cart_id, food_id, quantity)
+                    SELECT 1, id, id - 100 FROM foods WHERE id > 100 AND id <= ? ORDER BY id DESC
+                    """, 100 + size);
+            statistics.clear();
+            var cart = carts.getCart(4L);
+            assertEquals(size, cart.items().size());
+            assertEquals(1, statistics.getPrepareStatementCount(), "SQL count for " + size + " items");
+            assertEquals(0, statistics.getEntityLoadCount());
+            assertEquals(cart.items().stream().map(item -> item.id()).sorted().toList(),
+                    cart.items().stream().map(item -> item.id()).toList());
+            cart.items().forEach(item -> {
+                assertEquals(item.food().id() - 100, item.quantity().longValue());
+                assertEquals(new BigDecimal("12345.67"), item.food().price());
+                assertNull(item.food().description());
+                assertNull(item.food().imageUrl());
+            });
+        }
+    }
+
+    @Test
+    void cartWritesFlushOnlyAtCommitAndReturnPersistedResponses(@Autowired EntityManagerFactory factory) {
+        var statistics = factory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+        var added = carts.addToCart(4L, add(5, 2));
+        assertEquals(1, statistics.getFlushCount());
+        assertEquals(added, carts.getCart(4L));
+        statistics.clear();
+        var incremented = carts.addToCart(4L, add(5, 1));
+        assertEquals(1, statistics.getFlushCount());
+        assertEquals(incremented, carts.getCart(4L));
+        long itemId = incremented.items().stream().filter(item -> item.food().id() == 5)
+                .findFirst().orElseThrow().id();
+        statistics.clear();
+        var updated = carts.updateCartItem(4L, itemId, new UpdateCartItemRequest(7));
+        assertEquals(1, statistics.getFlushCount());
+        assertEquals(updated, carts.getCart(4L));
+        statistics.clear();
+        var removed = carts.removeCartItem(4L, itemId);
+        assertEquals(1, statistics.getFlushCount());
+        assertEquals(removed, carts.getCart(4L));
+        statistics.clear();
+        carts.clearCart(4L);
+        assertEquals(1, statistics.getFlushCount());
+        assertTrue(carts.getCart(4L).items().isEmpty());
+    }
+
+    @Test
+    void allCartWritesRollBackIncludingFirstCartAndGeneratedItemIds() {
+        var original = carts.getCart(4L);
+        assertThrows(IllegalStateException.class, () -> transactions.executeWithoutResult(status -> {
+            carts.addToCart(4L, add(5, 2));
+            carts.addToCart(4L, add(1, 1));
+            carts.updateCartItem(4L, 2L, new UpdateCartItemRequest(7));
+            carts.removeCartItem(4L, 3L);
+            throw new IllegalStateException("rollback cart writes");
+        }));
+        assertEquals(original, carts.getCart(4L));
+        db.update("DELETE FROM carts WHERE user_id = 6");
+        assertThrows(IllegalStateException.class, () -> transactions.executeWithoutResult(status -> {
+            var created = carts.addToCart(6L, add(5, 2));
+            assertNotNull(created.id());
+            assertNotNull(created.items().getFirst().id());
+            throw new IllegalStateException("rollback first cart");
+        }));
+        assertEquals(0, cartRows(6));
+    }
+
+    @Test
+    void removingLastItemReturnsExistingEmptyCartAndRollsBack() {
+        var added = carts.addToCart(6L, add(5, 1));
+        long itemId = added.items().getFirst().id();
+        assertThrows(IllegalStateException.class, () -> transactions.executeWithoutResult(status -> {
+            var removed = carts.removeCartItem(6L, itemId);
+            assertEquals(added.id(), removed.id());
+            assertTrue(removed.items().isEmpty());
+            throw new IllegalStateException("rollback last removal");
+        }));
+        assertEquals(added, carts.getCart(6L));
+        var removed = carts.removeCartItem(6L, itemId);
+        assertEquals(added.id(), removed.id());
+        assertTrue(removed.items().isEmpty());
+        assertEquals(removed, carts.getCart(6L));
+    }
+
+    @Test
+    void concurrentFirstAddsAndIncrementsDoNotLoseQuantities() throws Exception {
+        db.update("DELETE FROM carts WHERE user_id = 6");
+        Callable<Boolean> add = () -> {
+            carts.addToCart(6L, add(5, 1));
+            return true;
+        };
+        assertEquals(List.of(true, true), race(add, add));
+        assertEquals(1, cartRows(6));
+        assertEquals(2, carts.getCart(6L).items().getFirst().quantity());
+        assertEquals(List.of(true, true), race(add, add));
+        assertEquals(1, carts.getCart(6L).items().size());
+        assertEquals(4, carts.getCart(6L).items().getFirst().quantity());
+    }
+
+    @Test
+    void removalDuringCheckoutIsEitherOrderedOrRemoved() throws Exception {
+        int before = stock(1);
+        var outcomes = race(() -> checkoutOutcome(4), () -> {
+            try {
+                carts.removeCartItem(4L, 1L);
+                return "REMOVED";
+            } catch (BusinessException error) {
+                return error.code();
+            }
+        });
+        assertEquals("CREATED", outcomes.getFirst());
+        int ordered = db.queryForObject("""
+                SELECT COALESCE(SUM(quantity), 0) FROM order_items
+                WHERE order_id = (SELECT MAX(id) FROM orders) AND food_id = 1""", Integer.class);
+        assertEquals(outcomes.get(1).equals("REMOVED") ? 0 : 2, ordered);
+        assertTrue(List.of("REMOVED", "CART_ITEM_NOT_FOUND").contains(outcomes.get(1)));
+        assertEquals(before - ordered, stock(1));
+        assertTrue(carts.getCart(4L).items().isEmpty());
+    }
+
+    @Test
+    void quantityUpdateDuringCheckoutIsEitherOrderedOrRejected() throws Exception {
+        int before = stock(1);
+        var outcomes = race(() -> checkoutOutcome(4), () -> {
+            try {
+                carts.updateCartItem(4L, 1L, new UpdateCartItemRequest(7));
+                return "UPDATED";
+            } catch (BusinessException error) {
+                return error.code();
+            }
+        });
+        assertEquals("CREATED", outcomes.getFirst());
+        assertTrue(List.of("UPDATED", "CART_ITEM_NOT_FOUND").contains(outcomes.get(1)));
+        int ordered = db.queryForObject("""
+                SELECT quantity FROM order_items
+                WHERE order_id = (SELECT MAX(id) FROM orders) AND food_id = 1""", Integer.class);
+        assertEquals(outcomes.get(1).equals("UPDATED") ? 7 : 2, ordered);
+        assertEquals(before - ordered, stock(1));
+        assertTrue(carts.getCart(4L).items().isEmpty());
+    }
+
+    @Test
     void cartShowsFoodThatStoppedSellingButCannotAddIt() {
         db.update("UPDATE foods SET status = 'INACTIVE' WHERE id = 2");
         var item = carts.getCart(4L).items().stream().filter(i -> i.food().id() == 2).findFirst().orElseThrow();
