@@ -15,6 +15,7 @@ import org.example.platform.security.LoginRateLimiter;
 @Tag(name = "Auth")
 @ApiResponse(responseCode = "400", ref = "#/components/responses/BadRequest")
 @ApiResponse(responseCode = "415", ref = "#/components/responses/UnsupportedMediaType")
+@ApiResponse(responseCode = "503", ref = "#/components/responses/ServiceUnavailable")
 @ApiResponse(responseCode = "500", ref = "#/components/responses/InternalServerError")
 @RestController
 public class AuthController {

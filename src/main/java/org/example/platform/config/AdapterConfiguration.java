@@ -11,6 +11,7 @@ import java.time.Clock;
 import java.util.Base64;
 
 import org.example.platform.security.BCryptPasswordHasher;
+import org.example.platform.security.BulkheadPasswordHasher;
 import org.example.platform.security.LocalRsaTokenIssuer;
 import org.example.platform.security.LoginRateLimiter;
 import org.example.service.PasswordHasher;
@@ -34,8 +35,17 @@ public class AdapterConfiguration {
     }
 
     @Bean
-    PasswordHasher passwordHasher() {
-        return new BCryptPasswordHasher();
+    PasswordHasher passwordHasher(
+            @Value("${auth.password.bulkhead.enabled:true}") boolean bulkheadEnabled,
+            @Value("${auth.password.bulkhead.max-concurrent:2}") int maxConcurrent,
+            @Value("${auth.password.bulkhead.max-waiting:0}") int maxWaiting,
+            @Value("${auth.password.bulkhead.acquire-timeout-ms:0}") long acquireTimeoutMs,
+            @Value("${auth.password.bulkhead.retry-after-seconds:1}") long retryAfterSeconds) {
+        PasswordHasher bcrypt = new BCryptPasswordHasher();
+        if (!bulkheadEnabled) {
+            return bcrypt;
+        }
+        return new BulkheadPasswordHasher(bcrypt, maxConcurrent, maxWaiting, acquireTimeoutMs, retryAfterSeconds);
     }
 
     @Bean

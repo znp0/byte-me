@@ -53,6 +53,8 @@ public class OpenApiConfiguration implements WebMvcConfigurer {
         components.addResponses("UnsupportedMediaType", response("Định dạng không được hỗ trợ", error));
         components.addResponses("TooManyRequests", response("Vượt giới hạn đăng nhập", error)
                 .addHeaderObject("Retry-After", new Header().description("Số giây chờ").schema(new IntegerSchema())));
+        components.addResponses("ServiceUnavailable", response("Hệ thống xác thực đang quá tải", error)
+                .addHeaderObject("Retry-After", new Header().description("Số giây chờ").schema(new IntegerSchema())));
         components.addResponses("InternalServerError", response("Lỗi máy chủ", error));
         return new OpenAPI().info(new Info().title("ByteMe API").version("1.0.0")).components(components);
     }
