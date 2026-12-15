@@ -77,6 +77,18 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(run_case.call_count, 4)
         self.assertEqual(sleep.call_args_list, [call(7)] * 3)
 
+    @patch("benchmark.telemetry.mysql_pid", return_value=1)
+    @patch("benchmark.Fixture")
+    @patch("benchmark.run_case", return_value=[{"passed": True}])
+    def test_switching_orders_to_mixed_does_not_require_employee_token(self, run_case, fixture, mysql_pid):
+        config = runner.Config(apis=["orders"], mixed_load={"foods": 1, "cart": 1})
+        fixture.return_value.accounts = [{"token": "test"}]
+        del fixture.return_value.employee_token
+        with TemporaryDirectory() as tmp, patch("builtins.print"):
+            benchmark.run(tmp, config, "test_db", None, None, 2)
+        run_case.assert_called_once()
+        self.assertEqual(run_case.call_args.args[1], {"cart": 1, "foods": 1})
+
     @patch("runner.time.sleep")
     @patch("runner.subprocess.run")
     @patch("runner.manifest.inputs", return_value=("a" * 40, {}))

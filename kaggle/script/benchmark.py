@@ -174,13 +174,13 @@ def run(output, config, database, log, reference, jvm_pid):
         session.headers["Authorization"] = "Bearer " + accounts[0]["token"]
         accounts_file = Path(tmp) / "accounts.json"
         accounts_file.write_text(json.dumps(accounts))
-        if "orders" in config.apis:
+        if any("orders" in loads for loads in config.workloads):
             (Path(tmp) / "employee.token").write_text(fixture.employee_token)
         samples = csv.DictWriter(server, fieldnames=telemetry.FIELDS)
         samples.writeheader()
         errors = []
         pids = {"jvm": jvm_pid, "mysql": telemetry.attempt(errors, "mysql_pid", telemetry.mysql_pid,
-                                                          config.sample_timeout_s)}
+                                                          config.sample_timeout_s, config.mysql_port)}
         if errors:
             print(*errors, file=log)
         writer = None

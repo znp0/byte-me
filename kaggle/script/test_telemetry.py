@@ -1,5 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
 import subprocess
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
@@ -10,6 +13,64 @@ import telemetry
 
 
 class TelemetryTests(unittest.TestCase):
+    def mysql_process(self, root, pid, name="mysqld", state="S"):
+        folder = root / str(pid)
+        folder.mkdir()
+        (folder / "comm").write_text(name)
+        (folder / "stat").write_text(f"{pid} ({name}) {state} 0")
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_missing_pid_file_finds_only_live_mysql_process(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.mysql_process(root, 7)
+            self.mysql_process(root, 8, "java")
+            self.mysql_process(root, 9, state="Z")
+            with patch("telemetry.subprocess.check_output", return_value=f"{root}/missing.pid\t{root}"):
+                self.assertEqual(telemetry.mysql_pid(1, proc_root=root), 7)
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_pid_file_is_preferred_and_ambiguous_fallback_is_rejected(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.mysql_process(root, 7)
+            self.mysql_process(root, 8)
+            pid_file = root / "server.pid"
+            pid_file.write_text("8")
+            with patch("telemetry.subprocess.check_output", return_value=f"{pid_file}\t{root}"):
+                self.assertEqual(telemetry.mysql_pid(1, proc_root=root), 8)
+                pid_file.write_text("99")
+                with self.assertRaisesRegex(ValueError, "Cannot identify one MySQL"):
+                    telemetry.mysql_pid(1, proc_root=root)
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_relative_pid_file_is_resolved_against_mysql_datadir(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.mysql_process(root, 7)
+            self.mysql_process(root, 8)
+            datadir = root / "data"
+            datadir.mkdir()
+            (datadir / "server.pid").write_text("8")
+            with patch("telemetry.subprocess.check_output", return_value=f"server.pid\t{datadir}\n"):
+                # Two servers make a /proc fallback ambiguous; the relative file
+                # must identify the server associated with this MySQL connection.
+                self.assertEqual(telemetry.mysql_pid(1, port=3307, proc_root=root), 8)
+
+    def test_explicit_pid_is_validated_without_falling_back(self):
+        with TemporaryDirectory() as tmp, patch("telemetry.subprocess.check_output") as query:
+            root = Path(tmp)
+            self.mysql_process(root, 7)
+            self.mysql_process(root, 8, "java")
+            for value, valid in (("7", True), ("8", False), ("0", False), ("oops", False)):
+                with self.subTest(value=value), patch.dict(os.environ, BENCHMARK_MYSQL_PID=value):
+                    if valid:
+                        self.assertEqual(telemetry.mysql_pid(1, proc_root=root), 7)
+                    else:
+                        with self.assertRaises(ValueError):
+                            telemetry.mysql_pid(1, proc_root=root)
+            query.assert_not_called()
+
     def test_proc_stat_and_per_core_cpu(self):
         fields = ["S"] + ["0"] * 21
         fields[11], fields[12], fields[19], fields[21] = "8", "2", "123", "42"

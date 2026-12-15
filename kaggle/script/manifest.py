@@ -8,10 +8,12 @@ import platform
 import re
 import subprocess
 
+from mysql_client import command as mysql_command
+
 
 def inputs(dataset):
     # The notebook runs sha256sum -c before loading this module.
-    required = {"application.jar", "seed.sql", "revision.txt", "benchmark.py", "load.js", "mixed.js", "manifest.py", "runner.py", "fixtures.py", "telemetry.py"}
+    required = {"application.jar", "seed.sql", "revision.txt", "benchmark.py", "load.js", "mixed.js", "manifest.py", "runner.py", "fixtures.py", "telemetry.py", "mysql_client.py"}
     if (dataset / "schema.sql").is_file():
         required.add("schema.sql")
     hashes = {}
@@ -76,7 +78,7 @@ def limits(root=Path("/sys/fs/cgroup"), membership=Path("/proc/self/cgroup")):
     }
 
 
-def environment():
+def environment(mysql_port=3306):
     def command(*args):
         return subprocess.check_output(args, text=True).strip()
 
@@ -88,7 +90,7 @@ def environment():
     memory = next(line for line in Path("/proc/meminfo").read_text().splitlines() if line.startswith("MemTotal:"))
     return {
         "java": version,
-        "mysql": command("mysql", "-N", "-B", "-e", "SELECT VERSION()"),
+        "mysql": command(*mysql_command("-N", "-B", "-e", "SELECT VERSION()", port=mysql_port)),
         "k6": command("k6", "version"),
         "python": platform.python_version(),
         "architecture": platform.machine(),
@@ -107,7 +109,7 @@ def write_manifest(output, revision, hashes, config):
         "revision": revision,
         "run_id": output.name,
         "sha256": hashes,
-        "environment": environment(),
+        "environment": environment(config["mysql_port"]),
         "config": config,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")

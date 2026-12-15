@@ -7,6 +7,8 @@ import time
 
 import requests
 
+from mysql_client import command as mysql_command
+
 
 FIELDS = [
     "api", "vus", "target_rps", "timestamp", "interval_s", "phase", "late_s", "missed_intervals", "collection_s",
@@ -24,16 +26,42 @@ TICKS = os.sysconf("SC_CLK_TCK")
 PAGE_SIZE = os.sysconf("SC_PAGE_SIZE")
 
 
-def mysql_pid(timeout):
+def mysql_pid(timeout, port=3306, proc_root=Path("/proc")):
     # MySQL may run inside a different PID namespace during local Docker tests.
     pid = os.getenv("BENCHMARK_MYSQL_PID")
-    if not pid:
-        path = subprocess.check_output(["mysql", "-NB", "-e", "SELECT @@pid_file"],
-                                       text=True, timeout=timeout, stderr=subprocess.PIPE).strip()
-        pid = Path(path).read_text().strip()
-    pid = int(pid)
-    if Path(f"/proc/{pid}/comm").read_text().strip() != "mysqld":
+    if pid:
+        return checked_mysql_pid(pid, proc_root)
+    path, datadir = subprocess.check_output(
+        mysql_command("-NB", "-e", "SELECT @@pid_file, @@datadir", port=port),
+        text=True, timeout=timeout, stderr=subprocess.PIPE).strip().split("\t")
+    pid_file = Path(path)
+    if not pid_file.is_absolute():
+        pid_file = Path(datadir) / pid_file
+    try:
+        return checked_mysql_pid(pid_file.read_text().strip(), proc_root)
+    except (OSError, ValueError, IndexError):
+        # Some notebook images expose a missing/stale pid_file. Only select an
+        # unambiguous live server; never guess between multiple MySQL processes.
+        candidates = []
+        for folder in proc_root.iterdir():
+            if folder.name.isdecimal():
+                try:
+                    candidates.append(checked_mysql_pid(folder.name, proc_root))
+                except (OSError, ValueError, IndexError):
+                    pass
+        if len(candidates) != 1:
+            raise ValueError("Cannot identify one MySQL process; set BENCHMARK_MYSQL_PID") from None
+        return candidates[0]
+
+
+def checked_mysql_pid(value, proc_root):
+    pid = int(value)
+    folder = proc_root / str(pid)
+    if pid < 1 or (folder / "comm").read_text().strip() != "mysqld":
         raise ValueError("MySQL PID does not point to mysqld")
+    state = (folder / "stat").read_text().rsplit(")", 1)[1].split()[0]
+    if state in ("X", "Z"):
+        raise ValueError("MySQL process has exited")
     return pid
 
 
@@ -45,8 +73,8 @@ def process_stats(pid):
     return int(fields[19]), int(fields[11]) + int(fields[12]), int(fields[21]) * PAGE_SIZE
 
 
-def sql_counters(database, timeout):
-    output = subprocess.check_output(["mysql", database, "-N", "-B", "-e", SQL],
+def sql_counters(database, timeout, port=3306):
+    output = subprocess.check_output(mysql_command(database, "-N", "-B", "-e", SQL, port=port),
                                      text=True, stderr=subprocess.PIPE, timeout=timeout)
     count, elapsed = map(int, output.split())
     return count, elapsed / 1e9  # Performance Schema uses picoseconds.
@@ -107,7 +135,7 @@ def collect(pool, config, database, headers, tags, errors):
     args = (config.metrics_url, headers, timeout)
     jobs = {
         "hikari": pool.submit(timed, metric, *args, "hikaricp.connections.pending"),
-        "sql": pool.submit(timed, sql_counters, database, timeout),
+        "sql": pool.submit(timed, sql_counters, database, timeout, config.mysql_port),
     }
     # A mixed run has no single route. Avoid including management traffic in its RPS.
     if tags is not None:

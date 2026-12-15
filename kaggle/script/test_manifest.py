@@ -37,7 +37,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_checksum_list_must_cover_all_inputs(self):
         (self.root / "revision.txt").write_text("a" * 40)
-        names = ["revision.txt", "application.jar", "benchmark.py", "load.js", "mixed.js", "seed.sql", "manifest.py", "runner.py", "fixtures.py", "telemetry.py"]
+        names = ["revision.txt", "application.jar", "benchmark.py", "load.js", "mixed.js", "seed.sql", "manifest.py", "runner.py", "fixtures.py", "telemetry.py", "mysql_client.py"]
         (self.root / "SHA256SUMS").write_text("".join("b" * 64 + "  " + f + "\n" for f in names))
         revision, hashes = manifest.inputs(self.root)
         self.assertEqual(revision, "a" * 40)
@@ -48,10 +48,11 @@ class ManifestTests(unittest.TestCase):
 
     @patch("manifest.environment", return_value={"java": "21", "cpu_quota_cores": 2})
     def test_comparison_and_secret_exclusion(self, _):
-        config = {"tomcat_max_threads": 200, "levels": [50]}
+        config = {"tomcat_max_threads": 200, "levels": [50], "mysql_port": 3307}
         hashes = {"application.jar": "a", "schema.sql": "s", "load.js": "x"}
         with patch.dict(os.environ, DB_PASSWORD="sensitive"):
             manifest.write_manifest(self.root, "old", hashes, config)
+        _.assert_called_once_with(3307)
         raw = (self.root / "manifest.json").read_text()
         self.assertNotIn("sensitive", raw)
         old, new = json.loads(raw), json.loads(raw)
