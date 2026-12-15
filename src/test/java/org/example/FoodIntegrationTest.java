@@ -2,30 +2,48 @@ package org.example;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManagerFactory;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Supplier;
 
+import org.example.common.BusinessException;
 import org.example.dto.FoodDto;
 import org.example.dto.FoodRequest;
 import org.example.service.FoodService;
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.json.JsonCompareMode;
+import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.jpa.properties.hibernate.generate_statistics=true",
+        "spring.jpa.properties.hibernate.session.events.log=false"
+})
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
 class FoodIntegrationTest {
@@ -45,6 +63,12 @@ class FoodIntegrationTest {
     JdbcTemplate db;
     @Autowired
     FoodService foodService;
+    @Autowired
+    EntityManagerFactory factory;
+    @Autowired
+    MockMvc http;
+    @Autowired
+    ObjectMapper json;
 
     @BeforeEach
     void seed() {
@@ -52,6 +76,79 @@ class FoodIntegrationTest {
             db.update("DELETE FROM " + table);
         new ResourceDatabasePopulator(new ClassPathResource("db/seed.sql"))
                 .execute(Objects.requireNonNull(db.getDataSource()));
+    }
+
+    @Test
+    void smallMenuReadsReturnEveryFieldWithoutLoadingEntities() {
+        db.update("UPDATE foods SET description = NULL, image_url = 'https://example.test/pho.png', "
+                + "price = 12345.67, stock_quantity = 0 WHERE id = 1");
+        var active = expectedFoods("status = 'ACTIVE'");
+        assertEquals(active, readWithCost(1, () -> foodService.getActiveFoods(null)));
+        assertEquals(expectedFoods("category_id = 1 AND status = 'ACTIVE'"),
+                readWithCost(1, () -> foodService.getActiveFoods(1L)));
+        assertEquals(expectedFoods("status = 'ACTIVE' AND name LIKE '%Phở%'"),
+                readWithCost(1, () -> foodService.searchFoods(" Phở ", null)));
+        assertEquals(expectedFoods("category_id = 1 AND status = 'ACTIVE' AND name LIKE '%Phở%'"),
+                readWithCost(1, () -> foodService.searchFoods("PHỞ", 1L)));
+        FoodDto expected = active.getFirst();
+        assertEquals(expected, readWithCost(1, () -> foodService.getFoodById(1L)));
+        assertEquals(expected, readWithCost(1, () -> foodService.getAvailableFood(1L)));
+
+        // Batch reads include INACTIVE food, omit missing IDs and tolerate duplicates.
+        var expectedBatch = expectedFoods("id IN (1, 12)");
+        var batch = readWithCost(1, () -> foodService.findByIds(List.of(1L, 12L, 999L, 1L)));
+        assertEquals(Set.of(1L, 12L), batch.keySet());
+        expectedBatch.forEach(food -> assertEquals(food, batch.get(food.id())));
+    }
+
+    @Test
+    void emptyResultsPreserveCategoryAndFoodErrorsWithBoundedSql() {
+        db.update("INSERT INTO categories (id, name) VALUES (99, 'Empty category'), (100, 'Inactive only')");
+        db.update("UPDATE foods SET category_id = 100 WHERE id = 12");
+        for (long category : List.of(99L, 100L)) {
+            assertTrue(readWithCost(2, () -> foodService.getActiveFoods(category)).isEmpty());
+            assertTrue(readWithCost(2, () -> foodService.searchFoods("flan", category)).isEmpty());
+        }
+        // Existing category with active foods but no search match still returns an empty array.
+        assertTrue(readWithCost(2, () -> foodService.searchFoods("no-match", 1L)).isEmpty());
+        assertTrue(readWithCost(1, () -> foodService.searchFoods("no-match", null)).isEmpty());
+        assertReadError(2, BusinessException.Type.NOT_FOUND, "CATEGORY_NOT_FOUND", () -> foodService.getActiveFoods(999L));
+        assertReadError(2, BusinessException.Type.NOT_FOUND, "CATEGORY_NOT_FOUND", () -> foodService.searchFoods("Phở", 999L));
+        assertReadError(0, BusinessException.Type.INVALID, "VALIDATION_ERROR", () -> foodService.searchFoods(" ", 999L));
+        for (long id : List.of(12L, 999L)) {
+            assertReadError(1, BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> foodService.getFoodById(id));
+        }
+        assertReadError(1, BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> foodService.getAvailableFood(999L));
+        assertReadError(1, BusinessException.Type.CONFLICT, "FOOD_UNAVAILABLE", () -> foodService.getAvailableFood(12L));
+        assertTrue(readWithCost(0, () -> foodService.findByIds(List.of())).isEmpty());
+        assertTrue(readWithCost(0, () -> foodService.findByIds(Set.of())).isEmpty());
+
+        db.update("UPDATE foods SET status = 'INACTIVE'");
+        assertTrue(readWithCost(1, () -> foodService.getActiveFoods(null)).isEmpty());
+        assertTrue(readWithCost(1, () -> foodService.findByIds(List.of(999L))).isEmpty());
+    }
+
+    @Test
+    void publicFoodJsonAndErrorsStayUnchanged() throws Exception {
+        db.update("UPDATE foods SET description = NULL, image_url = 'https://example.test/pho.png', "
+                + "price = 12345.67, stock_quantity = 0 WHERE id = 1");
+        http.perform(get("/api/foods")).andExpect(status().isOk())
+                .andExpect(content().json(json.writeValueAsString(expectedFoods("status = 'ACTIVE'")), JsonCompareMode.STRICT));
+        http.perform(get("/api/foods").param("categoryId", "1")).andExpect(status().isOk())
+                .andExpect(content().json(json.writeValueAsString(expectedFoods("category_id = 1 AND status = 'ACTIVE'")), JsonCompareMode.STRICT));
+        http.perform(get("/api/foods/1")).andExpect(status().isOk())
+                .andExpect(content().json(json.writeValueAsString(expectedFoods("id = 1").getFirst()), JsonCompareMode.STRICT));
+        http.perform(get("/api/foods/search").param("q", " PHỞ ").param("categoryId", "1"))
+                .andExpect(status().isOk()).andExpect(content().json(json.writeValueAsString(
+                        expectedFoods("category_id = 1 AND status = 'ACTIVE' AND name LIKE '%Phở%'")), JsonCompareMode.STRICT));
+        http.perform(get("/api/foods/12")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("FOOD_NOT_FOUND"));
+        http.perform(get("/api/foods").param("categoryId", "999")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("CATEGORY_NOT_FOUND"));
+        http.perform(get("/api/foods/search").param("q", "Phở").param("categoryId", "999"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("CATEGORY_NOT_FOUND"));
+        http.perform(get("/api/foods/search").param("q", " ").param("categoryId", "999"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
     @Test
@@ -143,6 +240,19 @@ class FoodIntegrationTest {
                 ids(foodService.searchFoods("phở", 1L)));
         assertTrue(foodService.searchFoods("xyz_khong_co", 1L).isEmpty());
 
+        // On the 2,018-food menu, verify every projected field and the read cost too.
+        var active = expectedFoods("status = 'ACTIVE'");
+        assertEquals(617, active.size());
+        assertEquals(active, readWithCost(1, () -> foodService.getActiveFoods(null)));
+        var categoryFoods = expectedFoods("category_id = 8 AND status = 'ACTIVE'");
+        assertEquals(100, categoryFoods.size());
+        assertEquals(categoryFoods,
+                readWithCost(1, () -> foodService.getActiveFoods(8L)));
+        assertEquals(expectedFoods("status = 'ACTIVE' AND (name LIKE '%món%' OR description LIKE '%món%')"),
+                readWithCost(1, () -> foodService.searchFoods("MÓN", null)));
+        assertEquals(expectedFoods("category_id = 8 AND status = 'ACTIVE' AND (name LIKE '%món%' OR description LIKE '%món%')"),
+                readWithCost(1, () -> foodService.searchFoods("món", 8L)));
+
         // EXPLAIN plans confirm MySQL uses composite indexes without filesort or full table scan.
         String listByCategory = explainTree("SELECT * FROM foods WHERE category_id = 1 AND status = 'ACTIVE' ORDER BY id");
         assertTrue(listByCategory.contains("ix_foods_category_status_id"), listByCategory);
@@ -175,6 +285,30 @@ class FoodIntegrationTest {
 
     private static List<Long> ids(List<FoodDto> foods) {
         return foods.stream().map(FoodDto::id).toList();
+    }
+
+    private List<FoodDto> expectedFoods(String predicate) {
+        return db.query("SELECT id, category_id, name, description, price, image_url, stock_quantity, status "
+                + "FROM foods WHERE " + predicate + " ORDER BY id", (rs, row) -> new FoodDto(
+                        rs.getLong("id"), rs.getLong("category_id"), rs.getString("name"),
+                        rs.getString("description"), rs.getBigDecimal("price"), rs.getString("image_url"),
+                        rs.getInt("stock_quantity"), rs.getString("status")));
+    }
+
+    private <T> T readWithCost(long sqlCount, Supplier<T> read) {
+        var statistics = factory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+        T result = read.get();
+        assertEquals(sqlCount, statistics.getPrepareStatementCount());
+        assertEquals(0, statistics.getEntityLoadCount());
+        assertEquals(0, statistics.getCollectionLoadCount());
+        return result;
+    }
+
+    private void assertReadError(long sqlCount, BusinessException.Type type, String code, Supplier<?> read) {
+        var error = readWithCost(sqlCount, () -> assertThrows(BusinessException.class, read::get));
+        assertEquals(type, error.type());
+        assertEquals(code, error.code());
     }
 
     private String explainTree(String sql) {
