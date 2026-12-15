@@ -9,6 +9,16 @@ spring:
     password: ${DB_PASSWORD}
     hikari:
       connection-init-sql: SET time_zone = '+00:00'
+      # Keep in sync with Hibernate's provider_disables_autocommit below.
+      # JDBC writes outside a managed transaction must explicitly commit.
+      auto-commit: false
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useServerPrepStmts: true
+        # Change autocommit/isolation via JDBC, not raw SET statements.
+        useLocalSessionState: true
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -28,6 +38,7 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+      hibernate.connection.provider_disables_autocommit: true
 auth:
   private-key-file: ${AUTH_JWT_PRIVATE_KEY_FILE:.local/private.pem}
   public-key-file: ${AUTH_JWT_PUBLIC_KEY_FILE:.local/public.pem}

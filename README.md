@@ -137,6 +137,29 @@ Backend chỉ lắng nghe trên loopback của host. Flyway chạy trong tiến 
 
 ---
 
+### Cấu hình JDBC và transaction
+
+Hikari dùng `auto-commit: false`, đồng thời Hibernate dùng
+`hibernate.connection.provider_disables_autocommit: true`. Transaction do Spring
+quản lý vẫn commit/rollback bình thường; pool không cần bật rồi tắt autocommit
+sau mỗi lần mượn connection. Nếu ghi bằng JDBC trực tiếp, hãy dùng transaction
+được quản lý hoặc gọi `commit()`/`rollback()` rõ ràng. Connection đóng khi chưa
+commit sẽ bị rollback. Khi override cấu hình để trở về autocommit, phải đổi **cả
+hai** giá trị thành `true` và `false` tương ứng, theo
+[hợp đồng của Hibernate](https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/cfg/JdbcSettings.html#CONNECTION_PROVIDER_DISABLES_AUTOCOMMIT).
+
+Connector/J dùng server prepared statement và cache tối đa 250 statement trên mỗi
+connection, cho SQL dài tối đa 2.048 ký tự. Cache lạnh cần lệnh prepare; khi cache
+ấm, statement được dùng lại với tham số mới. `useLocalSessionState: true` cho phép
+driver dùng trạng thái autocommit/isolation đã biết; thay đổi các trạng thái này
+qua API JDBC thay vì câu SQL `SET`. Các tùy chọn nằm trong
+`spring.datasource.hikari.data-source-properties`, theo
+[hướng dẫn HikariCP cho MySQL](https://github.com/brettwooldridge/HikariCP/wiki/MySQL-Configuration)
+và [Connector/J](https://dev.mysql.com/doc/connector-j/en/connector-j-connp-props-performance-extensions.html).
+Cache tăng bộ nhớ theo số connection; nếu tắt `cachePrepStmts`, nên tắt cả
+`useServerPrepStmts` để tránh prepare/close cho từng lần gọi. Giữ nguyên pool size,
+isolation, UTC và việc truyền read-only xuống MySQL.
+
 ## 4. Danh sách API (18 Use Cases)
 
 | UC | Method | Endpoint | Quyền hạn | Mô tả tóm tắt |
