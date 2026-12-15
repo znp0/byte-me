@@ -473,6 +473,8 @@ class DatabaseDesignTests {
 
         try (var app = new SpringApplicationBuilder(Application.class).profiles("prod").run(
                 "--server.port=0", "--server.address=127.0.0.1", "--BYTEME_SECRETS_DIR=" + secrets,
+                "--management.server.port=0", "--management.server.address=127.0.0.1",
+                "--management.endpoints.web.exposure.include=health,metrics",
                 "--DB_URL=" + target.getUrl(), "--DB_USERNAME=runtime", "--FLYWAY_USER=" + MYSQL.getUsername())) {
             var runtime = app.getBean(JdbcTemplate.class);
             assertEquals("runtime", runtime.queryForObject("SELECT SUBSTRING_INDEX(CURRENT_USER(), '@', 1)", String.class));
@@ -486,6 +488,24 @@ class DatabaseDesignTests {
             var discard = HttpResponse.BodyHandlers.discarding();
             assertEquals(200, client.send(HttpRequest.newBuilder(URI.create(base + "/api/foods")).build(), discard).statusCode());
             String token = app.getBean(TokenIssuer.class).issue(new AuthenticatedUser("1", Role.ADMIN)).value();
+            String management = "http://127.0.0.1:" + app.getEnvironment().getRequiredProperty("local.management.port");
+            assertEquals(200, client.send(HttpRequest.newBuilder(URI.create(management + "/actuator/health"))
+                    .build(), discard).statusCode());
+            for (String name : List.of("hikaricp.connections.pending", "http.server.requests")) {
+                URI uri = URI.create(management + "/actuator/metrics/" + name);
+                assertEquals(401, client.send(HttpRequest.newBuilder(uri).build(), discard).statusCode());
+                for (Role role : Role.values()) {
+                    String jwt = app.getBean(TokenIssuer.class).issue(new AuthenticatedUser("4", role)).value();
+                    var request = HttpRequest.newBuilder(uri).header("Authorization", "Bearer " + jwt).build();
+                    assertEquals(role == Role.ADMIN ? 200 : 403, client.send(request, discard).statusCode(),
+                            role + " " + name);
+                }
+            }
+            for (String path : List.of("/actuator/metrics", "/actuator/metrics/jvm.memory.used", "/actuator/env")) {
+                var request = HttpRequest.newBuilder(URI.create(management + path))
+                        .header("Authorization", "Bearer " + token).build();
+                assertEquals(403, client.send(request, discard).statusCode(), path);
+            }
             for (String path : List.of("/swagger-ui.html", "/swagger-ui/index.html", "/swagger-ui/swagger-ui-bundle.js",
                     "/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/swagger-config", "/openapi.yaml",
                     "/webjars/swagger-ui/index.html")) {
