@@ -1,0 +1,66 @@
+{
+  "baseline": 50,
+  "selected": 50,
+  "comparisons": {
+    "4": {
+      "score": 0.18780738895436044,
+      "reasons": [
+        "cart: RPS",
+        "cart: latency",
+        "cart: dropped_iterations",
+        "foods: RPS",
+        "foods: latency",
+        "foods: dropped_iterations",
+        "login: latency",
+        "server CPU per success",
+        "Hikari pending",
+        "insufficient gain"
+      ]
+    },
+    "8": {
+      "score": 0.24705646550505947,
+      "reasons": [
+        "cart: RPS",
+        "cart: latency",
+        "cart: dropped_iterations",
+        "foods: RPS",
+        "foods: latency",
+        "foods: dropped_iterations",
+        "login: latency",
+        "server CPU per success",
+        "Hikari pending",
+        "insufficient gain"
+      ]
+    },
+    "12": {
+      "score": 0.33645005196386424,
+      "reasons": [
+        "cart: RPS",
+        "cart: latency",
+        "cart: dropped_iterations",
+        "foods: RPS",
+        "foods: latency",
+        "foods: dropped_iterations",
+        "login: latency",
+        "server CPU per success",
+        "Hikari pending",
+        "insufficient gain"
+      ]
+    },
+    "16": {
+      "score": 0.44599890194645636,
+      "reasons": [
+        "cart: RPS",
+        "cart: latency",
+        "cart: dropped_iterations",
+        "foods: RPS",
+        "foods: latency",
+        "foods: dropped_iterations",
+        "login: latency",
+        "server CPU per success",
+        "Hikari pending",
+        "insufficient gain"
+      ]
+    }
+  }
+}

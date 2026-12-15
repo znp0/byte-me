@@ -1,0 +1,746 @@
+{
+  "hikari-50-tomcat-200": {
+    "apis": {
+      "cart": {
+        "successful_rps": 67.31552453991372,
+        "successful_p95_ms": 1789.40173285,
+        "successful_p99_ms": 2511.134911199999,
+        "successful_requests": 12612.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 23258.0,
+        "load_met": 0.0
+      },
+      "foods": {
+        "successful_rps": 66.05517626480253,
+        "successful_p95_ms": 1784.156417,
+        "successful_p99_ms": 2459.6659701999997,
+        "successful_requests": 12209.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 41597.0,
+        "load_met": 0.0
+      },
+      "login": {
+        "successful_rps": 17.83841092517979,
+        "successful_p95_ms": 6591.166320599999,
+        "successful_p99_ms": 7102.77815944,
+        "successful_requests": 3292.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 7503.0,
+        "load_met": 0.0
+      }
+    },
+    "resources": {
+      "jvm_cpu_pct": 351.51194292974185,
+      "mysql_cpu_pct": 19.68295303540142,
+      "k6_cpu_pct": 21.01558587238942,
+      "hikari_pending": 7.0,
+      "cpu_cost": 2.454838842279521
+    },
+    "telemetry": [
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.0025310590000344746,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 351.51194292974185,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 19.68295303540142,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 21.01558587238942,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 7.0,
+        "cpu_cost": 2.454838842279521
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.002444855000021562,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 351.21540951522854,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 19.966720005755096,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 21.6667029153892,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 4.0,
+        "cpu_cost": 2.3868157487931394
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.004287980999947649,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 352.0746926839435,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 19.349578126631126,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 20.799752408492477,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 19.0,
+        "cpu_cost": 2.4925479072843535
+      }
+    ],
+    "runs": [
+      "b86fafd346165985",
+      "3605ba674e571543",
+      "3f64d8e0b47446f0"
+    ]
+  },
+  "hikari-4-tomcat-200": {
+    "apis": {
+      "cart": {
+        "successful_rps": 28.619377816612328,
+        "successful_p95_ms": 8911.75343275,
+        "successful_p99_ms": 11591.88860711,
+        "successful_requests": 5516.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 30486.0,
+        "load_met": 0.0
+      },
+      "foods": {
+        "successful_rps": 33.290459370183996,
+        "successful_p95_ms": 7618.677791599999,
+        "successful_p99_ms": 11251.815170679974,
+        "successful_requests": 6252.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 47752.0,
+        "load_met": 0.0
+      },
+      "login": {
+        "successful_rps": 20.0928605734042,
+        "successful_p95_ms": 10464.644308,
+        "successful_p99_ms": 13223.438104540002,
+        "successful_requests": 3849.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 6953.0,
+        "load_met": 0.0
+      }
+    },
+    "resources": {
+      "jvm_cpu_pct": 366.16632282185367,
+      "mysql_cpu_pct": 11.549869419681142,
+      "k6_cpu_pct": 15.482491436682654,
+      "hikari_pending": 170.0,
+      "cpu_cost": 4.607793530962195
+    },
+    "telemetry": [
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.0023493639999969673,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 366.16632282185367,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 11.483264331103623,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 15.482491436682654,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 168.0,
+        "cpu_cost": 4.566894423392455
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.002201708000029612,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 365.61974371152724,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 11.6495740495354,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 15.349503622685798,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 170.0,
+        "cpu_cost": 4.720863988857556
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.002237088999891057,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 366.16686342402113,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 11.549869419681142,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 15.532410206331141,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 171.0,
+        "cpu_cost": 4.607793530962195
+      }
+    ],
+    "runs": [
+      "75aa756175a1d0d1",
+      "7971063d3eccc7ae",
+      "8fe49673801e586f"
+    ]
+  },
+  "hikari-8-tomcat-200": {
+    "apis": {
+      "cart": {
+        "successful_rps": 36.20996734207617,
+        "successful_p95_ms": 7169.760228700002,
+        "successful_p99_ms": 10731.925739119986,
+        "successful_requests": 6757.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 29241.0,
+        "load_met": 0.0
+      },
+      "foods": {
+        "successful_rps": 42.69740846289717,
+        "successful_p95_ms": 6693.2024010000005,
+        "successful_p99_ms": 9825.0943502,
+        "successful_requests": 8102.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 45893.0,
+        "load_met": 0.0
+      },
+      "login": {
+        "successful_rps": 19.80527778970949,
+        "successful_p95_ms": 9244.993812199999,
+        "successful_p99_ms": 12933.176341589999,
+        "successful_requests": 3736.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 7064.0,
+        "load_met": 0.0
+      }
+    },
+    "resources": {
+      "jvm_cpu_pct": 362.91587341213943,
+      "mysql_cpu_pct": 13.550001920840923,
+      "k6_cpu_pct": 16.66716602288585,
+      "hikari_pending": 150.0,
+      "cpu_cost": 3.817592531159926
+    },
+    "telemetry": [
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.0023762230000556883,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 363.75271300850176,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 13.399422417029145,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 16.23229928781305,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 151.0,
+        "cpu_cost": 3.817592531159926
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.008770502999823293,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 362.91587341213943,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 13.550001920840923,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 16.66716602288585,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 146.0,
+        "cpu_cost": 3.7710958020906276
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.0030455490000349528,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 358.6324298203246,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 14.23256795707242,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 16.9320959082821,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 150.0,
+        "cpu_cost": 3.957744856278235
+      }
+    ],
+    "runs": [
+      "6127453ea6220eb7",
+      "b517da2449f99e4b",
+      "de1933482c959d15"
+    ]
+  },
+  "hikari-12-tomcat-200": {
+    "apis": {
+      "cart": {
+        "successful_rps": 42.96960574927582,
+        "successful_p95_ms": 5738.361444699995,
+        "successful_p99_ms": 8278.038753739991,
+        "successful_requests": 8386.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 28081.0,
+        "load_met": 0.0
+      },
+      "foods": {
+        "successful_rps": 51.109817520416314,
+        "successful_p95_ms": 5219.514102999999,
+        "successful_p99_ms": 7711.848060520001,
+        "successful_requests": 9846.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 44178.0,
+        "load_met": 0.0
+      },
+      "login": {
+        "successful_rps": 18.941381357860923,
+        "successful_p95_ms": 8556.897334999998,
+        "successful_p99_ms": 10698.720741219997,
+        "successful_requests": 3686.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 7264.0,
+        "load_met": 0.0
+      }
+    },
+    "resources": {
+      "jvm_cpu_pct": 357.8332193002139,
+      "mysql_cpu_pct": 15.883201003165972,
+      "k6_cpu_pct": 18.06537267841023,
+      "hikari_pending": 133.0,
+      "cpu_cost": 3.2530882503565546
+    },
+    "telemetry": [
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.006479870000021037,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 356.73370810744433,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 15.966521776823594,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 18.06537267841023,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 129.0,
+        "cpu_cost": 3.351028051965351
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.0028756110000358603,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 357.8332193002139,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 15.883201003165972,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 18.565957878282703,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 136.0,
+        "cpu_cost": 3.2530882503565546
+      },
+      {
+        "samples": 13,
+        "missed": 0,
+        "late": 0.002746580000348331,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 359.66173293312875,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 15.599691479554165,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 17.8907622049971,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 133.0,
+        "cpu_cost": 3.199779749928582
+      }
+    ],
+    "runs": [
+      "54e2a944b517ddb4",
+      "73aa850a714e2447",
+      "4655c9494523e0e1"
+    ]
+  },
+  "hikari-16-tomcat-200": {
+    "apis": {
+      "cart": {
+        "successful_rps": 47.94421150009046,
+        "successful_p95_ms": 4547.616067999999,
+        "successful_p99_ms": 6082.23102931,
+        "successful_requests": 9174.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 26820.0,
+        "load_met": 0.0
+      },
+      "foods": {
+        "successful_rps": 55.50488678614807,
+        "successful_p95_ms": 4121.792152999997,
+        "successful_p99_ms": 5884.201709479999,
+        "successful_requests": 10721.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 43305.0,
+        "load_met": 0.0
+      },
+      "login": {
+        "successful_rps": 18.54266386950608,
+        "successful_p95_ms": 7666.89639,
+        "successful_p99_ms": 8825.86642617,
+        "successful_requests": 3562.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 7388.0,
+        "load_met": 0.0
+      }
+    },
+    "resources": {
+      "jvm_cpu_pct": 356.0796229132437,
+      "mysql_cpu_pct": 16.722333260992237,
+      "k6_cpu_pct": 19.032784207888557,
+      "hikari_pending": 127.0,
+      "cpu_cost": 3.0344210013288713
+    },
+    "telemetry": [
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.010830940000232658,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 357.1908162523714,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 16.68283011979438,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 19.099449953264525,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 127.0,
+        "cpu_cost": 2.982755144968131
+      },
+      {
+        "samples": 13,
+        "missed": 0,
+        "late": 0.0023915299998407136,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 356.0796229132437,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 16.722333260992237,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 18.491722917341246,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 133.0,
+        "cpu_cost": 3.105182698670723
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.007273588999851199,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 355.2855775233979,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 17.599431198229365,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 19.032784207888557,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 118.0,
+        "cpu_cost": 3.0344210013288713
+      }
+    ],
+    "runs": [
+      "9569fa4a47af9cad",
+      "c68bd7e89c09c8ac",
+      "13ac86d04318e688"
+    ]
+  },
+  "hikari-50-tomcat-32": {
+    "apis": {
+      "cart": {
+        "successful_rps": 27.537286005771787,
+        "successful_p95_ms": 4168.3422051,
+        "successful_p99_ms": 4304.2612498299995,
+        "successful_requests": 5347.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 30654.0,
+        "load_met": 0.0
+      },
+      "foods": {
+        "successful_rps": 28.375040386367154,
+        "successful_p95_ms": 4140.76871185,
+        "successful_p99_ms": 4247.357410590001,
+        "successful_requests": 5454.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 48550.0,
+        "load_met": 0.0
+      },
+      "login": {
+        "successful_rps": 19.782711673446666,
+        "successful_p95_ms": 5483.1401442,
+        "successful_p99_ms": 5650.22807568,
+        "successful_requests": 3775.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 7027.0,
+        "load_met": 0.0
+      }
+    },
+    "resources": {
+      "jvm_cpu_pct": 365.1983718606353,
+      "mysql_cpu_pct": 11.666667666488806,
+      "k6_cpu_pct": 15.398979784035621,
+      "hikari_pending": 0.0,
+      "cpu_cost": 4.943291052835976
+    },
+    "telemetry": [
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.0031064429999787535,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 365.1983718606353,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 11.449478119053458,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 15.398979784035621,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 4.943291052835976
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.002488161999735894,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 365.4985033822052,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 11.666667666488806,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 15.20017856869423,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 4.900939272776291
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.002264991000174632,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 358.76473042802695,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 12.233309350358375,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 15.950225779298123,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 5.029038407616496
+      }
+    ],
+    "runs": [
+      "0196ab49f789254f",
+      "d9c19e05b9813cce",
+      "e99f27ba67ddb106"
+    ]
+  },
+  "hikari-50-tomcat-64": {
+    "apis": {
+      "cart": {
+        "successful_rps": 39.2073546688645,
+        "successful_p95_ms": 3087.6585999,
+        "successful_p99_ms": 3295.6589132,
+        "successful_requests": 7394.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 28610.0,
+        "load_met": 0.0
+      },
+      "foods": {
+        "successful_rps": 40.310012293139515,
+        "successful_p95_ms": 3044.4234871999997,
+        "successful_p99_ms": 3193.52068512,
+        "successful_requests": 7644.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 46357.0,
+        "load_met": 0.0
+      },
+      "login": {
+        "successful_rps": 19.322617983454613,
+        "successful_p95_ms": 5738.2772620000005,
+        "successful_p99_ms": 5938.7804612400005,
+        "successful_requests": 3670.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 7132.0,
+        "load_met": 0.0
+      }
+    },
+    "resources": {
+      "jvm_cpu_pct": 360.38608202786963,
+      "mysql_cpu_pct": 14.866145333469577,
+      "k6_cpu_pct": 16.93199669062058,
+      "hikari_pending": 0.0,
+      "cpu_cost": 3.7926593399624973
+    },
+    "telemetry": [
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.0023054970001794572,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 360.38608202786963,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 14.799485849580162,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 16.84976068551137,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 3.7926593399624973
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.002997650999986945,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 358.1989262570023,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 14.983121798695072,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 16.98357722198277,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 3.885172727683302
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.006460598000103346,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 360.5180480225248,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 14.866145333469577,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 16.93199669062058,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 3.7635589439964656
+      }
+    ],
+    "runs": [
+      "052ecb00ab5fabc9",
+      "484ac58baa038a94",
+      "d22aa9915c57777a"
+    ]
+  },
+  "hikari-50-tomcat-100": {
+    "apis": {
+      "cart": {
+        "successful_rps": 53.340665476265876,
+        "successful_p95_ms": 2805.7334619999992,
+        "successful_p99_ms": 3482.194671639994,
+        "successful_requests": 10065.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 26364.0,
+        "load_met": 0.0
+      },
+      "foods": {
+        "successful_rps": 52.547377768409454,
+        "successful_p95_ms": 2691.034591549998,
+        "successful_p99_ms": 3203.0163079,
+        "successful_requests": 9933.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 43729.0,
+        "load_met": 0.0
+      },
+      "login": {
+        "successful_rps": 18.134557001597827,
+        "successful_p95_ms": 6731.1527538,
+        "successful_p99_ms": 7510.75359048,
+        "successful_requests": 3409.0,
+        "rejected_requests": 0.0,
+        "error_requests": 0.0,
+        "dropped_iterations": 7389.0,
+        "load_met": 0.0
+      }
+    },
+    "resources": {
+      "jvm_cpu_pct": 354.2165741055465,
+      "mysql_cpu_pct": 18.249329067431038,
+      "k6_cpu_pct": 19.146618403206045,
+      "hikari_pending": 0.0,
+      "cpu_cost": 3.004692818239646
+    },
+    "telemetry": [
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.007750011000098311,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 354.2165741055465,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 18.433242153837057,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 19.146618403206045,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 3.004692818239646
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.00861309199990501,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 353.02376430443314,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 17.999288747958662,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 18.616253622566745,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 3.0714432946268784
+      },
+      {
+        "samples": 12,
+        "missed": 0,
+        "late": 0.004539599000054295,
+        "collection_errors": 0,
+        "missing_jvm_cpu_pct": 0,
+        "jvm_cpu_pct": 354.81783962077384,
+        "missing_mysql_cpu_pct": 0,
+        "mysql_cpu_pct": 18.249329067431038,
+        "missing_k6_cpu_pct": 0,
+        "k6_cpu_pct": 19.38263595675767,
+        "missing_hikari_pending": 0,
+        "hikari_pending": 0.0,
+        "cpu_cost": 2.891905069067301
+      }
+    ],
+    "runs": [
+      "bd553562a0bbb95e",
+      "723a11f69c485e46",
+      "927eaef231027e18"
+    ]
+  }
+}

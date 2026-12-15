@@ -261,3 +261,60 @@ Hai cột đếm theo mã là đối tượng JSON, đọc bằng `json.loads` t
 Báo cáo cũ trong `kaggle/results/phase1-baseline/` dùng commit `ed8be73` và gộp nhiều API. Dùng kết quả từ `510f641` với cùng kịch bản tách API làm mốc so sánh cho Pha 2.
 
 Xem [kết quả local với 500 giỏ độc lập](../results/local-multi-510f641-vs-e9a4a81/README.md) cho hai bản `510f641` và `e9a4a81`.
+
+## P1.11 — Chọn Hikari và Tomcat
+
+Dùng một bản build Phase 2 cho toàn bộ phép đo trong cùng phiên Kaggle CPU.
+Từ thư mục gốc repo, chuẩn bị dataset riêng theo hướng dẫn phía trên.
+Hai file bổ sung điều phối phép đo, nằm ngoài danh sách checksum của runner.
+
+```bash
+bash kaggle/script/prepare-dataset.sh HEAD
+cp kaggle/script/{pool_tuning.py,configs/baseline-20261215.json} kaggle/dataset/benchmark/
+```
+
+Gắn dataset vào notebook, chạy ô cài đặt đầu tiên để có Java, MySQL, k6
+và `DATASET_DIR`. Chạy ô sau thay cho các ô đo thông thường.
+
+```python
+subprocess.run([
+    sys.executable, str(DATASET_DIR / "pool_tuning.py"),
+    "--dataset", str(DATASET_DIR),
+    "--protocol", str(DATASET_DIR / "baseline-20261215.json"),
+    "--output", "/kaggle/working/p11",
+], check=True)
+```
+
+Dùng thư mục đầu ra mới cho mỗi lần chạy. Kịch bản `mixed-login-60` giữ
+Foods 300, Cart 200, Login 60 request/giây với 100 VU cấp trước mỗi API,
+cùng JAR, BCrypt và dữ liệu. Mỗi cấu hình đo 3 lượt, mỗi lượt warm-up 10 giây
+rồi đo 60 giây, nghỉ 10 giây giữa các lượt.
+
+1. Giữ Tomcat 200, so Hikari 4, 8, 12, 16 với 50.
+2. Giữ Hikari đã chọn, so Tomcat 32, 64, 100 với 200. Dùng lại kết quả
+   Tomcat 200 tương ứng ở bước 1. Tổng cộng 8 cấu hình, 24 lượt.
+
+### Quy tắc chọn trước khi đo
+
+Đây là ngưỡng thử nghiệm của P1.11. Với mỗi API, chia trung vị successful RPS,
+p95 và p99 của request thành công cho trung vị tương ứng của đối chứng.
+Loại cấu hình nếu có API giảm RPS quá 5%, tăng p95 hoặc p99 quá 10%,
+tăng tổng lỗi, từ chối, dropped iterations hoặc giảm số lượt đạt tải.
+
+Với từng lượt, tính chi phí CPU bằng tổng CPU trung bình của JVM và MySQL
+chia tổng successful RPS. Lấy mức pending lớn nhất quan sát được trong lượt.
+So trung vị các lượt và loại nếu chi phí CPU tăng quá 10% hoặc pending tăng
+hơn 1. Báo CPU k6 riêng. Dừng chọn khi một lượt có dưới 80% mẫu định kỳ
+dùng được cho bất kỳ chỉ số CPU hoặc pending nào.
+
+Điểm mỗi API là `tỷ lệ RPS / sqrt(tỷ lệ p95 × tỷ lệ p99)`. Chọn cấu hình
+đủ điều kiện có trung bình nhân điểm ba API cao nhất và đạt ít nhất 1,05.
+Nếu không có, giữ đối chứng của bước đó. Khi `all_targets_met=false`,
+kết quả chỉ cho biết hiệu năng tương đối dưới tải thử nghiệm.
+
+- `plan.json` và bản sao script lưu cấu hình, ngưỡng và cách tính trước khi chạy.
+- `raw/` giữ manifest, CSV, log và thống kê từng cấu hình, kể cả lượt trượt ngưỡng.
+- `results.json` lưu số liệu theo API, CPU, pending và tình trạng lấy mẫu.
+- `hikari.json` lưu quyết định bước 1. `selection.json` ghi cả hai lựa chọn và lý do loại.
+  Script không tự thay đổi cấu hình ứng dụng.
+- `selected-config.json` dùng lại được với `runner.py --config` để đo xác nhận.

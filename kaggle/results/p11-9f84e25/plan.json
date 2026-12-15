@@ -1,0 +1,75 @@
+{
+  "case": "mixed-login-60",
+  "config": {
+    "apis": [
+      "foods",
+      "search",
+      "cart",
+      "login",
+      "cart_write"
+    ],
+    "levels": [
+      1
+    ],
+    "executor": "constant-arrival-rate",
+    "arrival_vus": 100,
+    "mixed_load": {
+      "cart": 200,
+      "foods": 300,
+      "login": 60
+    },
+    "cart_mode": "independent",
+    "cart_size": 3,
+    "menu_extra": 0,
+    "order_count": 0,
+    "order_statuses": [
+      "PENDING",
+      "CONFIRMED",
+      "PROCESSING",
+      "SHIPPING",
+      "COMPLETED",
+      "CANCELLED"
+    ],
+    "order_page": 0,
+    "order_size": 20,
+    "order_status": "",
+    "order_type": "",
+    "checkout_mode": "same",
+    "duration": "60s",
+    "warmup": "10s",
+    "runs": 3,
+    "cooldown_s": 10,
+    "app_url": "http://127.0.0.1:8080",
+    "metrics_url": "http://127.0.0.1:9090",
+    "sample_interval_s": 5,
+    "sample_timeout_s": 1,
+    "mysql_port": 3306,
+    "jvm": [
+      "-Xms2g",
+      "-Xmx6g"
+    ],
+    "hikari_maximum_pool_size": 50,
+    "tomcat_max_threads": 200
+  },
+  "pools": [
+    50,
+    4,
+    8,
+    12,
+    16
+  ],
+  "threads": [
+    200,
+    32,
+    64,
+    100
+  ],
+  "limits": {
+    "min_rps_ratio": 0.95,
+    "max_latency_ratio": 1.1,
+    "max_cpu_cost_ratio": 1.1,
+    "max_extra_pending": 1,
+    "min_gain": 0.05,
+    "min_coverage": 0.8
+  }
+}
