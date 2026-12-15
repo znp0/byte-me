@@ -8,6 +8,10 @@ services:
       DB_URL: ${DB_URL:?Set the production JDBC URL}
       DB_USERNAME: ${DB_USERNAME:?Set the runtime database user}
       FLYWAY_USER: ${FLYWAY_USER:?Set the migration database user}
+      AUTH_BCRYPT_BULKHEAD_ENABLED: ${AUTH_BCRYPT_BULKHEAD_ENABLED:-true}
+      AUTH_BCRYPT_BULKHEAD_MAX_CONCURRENT: ${AUTH_BCRYPT_BULKHEAD_MAX_CONCURRENT:-2}
+      AUTH_BCRYPT_BULKHEAD_MAX_WAITING: ${AUTH_BCRYPT_BULKHEAD_MAX_WAITING:-0}
+      AUTH_BCRYPT_BULKHEAD_ACQUIRE_TIMEOUT_MS: ${AUTH_BCRYPT_BULKHEAD_ACQUIRE_TIMEOUT_MS:-0}
     secrets:
       - runtime-password
       - migration-password
