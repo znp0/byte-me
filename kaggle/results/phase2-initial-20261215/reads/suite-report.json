@@ -1,0 +1,32 @@
+{
+  "protocol": "phase2-initial-baseline-20261215",
+  "group": "reads",
+  "records": [
+    {
+      "case": "read-apis",
+      "revision": "before",
+      "started_utc": 1797319709.6540844,
+      "outputs": [
+        "raw/read-apis/before/510f6415b6af535ceec77213f0b0c7d5082123f7/05e32b15511bc231/c705f766215e42bb",
+        "raw/read-apis/before/510f6415b6af535ceec77213f0b0c7d5082123f7/05e32b15511bc231/cfbe995517bad115",
+        "raw/read-apis/before/510f6415b6af535ceec77213f0b0c7d5082123f7/05e32b15511bc231/b992f56b7e2c0a0d"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322116.682461
+    },
+    {
+      "case": "read-apis",
+      "revision": "after",
+      "started_utc": 1797322116.6827624,
+      "outputs": [
+        "raw/read-apis/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/05e32b15511bc231/72f8b1335d421d94",
+        "raw/read-apis/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/05e32b15511bc231/a86a4cd9a8666a70",
+        "raw/read-apis/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/05e32b15511bc231/6816ee9318848d4e"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797324530.8899639
+    }
+  ]
+}
