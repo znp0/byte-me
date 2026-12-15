@@ -207,7 +207,7 @@ class Fixture:
 
     def verify_access(self, session):
         url = self.app_url + "/api/cart"
-        # Suppress the session's metrics token when testing anonymous access.
+        # Suppress the session's customer token when testing anonymous access.
         if session.get(url, headers={"Authorization": None}, timeout=30).status_code != 401:
             raise ValueError("Anonymous cart access must return 401")
         headers = {"Authorization": "Bearer " + self.admin_token}

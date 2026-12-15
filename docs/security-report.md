@@ -206,3 +206,33 @@ Trong ALERTS, tìm theo `pluginId` của từng mục SEC. Trong RUN, xem `scope
 - **SEC-01** — Nâng Springdoc từ 2.8.17 lên 2.10.2, Swagger UI từ 5.32.2 lên 5.36.0. Bundle JavaScript phục vụ ở local chứa DOMPurify 3.4.17 (trước đây là 3.3.2). Chưa quét lại ZAP để xác nhận trạng thái cảnh báo.
 - **SEC-02** — Profile `prod` tắt Swagger UI và OpenAPI. Kiểm thử tích hợp xác nhận các URL tài liệu trả 401 với khách và 403 với ADMIN. Ở local, cả `index.html` và `oauth2-redirect.html` có header CSP. Chromium hiển thị 18 thao tác và gọi thành công `GET /api/foods` qua Try it out.
 - Xem [hướng dẫn production](../README.md#triển-khai-production) để cấp quyền MySQL riêng cho Flyway và cấu hình các file bí mật.
+
+## P2.17 — Phân quyền theo phương thức và đường dẫn
+
+Các API nghiệp vụ tuân theo [ma trận 18 thao tác](../README.md#4-danh-sách-api-18-use-cases).
+Spring Security mặc định từ chối các yêu cầu ngoài danh sách cho phép. Người chưa
+xác thực nhận 401, người có JWT hợp lệ nhưng thiếu quyền nhận 403. Chỉ hai POST
+đăng ký và cấp token đi qua chuỗi xác thực công khai. Dispatch lỗi nội bộ vẫn
+hoạt động, truy cập trực tiếp `/error` bị chặn.
+
+| Tài nguyên | Quyền truy cập |
+|---|---|
+| Giỏ hàng | CUSTOMER theo chủ thể JWT. Sửa hoặc xóa dòng của khách khác trả 404, dữ liệu giữ nguyên. |
+| Đơn hàng | CUSTOMER chỉ thấy đơn của mình. Xem hoặc hủy đơn của khách khác trả 403. EMPLOYEE xem và xử lý đơn theo nghiệp vụ. |
+| Swagger UI, OpenAPI | Chỉ GET ngoài profile `prod`. Trong `prod` cả ADMIN cũng bị chặn. |
+| `GET /actuator/health` | Công khai để kiểm tra trạng thái ứng dụng. |
+| `GET /actuator/metrics/hikaricp.connections.pending` và `GET /actuator/metrics/http.server.requests` | Chỉ ADMIN khi bật endpoint metrics. Không cấp quyền liệt kê hoặc đọc các metric khác. |
+
+Trước thay đổi, CUSTOMER gọi được controller thử nghiệm chưa khai báo và nhận
+200 khi đọc Hikari pending trên cổng quản trị. Sau thay đổi cả hai đều trả 403.
+`DatabaseDesignTests` bật metrics riêng trong bài kiểm thử `prod` trên cổng
+loopback để kiểm tra từng vai trò. Cấu hình triển khai mặc định vẫn giữ nguyên.
+
+Chạy kiểm thử quyền và ownership riêng với bài đo công suất, dùng Docker và JDK 21.
+
+```bash
+./mvnw -Dtest=AuthIntegrationTest,FoodCartSecurityTest,OrderWebTest,OrderIntegrationTest,DatabaseDesignTests test
+```
+
+Bài smoke k6 chỉ kiểm tra đường thu thập số liệu. Không dùng kết quả smoke để
+kết luận về hiệu năng hoặc thay thế báo cáo quét ZAP.

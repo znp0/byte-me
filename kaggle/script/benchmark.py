@@ -133,7 +133,8 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
         fixture.reset(session)
     else:
         fixture.verify_data()
-    headers = {"Authorization": session.headers["Authorization"]}
+    # Only the telemetry collector uses the fixture admin. Never pass this token to k6.
+    headers = {"Authorization": "Bearer " + fixture.admin_token}
     with ThreadPoolExecutor(max_workers=3) as pool, (output / f"{prefix}-k6.log").open("w") as log, \
             (output / f"{prefix}.json").open("w+") as raw:
         errors = []
@@ -170,7 +171,7 @@ def run(output, config, database, log, reference, jvm_pid):
         if reference is not None and reference != fixture.reference:
             raise ValueError("Fixture differs from the first repetition")
         accounts = fixture.accounts
-        # Actuator metrics require authentication. k6 selects its own token per VU.
+        # API probes use a customer account. k6 selects its own token per VU.
         session.headers["Authorization"] = "Bearer " + accounts[0]["token"]
         accounts_file = Path(tmp) / "accounts.json"
         accounts_file.write_text(json.dumps(accounts))

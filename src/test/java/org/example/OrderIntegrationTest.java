@@ -2,6 +2,7 @@ package org.example;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -135,6 +136,19 @@ class OrderIntegrationTest {
         http.perform(get("/v3/api-docs.yaml")).andExpect(status().isOk());
         http.perform(get("/openapi.yaml"))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl("/v3/api-docs.yaml"));
+    }
+
+    @Test
+    void customerCannotEditAnotherCartEvenWithSpoofedOwner(
+            @Autowired MockMvc http, @Autowired TokenIssuer tokens) throws Exception {
+        String bearer = "Bearer " + tokens.issue(new AuthenticatedUser("5", Role.CUSTOMER)).value();
+        for (var request : List.of(put("/api/cart/items/1").contentType("application/json")
+                .content("{\"quantity\":7}"), delete("/api/cart/items/1"))) {
+            http.perform(request.header("Authorization", bearer).header("X-User-Id", "4"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("CART_ITEM_NOT_FOUND"));
+        }
+        assertEquals(2, db.queryForObject("SELECT quantity FROM cart_items WHERE id = 1", Integer.class));
     }
 
     @Test
