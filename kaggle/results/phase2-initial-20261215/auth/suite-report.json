@@ -1,0 +1,110 @@
+{
+  "protocol": "phase2-initial-baseline-20261215",
+  "group": "auth",
+  "records": [
+    {
+      "case": "login",
+      "revision": "before",
+      "started_utc": 1797319760.5421817,
+      "outputs": [
+        "raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/f64b55ec4acc8890/ae6939c0b4aff4cb",
+        "raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/f64b55ec4acc8890/194fe6a5b19b2412",
+        "raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/f64b55ec4acc8890/b00f71268f797b61"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797320865.1462014
+    },
+    {
+      "case": "login",
+      "revision": "after",
+      "started_utc": 1797320865.1466188,
+      "outputs": [
+        "raw/login/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/f64b55ec4acc8890/64ee659321fb059a",
+        "raw/login/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/f64b55ec4acc8890/dd0f1b8ef6b57ce9",
+        "raw/login/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/f64b55ec4acc8890/ded4f26ecbbb8c69"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797321965.6912
+    },
+    {
+      "case": "mixed-without-login",
+      "revision": "after",
+      "started_utc": 1797321965.69185,
+      "outputs": [
+        "raw/mixed-without-login/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/717a2755d9289e87/9305dd50173b9386",
+        "raw/mixed-without-login/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/717a2755d9289e87/6dd4d90cf68b1606",
+        "raw/mixed-without-login/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/717a2755d9289e87/a0cb71535c1da45e"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322345.3716757
+    },
+    {
+      "case": "mixed-without-login",
+      "revision": "before",
+      "started_utc": 1797322345.3720462,
+      "outputs": [
+        "raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/717a2755d9289e87/71772ce6526f653b",
+        "raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/717a2755d9289e87/b7b308b0806d023e",
+        "raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/717a2755d9289e87/10fffe5625908d9c"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322717.9065316
+    },
+    {
+      "case": "mixed-login-30",
+      "revision": "before",
+      "started_utc": 1797322717.9070318,
+      "outputs": [
+        "raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fe4434491277c7b4/e0a308859ab93e49",
+        "raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fe4434491277c7b4/68e8f72dccd9e354",
+        "raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fe4434491277c7b4/63b540b812394c77"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797323130.3638787
+    },
+    {
+      "case": "mixed-login-30",
+      "revision": "after",
+      "started_utc": 1797323130.364276,
+      "outputs": [
+        "raw/mixed-login-30/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/fe4434491277c7b4/2ca772b48e2a7a4e",
+        "raw/mixed-login-30/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/fe4434491277c7b4/b53232401e3ee50c",
+        "raw/mixed-login-30/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/fe4434491277c7b4/eb18beefd17bf079"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797323555.6825106
+    },
+    {
+      "case": "mixed-login-60",
+      "revision": "after",
+      "started_utc": 1797323555.6828847,
+      "outputs": [
+        "raw/mixed-login-60/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/207bde8682ee4818/5572541a55db5cd1",
+        "raw/mixed-login-60/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/207bde8682ee4818/4861e9d23c243f55",
+        "raw/mixed-login-60/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/207bde8682ee4818/425e31a87f86d5d0"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797323983.5806346
+    },
+    {
+      "case": "mixed-login-60",
+      "revision": "before",
+      "started_utc": 1797323983.5812113,
+      "outputs": [
+        "raw/mixed-login-60/before/510f6415b6af535ceec77213f0b0c7d5082123f7/207bde8682ee4818/b151b68670d1f467",
+        "raw/mixed-login-60/before/510f6415b6af535ceec77213f0b0c7d5082123f7/207bde8682ee4818/72af1cdce8b18497",
+        "raw/mixed-login-60/before/510f6415b6af535ceec77213f0b0c7d5082123f7/207bde8682ee4818/2d3ad457faae860c"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797324404.9977734
+    }
+  ]
+}

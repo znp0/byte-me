@@ -1,0 +1,188 @@
+{
+  "protocol": "phase2-initial-baseline-20261215",
+  "group": "orders",
+  "records": [
+    {
+      "case": "orders-queue-10",
+      "revision": "before",
+      "started_utc": 1797319701.5989475,
+      "outputs": [
+        "raw/orders-queue-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/34544a170a9293c9/5380f47afd334464",
+        "raw/orders-queue-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/34544a170a9293c9/8b601ab8be3003de",
+        "raw/orders-queue-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/34544a170a9293c9/72dd2e7e16bf40c4"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797319909.7825198
+    },
+    {
+      "case": "orders-queue-10",
+      "revision": "after",
+      "started_utc": 1797319909.782778,
+      "outputs": [
+        "raw/orders-queue-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/34544a170a9293c9/fa1261eb4a5c4650",
+        "raw/orders-queue-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/34544a170a9293c9/e87f7b12e42e18f4",
+        "raw/orders-queue-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/34544a170a9293c9/03d0ab870f66ecf8"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797320125.6210344
+    },
+    {
+      "case": "orders-queue-50",
+      "revision": "after",
+      "started_utc": 1797320125.6213775,
+      "outputs": [
+        "raw/orders-queue-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/d3f63237a34a1e73/99529aed026dfd98",
+        "raw/orders-queue-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/d3f63237a34a1e73/c567514385dead51",
+        "raw/orders-queue-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/d3f63237a34a1e73/103006882a4f09e0"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797320345.2306852
+    },
+    {
+      "case": "orders-queue-50",
+      "revision": "before",
+      "started_utc": 1797320345.2310019,
+      "outputs": [
+        "raw/orders-queue-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d3f63237a34a1e73/224cb57715570a9e",
+        "raw/orders-queue-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d3f63237a34a1e73/a054edc0fd15f14e",
+        "raw/orders-queue-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d3f63237a34a1e73/227be9a5def5a28f"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797320555.2108643
+    },
+    {
+      "case": "orders-queue-100",
+      "revision": "before",
+      "started_utc": 1797320555.211162,
+      "outputs": [
+        "raw/orders-queue-100/before/510f6415b6af535ceec77213f0b0c7d5082123f7/ec8e642b1f95e162/4c97957dfcc3669c",
+        "raw/orders-queue-100/before/510f6415b6af535ceec77213f0b0c7d5082123f7/ec8e642b1f95e162/676a3be097304c2a",
+        "raw/orders-queue-100/before/510f6415b6af535ceec77213f0b0c7d5082123f7/ec8e642b1f95e162/211b29de01f1814f"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797320766.664001
+    },
+    {
+      "case": "orders-queue-100",
+      "revision": "after",
+      "started_utc": 1797320766.6642966,
+      "outputs": [
+        "raw/orders-queue-100/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/ec8e642b1f95e162/9ada98b2405d41d6",
+        "raw/orders-queue-100/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/ec8e642b1f95e162/2c00d19c6559abde",
+        "raw/orders-queue-100/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/ec8e642b1f95e162/6967ac330fd8edf0"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797320981.459952
+    },
+    {
+      "case": "orders-pending-delivery",
+      "revision": "after",
+      "started_utc": 1797320981.460255,
+      "outputs": [
+        "raw/orders-pending-delivery/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/f7a36a0f724fefec/8b6363190e40f064",
+        "raw/orders-pending-delivery/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/f7a36a0f724fefec/e719c4785a760d79",
+        "raw/orders-pending-delivery/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/f7a36a0f724fefec/129732193d367fdc"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797321193.2633653
+    },
+    {
+      "case": "orders-pending-delivery",
+      "revision": "before",
+      "started_utc": 1797321193.2636945,
+      "outputs": [
+        "raw/orders-pending-delivery/before/510f6415b6af535ceec77213f0b0c7d5082123f7/f7a36a0f724fefec/1a8d58d6c4863938",
+        "raw/orders-pending-delivery/before/510f6415b6af535ceec77213f0b0c7d5082123f7/f7a36a0f724fefec/4236422ad12ff0c0",
+        "raw/orders-pending-delivery/before/510f6415b6af535ceec77213f0b0c7d5082123f7/f7a36a0f724fefec/1d75f32c8b897a60"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797321402.7074342
+    },
+    {
+      "case": "orders-completed-heavy",
+      "revision": "before",
+      "started_utc": 1797321402.7077847,
+      "outputs": [
+        "raw/orders-completed-heavy/before/510f6415b6af535ceec77213f0b0c7d5082123f7/1b41d8a74b0f622a/32258c4d66983890",
+        "raw/orders-completed-heavy/before/510f6415b6af535ceec77213f0b0c7d5082123f7/1b41d8a74b0f622a/22142572eadd9b3a",
+        "raw/orders-completed-heavy/before/510f6415b6af535ceec77213f0b0c7d5082123f7/1b41d8a74b0f622a/2fe7233963b05159"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797321611.4928668
+    },
+    {
+      "case": "orders-completed-heavy",
+      "revision": "after",
+      "started_utc": 1797321611.493211,
+      "outputs": [
+        "raw/orders-completed-heavy/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/1b41d8a74b0f622a/7d0b5b6391c87b10",
+        "raw/orders-completed-heavy/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/1b41d8a74b0f622a/3ff3cc32943e95e3",
+        "raw/orders-completed-heavy/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/1b41d8a74b0f622a/bb51a68143df5b77"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797321827.696549
+    },
+    {
+      "case": "checkout-same",
+      "revision": "after",
+      "started_utc": 1797321827.6969247,
+      "outputs": [
+        "raw/checkout-same/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/d225ff2547b4750c/0325ed93a4fae5e1",
+        "raw/checkout-same/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/d225ff2547b4750c/796436a1cb0c2cae",
+        "raw/checkout-same/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/d225ff2547b4750c/e070f3618b62d099"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322397.228989
+    },
+    {
+      "case": "checkout-same",
+      "revision": "before",
+      "started_utc": 1797322397.2294376,
+      "outputs": [
+        "raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d225ff2547b4750c/667183cc59d8374e",
+        "raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d225ff2547b4750c/48c755f39c4e83aa",
+        "raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d225ff2547b4750c/8608ea1329f94f59"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322801.5482626
+    },
+    {
+      "case": "checkout-distinct",
+      "revision": "before",
+      "started_utc": 1797322801.5487125,
+      "outputs": [
+        "raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/dc4aa8b6ff75af57/96f4da65f95f4de0",
+        "raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/dc4aa8b6ff75af57/911d1add4bc663ac",
+        "raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/dc4aa8b6ff75af57/1132c3bb8076f2f4"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797323214.1975129
+    },
+    {
+      "case": "checkout-distinct",
+      "revision": "after",
+      "started_utc": 1797323214.1979287,
+      "outputs": [
+        "raw/checkout-distinct/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/dc4aa8b6ff75af57/21cbc430fdf695df",
+        "raw/checkout-distinct/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/dc4aa8b6ff75af57/0316c6d4076da0e0",
+        "raw/checkout-distinct/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/dc4aa8b6ff75af57/eebcad8d9c964479"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797323642.0774908
+    }
+  ]
+}

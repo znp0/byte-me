@@ -1,0 +1,188 @@
+{
+  "protocol": "phase2-initial-baseline-20261215",
+  "group": "cart",
+  "records": [
+    {
+      "case": "cart-write",
+      "revision": "before",
+      "started_utc": 1797319769.6397192,
+      "outputs": [
+        "raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/8c5a5cd8f259525d/b4a333b503490432",
+        "raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/8c5a5cd8f259525d/7c0c5e15e06e2e1b",
+        "raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/8c5a5cd8f259525d/370dad6ad849558b"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797320774.9183557
+    },
+    {
+      "case": "cart-write",
+      "revision": "after",
+      "started_utc": 1797320774.918661,
+      "outputs": [
+        "raw/cart-write/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/8c5a5cd8f259525d/5c9cda19e60352ab",
+        "raw/cart-write/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/8c5a5cd8f259525d/051a1eef75600358",
+        "raw/cart-write/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/8c5a5cd8f259525d/4acb01230658f4eb"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797321788.3242521
+    },
+    {
+      "case": "cart-shared-1",
+      "revision": "after",
+      "started_utc": 1797321788.324755,
+      "outputs": [
+        "raw/cart-shared-1/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/358bf84a1e78e9a9/659e050977158ae6",
+        "raw/cart-shared-1/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/358bf84a1e78e9a9/cac10e6cd736fa44",
+        "raw/cart-shared-1/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/358bf84a1e78e9a9/e2d156fd2c5f48a3"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322083.614197
+    },
+    {
+      "case": "cart-shared-1",
+      "revision": "before",
+      "started_utc": 1797322083.6146142,
+      "outputs": [
+        "raw/cart-shared-1/before/510f6415b6af535ceec77213f0b0c7d5082123f7/358bf84a1e78e9a9/364da0b024056905",
+        "raw/cart-shared-1/before/510f6415b6af535ceec77213f0b0c7d5082123f7/358bf84a1e78e9a9/eafe76c87a537e98",
+        "raw/cart-shared-1/before/510f6415b6af535ceec77213f0b0c7d5082123f7/358bf84a1e78e9a9/850dca1331790b3c"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322365.414003
+    },
+    {
+      "case": "cart-independent-1",
+      "revision": "before",
+      "started_utc": 1797322365.4144292,
+      "outputs": [
+        "raw/cart-independent-1/before/510f6415b6af535ceec77213f0b0c7d5082123f7/bc05223560fa148c/d4c6bbf2eac64e71",
+        "raw/cart-independent-1/before/510f6415b6af535ceec77213f0b0c7d5082123f7/bc05223560fa148c/b712768e8aa1d18d",
+        "raw/cart-independent-1/before/510f6415b6af535ceec77213f0b0c7d5082123f7/bc05223560fa148c/60ed56b26cb89024"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322647.283089
+    },
+    {
+      "case": "cart-independent-1",
+      "revision": "after",
+      "started_utc": 1797322647.2834687,
+      "outputs": [
+        "raw/cart-independent-1/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/bc05223560fa148c/1baa157fc54e1352",
+        "raw/cart-independent-1/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/bc05223560fa148c/edc9091ce70dd7aa",
+        "raw/cart-independent-1/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/bc05223560fa148c/a61cd60d91d32432"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797322937.4909708
+    },
+    {
+      "case": "cart-shared-10",
+      "revision": "after",
+      "started_utc": 1797322937.491428,
+      "outputs": [
+        "raw/cart-shared-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/82ca055707964def/2a365283f4b66700",
+        "raw/cart-shared-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/82ca055707964def/abfa5f5bc34ebcd4",
+        "raw/cart-shared-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/82ca055707964def/250eaa3987cbbf76"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797323238.3448558
+    },
+    {
+      "case": "cart-shared-10",
+      "revision": "before",
+      "started_utc": 1797323238.3453472,
+      "outputs": [
+        "raw/cart-shared-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/82ca055707964def/eaf71a75e5a82c16",
+        "raw/cart-shared-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/82ca055707964def/6a071046f3d03f21",
+        "raw/cart-shared-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/82ca055707964def/327d9953f90e1891"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797323524.7114084
+    },
+    {
+      "case": "cart-independent-10",
+      "revision": "before",
+      "started_utc": 1797323524.7118902,
+      "outputs": [
+        "raw/cart-independent-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/3684fd045c9c6472/d8093b54741bb95d",
+        "raw/cart-independent-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/3684fd045c9c6472/1565989882bdd31e",
+        "raw/cart-independent-10/before/510f6415b6af535ceec77213f0b0c7d5082123f7/3684fd045c9c6472/7fcacff1244329cb"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797323813.1886427
+    },
+    {
+      "case": "cart-independent-10",
+      "revision": "after",
+      "started_utc": 1797323813.1890771,
+      "outputs": [
+        "raw/cart-independent-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/3684fd045c9c6472/ab2f30b7e1c58a00",
+        "raw/cart-independent-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/3684fd045c9c6472/e0e3539a475bba1b",
+        "raw/cart-independent-10/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/3684fd045c9c6472/179a224f7d610914"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797324107.7944565
+    },
+    {
+      "case": "cart-shared-50",
+      "revision": "after",
+      "started_utc": 1797324107.7951128,
+      "outputs": [
+        "raw/cart-shared-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/7f290b8c722d2508/72e7f7792d4282f8",
+        "raw/cart-shared-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/7f290b8c722d2508/ae8d6a0a0a8aa1d0",
+        "raw/cart-shared-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/7f290b8c722d2508/af38deca416586eb"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797324416.4891694
+    },
+    {
+      "case": "cart-shared-50",
+      "revision": "before",
+      "started_utc": 1797324416.489845,
+      "outputs": [
+        "raw/cart-shared-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/7f290b8c722d2508/41dd62e288e979e0",
+        "raw/cart-shared-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/7f290b8c722d2508/2f597b72d355fa6d",
+        "raw/cart-shared-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/7f290b8c722d2508/52f5eee80dc500e5"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797324707.4323516
+    },
+    {
+      "case": "cart-independent-50",
+      "revision": "before",
+      "started_utc": 1797324707.4327857,
+      "outputs": [
+        "raw/cart-independent-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0c103b6b99a40e96/ba21343d045e6353",
+        "raw/cart-independent-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0c103b6b99a40e96/792d0df73419c446",
+        "raw/cart-independent-50/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0c103b6b99a40e96/b9492a685378eb65"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797325001.091534
+    },
+    {
+      "case": "cart-independent-50",
+      "revision": "after",
+      "started_utc": 1797325001.0920115,
+      "outputs": [
+        "raw/cart-independent-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/0c103b6b99a40e96/e5a95ea3e89e5b11",
+        "raw/cart-independent-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/0c103b6b99a40e96/a321412f35010c96",
+        "raw/cart-independent-50/after/9f8f33a2c3148ee09f3fe0f7c74e0b1d276b36fd/0c103b6b99a40e96/8de0f8edcba37419"
+      ],
+      "measurement_completed": true,
+      "plots_completed": true,
+      "finished_utc": 1797325305.5461986
+    }
+  ]
+}
