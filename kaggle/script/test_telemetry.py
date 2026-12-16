@@ -186,4 +186,33 @@ class TelemetryTests(unittest.TestCase):
             data = telemetry.collect(pool, cfg, "db", {}, None, errors)
         self.assertEqual(errors, [])
         self.assertEqual(data["checkout_waiting"][1], 4)
-        self.assertEqual(data["checkout_wait"][1], (10, 500.0, 120.0))
+        self.assertEqual(data["checkout_wait"][1], (10, 500.0))
+        with patch("requests.get", side_effect=fake_get) as get, \
+                patch("telemetry.sql_counters", return_value=(10, 20.0)), ThreadPoolExecutor(3) as pool:
+            telemetry.collect(pool, Config(), "db", {}, None, [])
+        self.assertFalse(any("checkout.admission" in c.args[0] for c in get.call_args_list))
+
+    def test_checkout_wait_uses_interval_without_warmup_or_missing_baseline(self):
+        row, errors = {}, []
+        telemetry.checkout_wait_delta(row, (1, (100, 8000)), (2, (102, 8060)), errors)
+        self.assertEqual(row, {"checkout_queue_wait_count": 2, "checkout_queue_wait_avg_ms": 30})
+        self.assertEqual(errors, [])
+        for previous, current, expected in [
+            (None, (2, (102, 8060)), ["checkout_wait:no_baseline"]),
+            ((1, None), (2, (102, 8060)), ["checkout_wait:no_baseline"]),
+            ((1, (100, 8000)), (2, (2, 60)), ["checkout_wait:counter_reset"]),
+            ((1, None), (2, None), []),
+            ((1, (100, 8000)), None, []),
+        ]:
+            with self.subTest(previous=previous, current=current):
+                row, errors = {}, []
+                telemetry.checkout_wait_delta(row, previous, current, errors)
+                self.assertEqual(row, {})
+                self.assertEqual(errors, expected)
+
+    def test_checkout_metrics_absent_on_phase1_are_optional(self):
+        response = Mock(status_code=404)
+        with patch("requests.get", return_value=response):
+            for name in ("checkout.admission.wait", "checkout.admission.waiting"):
+                self.assertEqual(telemetry.timed(telemetry.optional_metric, "http://127.0.0.1:9090", {}, 1, name)[1], None)
+        response.raise_for_status.assert_not_called()

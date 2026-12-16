@@ -159,6 +159,84 @@ class K6ResultsTests(unittest.TestCase):
         self.assertAlmostEqual(result["successful_rps"], result["rps"] / 8)
         self.assertEqual(result["successful_p95_ms"], result["successful_max_ms"])
 
+    def test_mixed_checkout_burst_and_distinct_carts_with_partial_or_no_success(self):
+        for accepted in (1, 0):
+            with self.subTest(accepted=accepted):
+                buyers, readers = [], set()
+
+                class Handler(BaseHTTPRequestHandler):
+                    def respond(self, status, body):
+                        self.send_response(status)
+                        self.send_header("Content-Type", "application/json")
+                        self.end_headers()
+                        self.wfile.write(json.dumps(body).encode())
+
+                    def do_POST(self):
+                        self.rfile.read(int(self.headers["Content-Length"]))
+                        user = int(self.headers["Authorization"].removeprefix("Bearer "))
+                        buyers.append(user)
+                        if len(buyers) > accepted:
+                            self.respond(503, {"code": "CHECKOUT_OVERLOADED"})
+                            return
+                        self.respond(201, dict(id=100 + user, userId=user, status="PENDING",
+                            orderType="DINE_IN", tableNumber="A", paymentMethod="CASH", totalAmount=100000,
+                            items=[dict(foodId=10000 + user, foodName=f"Benchmark food {10000 + user}",
+                                        unitPrice=50000, quantity=2, lineTotal=100000)]))
+
+                    def do_GET(self):
+                        if self.path == "/api/foods":
+                            self.respond(200, [])
+                            return
+                        user = int(self.headers["Authorization"].removeprefix("Bearer "))
+                        readers.add(user)
+                        self.respond(200, dict(id=user, userId=user, items=[dict(id=user, quantity=2,
+                            food=dict(id=10000 + user, name="Food", status="ACTIVE", price=50000,
+                                      stockQuantity=10))]))
+
+                    def log_message(self, *args):
+                        pass
+
+                config = Config(mixed_load={"checkout": 2, "foods": 2, "cart": 2},
+                                executor="constant-arrival-rate", arrival_vus=1, duration="1s")
+                with TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), Handler) as server:
+                    accounts = Path(tmp) / "accounts.json"
+                    accounts.write_text(json.dumps([dict(userId=user, itemId=user, token=str(user),
+                        items=[[10000 + user, 2]]) for user in range(1, config.account_count + 1)]))
+                    workload = {api: dict(method="POST" if api == "checkout" else "GET",
+                        vus=2 if api == "checkout" else 1, target=None if api == "checkout" else rate,
+                        expected=[] if api == "foods" else [9999],
+                        url=f"http://127.0.0.1:{server.server_port}/api/{'orders' if api == 'checkout' else api}")
+                        for api, rate in config.mixed_load.items()}
+                    env = dict(os.environ, API="mixed", EXECUTOR=config.executor, DURATION=config.duration,
+                               WORKLOAD=json.dumps(workload), ACCOUNTS_FILE=str(accounts))
+                    thread = Thread(target=server.serve_forever, args=(0.05,))
+                    thread.start()
+                    try:
+                        result = subprocess.run(["k6", "run", "--quiet", "--no-usage-report",
+                            Path(__file__).with_name("mixed.js")], capture_output=True, timeout=20,
+                            env=env, text=True)
+                    finally:
+                        server.shutdown()
+                        thread.join()
+                self.assertEqual(result.returncode, 99, result.stderr)
+                data = json.loads(result.stdout)
+                rows = {api: benchmark.result_row(api, workload[api], config, value)
+                        for api, value in data.items()}
+                checkout = rows["checkout"]
+                self.assertEqual(checkout["executor"], "per-vu-iterations")
+                self.assertIsNone(checkout["target_rps"])
+                self.assertEqual(checkout["requests"], 2)
+                self.assertEqual(checkout["successful_requests"], accepted)
+                self.assertEqual(checkout["error_code_counts"], {"CHECKOUT_OVERLOADED": 2 - accepted})
+                self.assertEqual(len({r["user"] for r in checkout["receipts"]}), 2)
+                if not accepted:
+                    self.assertIsNone(checkout["successful_p95_ms"])
+                for api in ("foods", "cart"):
+                    self.assertEqual(rows[api]["successful_requests"], rows[api]["requests"])
+                    self.assertEqual(rows[api]["load_met"], 1)
+                self.assertEqual(len(readers), 1)
+                self.assertTrue(readers.isdisjoint(buyers))
+
     def test_no_success_has_no_percentiles(self):
         result = self.measure([(503, '{"code":"BUSY"}'), (429, '{"code":"BUSY"}')])
         self.assertEqual(result["successful_rps"], 0)

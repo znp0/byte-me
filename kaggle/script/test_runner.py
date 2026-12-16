@@ -48,9 +48,21 @@ class RunnerTests(unittest.TestCase):
             "DB_QUERY_TIMEOUT_MS": "4000",
         })
         self.assertEqual(cfg.app_env["ORDER_CHECKOUT_MAX_CONCURRENT"], "8")
-        for bad in ({"DB_PASSWORD": "secret"}, {"ORDER_CHECKOUT_MAX_CONCURRENT": 8}):
+        for bad in ({"DB_PASSWORD": "secret"}, {"ORDER_CHECKOUT_MAX_CONCURRENT": 8},
+                    {"ORDER_CHECKOUT_UNKNOWN": "8"}, {"DB_JDBC_UNKNOWN": "5"},
+                    {"ORDER_CHECKOUT_MAX_CONCURRENT": "8", 1: "unexpected"}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 runner.Config(app_env=bad)
+
+    def test_checkout_example_loads_directly_and_keeps_same_fixture_when_disabled(self):
+        path = Path(__file__).with_name("configs") / "checkout-admission.json"
+        raw = json.loads(path.read_text())
+        enabled = runner.Config(**raw)
+        raw["app_env"]["ORDER_CHECKOUT_ADMISSION_ENABLED"] = "false"
+        disabled = runner.Config(**raw)
+        self.assertEqual(enabled.workloads, disabled.workloads)
+        self.assertEqual(enabled.account_count, 400)
+        self.assertEqual(enabled.account_count, disabled.account_count)
 
     def test_same_config_has_distinct_runs(self):
         with TemporaryDirectory() as tmp:

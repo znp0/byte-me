@@ -134,37 +134,22 @@ Ví dụ `mixed.json` để đo độ trễ Foods và Cart khi có tải Login.
 
 Chạy đối chứng với `"mixed_load": {"foods": 30, "cart": 20}` và giữ nguyên các tham số còn lại. So sánh P95 Foods/Cart tại cùng tải thực gửi, kiểm tra thêm successful RPS và 429/503 của Login. Khi thay đổi số scenario, số tài khoản được cấp cũng thay đổi. Dùng cùng cấu hình mixed khi đối chiếu hai phiên bản ứng dụng.
 
-#### Checkout + đọc, cạn pool và phục hồi (STT 16)
+#### Checkout + đọc (STT 16)
 
-`mixed_load` hỗ trợ đồng thời `checkout` (chạy `per-vu-iterations`, 1 đơn mỗi VU) cùng `foods`/`cart` (`constant-arrival-rate`), kết hợp `app_env` để so sánh tắt/bật Checkout admission control và kiểm tra cạn pool:
+`mixed_load` hỗ trợ đồng thời `checkout` (chạy `per-vu-iterations`, 1 đơn mỗi VU) cùng `foods`/`cart` (`constant-arrival-rate`). Dùng [checkout-admission.json](configs/checkout-admission.json) làm cấu hình chẩn đoán tùy chọn; benchmark chính thức thực hiện ở STT 19.
 
-```json
-{
-  "executor": "constant-arrival-rate",
-  "mixed_load": {"checkout": 200, "foods": 200, "cart": 100},
-  "arrival_vus": 100,
-  "cart_size": 10,
-  "hikari_maximum_pool_size": 20,
-  "duration": "60s",
-  "warmup": "15s",
-  "runs": 3,
-  "app_env": {
-    "ORDER_CHECKOUT_ADMISSION_ENABLED": "true",
-    "ORDER_CHECKOUT_MAX_CONCURRENT": "8",
-    "ORDER_CHECKOUT_MAX_WAITING": "32",
-    "ORDER_CHECKOUT_ACQUIRE_TIMEOUT_MS": "1500",
-    "DB_POOL_CONNECTION_TIMEOUT_MS": "2000",
-    "DB_QUERY_TIMEOUT_MS": "8000",
-    "ORDER_CHECKOUT_TX_TIMEOUT_SECONDS": "10"
-  }
-}
+```bash
+python3 /kaggle/input/byteme-benchmark/runner.py \
+  --config /kaggle/working/checkout-admission.json \
+  --output /kaggle/working/checkout-admission
 ```
 
-Bộ cấu hình mẫu được lưu tại [checkout-admission-recovery.json](configs/checkout-admission-recovery.json). Khi phân tích kết quả:
-- Đọc riêng `successful_rps`, `p95_ms`/`successful_p95_ms` của `foods`, `cart`, `checkout` trong `summary.csv`.
-- Đọc `rejected_requests` và `error_code_counts` để phân biệt từ chối trước transaction (`503 CHECKOUT_OVERLOADED`), cạn pool kết nối (`503 DB_CONNECTION_TIMEOUT`) và hết hạn truy vấn/giao dịch (`503 DB_TIMEOUT`).
-- Đọc `checkout_waiting`, `checkout_queue_wait_avg_ms`, `checkout_queue_wait_max_ms` trong `server.csv` để đánh giá độ trễ hàng đợi Checkout.
-- Luôn đối chiếu `checkout-*-correctness.json` và `verify_access` sau `restore_checkout`: **timeout phía HTTP client không phải bằng chứng giao dịch đã rollback**; phải kiểm tra bảng `orders`, `order_items`, `foods.stock_quantity` và `cart_items` trên MySQL cũng như khả năng phục hồi của các API sau đợt cạn pool.
+Chép file cấu hình mẫu vào `/kaggle/working/checkout-admission.json` trước khi chạy; thay đường dẫn dataset trong lệnh bằng dataset chứa JAR và bộ chạy đã đóng gói. Để đối chiếu tắt/bật admission, tạo bản sao cấu hình và chỉ đổi `ORDER_CHECKOUT_ADMISSION_ENABLED` thành `"false"`, giữ nguyên workload và các timeout.
+
+- Giá trị `checkout: 200` là tổng số khách mua một lần; `foods: 200`, `cart: 100` là request/giây. `target_rps` chung trong `server.csv` chỉ cộng các scenario arrival-rate. Checkout là đợt hữu hạn, không dùng RPS trung bình cả bài mixed làm thông lượng Checkout duy trì.
+- Đọc riêng latency/thông lượng của Foods và Cart, số Checkout thành công, `rejected_requests` và `error_code_counts` trong `summary.csv`. `503 CHECKOUT_OVERLOADED` là từ chối trước transaction; không tính là thành công.
+- `checkout_waiting`, `checkout_queue_wait_count`, `checkout_queue_wait_avg_ms` trong `server.csv` báo hàng đợi và thời gian chờ trung bình giữa hai mẫu liên tiếp; timer gồm cả yêu cầu vào ngay hoặc bị từ chối ngay với thời gian chờ bằng 0. Để trống nếu metric không có hoặc thiếu mốc trước; không dùng MAX của timer vì có thể còn chứa warm-up.
+- `mixed-correctness.json` đối chiếu đơn, dòng đơn, tồn kho và giỏ trước khi reset; `restore_checkout` kiểm tra dữ liệu và quyền truy cập giỏ sau reset. Tăng tải không bảo đảm cạn pool, và kiểm tra sau reset không đo thời gian phục hồi. Tình huống chủ động giữ hết connection, timeout và phục hồi được kiểm thử riêng trong `CheckoutAdmissionAndTimeoutIntegrationTest`. **Timeout HTTP không chứng minh transaction đã rollback.**
 
 - `mixed.json` trong thư mục kết quả lưu kết quả k6 theo API. `summary.csv` có một dòng mỗi scenario với ngưỡng, độ trễ, mã lỗi và thông lượng riêng. `server.csv` ghi tài nguyên và SQL chung dưới tên `mixed`, tổng VU và tổng tốc độ mục tiêu. Các cột HTTP phía server theo route để trống khi chạy mixed.
 - Với arrival-rate, `vus` là kích thước nhóm VU. `target_rps` là tốc độ yêu cầu, `target_iterations` bằng tốc độ nhân thời lượng theo giây. Đối chiếu `requests`, `rps` và `dropped_iterations`. Một iteration bị bỏ chưa gửi request, nên không tính là lỗi HTTP. `load_met=1` khi gửi đủ số lượng và không bỏ lượt. Nếu thiếu tải, `load_met=0` và `passed=False` dù mọi request thành công. Bài VU để trống mục tiêu và `load_met`. Báo cáo tổng hợp nhóm theo `target_rps` cho arrival-rate và `vus` cho VU.

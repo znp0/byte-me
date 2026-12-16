@@ -1,7 +1,11 @@
 from copy import deepcopy
+from contextlib import contextmanager
 from io import StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import benchmark
 from fixtures import Fixture, checkout_report
@@ -103,8 +107,43 @@ class OrderTests(unittest.TestCase):
                             None, None, None, None, "timestamp"]]
         after["order_items"] = [[100 + i, 50, r[2], f"Benchmark food {r[2]}", "50000.00", r[3]]
                                 for i, r in enumerate(fixture.items(10003))]
-        from tempfile import TemporaryDirectory
-        from pathlib import Path
         with TemporaryDirectory() as tmp, patch("fixtures.read_rows", return_value=after):
             errors = fixture.check_checkout(result, 2, Path(tmp) / "mixed-correctness.json")
             self.assertEqual(errors, 0)
+
+    def test_mixed_checkout_burst_is_not_counted_as_arrival_rate(self):
+        config = Config(mixed_load={"checkout": 2, "foods": 5, "cart": 3},
+                        executor="constant-arrival-rate", arrival_vus=1, duration="1s", warmup="0s")
+        results = {}
+        for api in config.mixed_load:
+            result = dict(requests=1, successful_requests=1, rejected_requests=0, error_requests=0,
+                          status_counts={"201" if api == "checkout" else "200": 1}, error_code_counts={},
+                          rps=1, successful_rps=1, check_rate=1, thresholds_passed=True, dropped_iterations=0)
+            for key in ("p50_ms", "p90_ms", "p95_ms", "p99_ms", "max_ms"):
+                result[key] = result["successful_" + key] = 1
+            results[api] = result
+        results["checkout"]["receipts"] = []
+        fixture = Mock(database="db", active_ids=[1], foods=[1], admin_token="admin",
+                       accounts=[{"itemId": 1}])
+        fixture.check_checkout.return_value = 0
+
+        @contextmanager
+        def k6(command, **kwargs):
+            workload = json.loads(kwargs["env"]["WORKLOAD"])
+            self.assertEqual(workload["checkout"]["vus"], 2)
+            self.assertIsNone(workload["checkout"]["target"])
+            kwargs["stdout"].write(json.dumps(results))
+            yield Mock(returncode=0)
+
+        session = Mock()
+        with TemporaryDirectory() as tmp, patch("benchmark.managed_process", k6), \
+                patch("benchmark.telemetry.collect", return_value={}), patch("benchmark.telemetry.monitor") as monitor:
+            rows = benchmark.run_case(session, config.mixed_load, config, Mock(), Path(tmp) / "accounts.json",
+                                      fixture, Path(tmp), {})
+        self.assertEqual(monitor.call_args.args[-1], 8)  # Foods + Cart RPS, excluding two Checkout buyers.
+        checkout = next(row for row in rows if row["api"] == "checkout")
+        self.assertEqual(checkout["executor"], "per-vu-iterations")
+        self.assertIsNone(checkout["target_rps"])
+        self.assertIsNone(checkout["load_met"])
+        self.assertEqual(fixture.check_checkout.call_args.args[1], 2)
+        fixture.restore_checkout.assert_called_once_with(session)
