@@ -14,7 +14,7 @@ FIELDS = [
     "api", "vus", "target_rps", "timestamp", "interval_s", "phase", "late_s", "missed_intervals", "collection_s",
     "jvm_pid", "jvm_cpu_pct", "jvm_rss_bytes", "mysql_pid", "mysql_cpu_pct", "mysql_rss_bytes",
     "k6_pid", "k6_cpu_pct", "k6_rss_bytes", "hikari_pending", "checkout_waiting", "checkout_queue_wait_count",
-    "checkout_queue_wait_avg_ms", "checkout_queue_wait_max_ms", "http_interval_s", "server_rps",
+    "checkout_queue_wait_avg_ms", "http_interval_s", "server_rps",
     "server_avg_ms", "sql_interval_s", "sql_count", "sql_avg_ms", "errors",
 ]
 SQL = """
@@ -101,7 +101,7 @@ def optional_metric(url, headers, timeout, name):
     values = {m["statistic"]: m["value"] for m in response.json()["measurements"]}
     if name == "checkout.admission.waiting":
         return values["VALUE"]
-    return values["COUNT"], values["TOTAL_TIME"] * 1000, values.get("MAX", 0) * 1000
+    return values["COUNT"], values["TOTAL_TIME"] * 1000
 
 
 def attempt(errors, source, fn, *args):
@@ -187,6 +187,21 @@ def sample_processes(row, pids, previous, seconds, errors):
             row[name + "_cpu_pct"] = 100 * (current[1] - last[1]) / TICKS / seconds
 
 
+def checkout_wait_delta(row, previous, current, errors):
+    if current is None or current[1] is None:
+        return
+    if previous is None or previous[1] is None:
+        errors.append("checkout_wait:no_baseline")
+        return
+    count = current[1][0] - previous[1][0]
+    elapsed = current[1][1] - previous[1][1]
+    if count < 0 or elapsed < 0:
+        errors.append("checkout_wait:counter_reset")
+        return
+    row["checkout_queue_wait_count"] = count
+    row["checkout_queue_wait_avg_ms"] = elapsed / count if count else None
+
+
 def monitor(process, writer, api, users, config, database, headers, tags, pids, pool, baseline, target_rps=None):
     """Sample on monotonic deadlines. Skip missed ticks instead of issuing catch-up bursts."""
     period = config.sample_interval_s
@@ -224,15 +239,7 @@ def monitor(process, writer, api, users, config, database, headers, tags, pids, 
             row["hikari_pending"] = after["hikari"][1]
         if after.get("checkout_waiting") is not None and after["checkout_waiting"][1] is not None:
             row["checkout_waiting"] = after["checkout_waiting"][1]
-        if after.get("checkout_wait") is not None and after["checkout_wait"][1] is not None:
-            before_wait = (before.get("checkout_wait") or (None, None))[1] or (0, 0, 0)
-            curr_cnt, curr_total, curr_max = after["checkout_wait"][1]
-            delta_cnt = curr_cnt - before_wait[0]
-            delta_total = curr_total - before_wait[1]
-            if delta_cnt >= 0 and delta_total >= 0:
-                row["checkout_queue_wait_count"] = delta_cnt
-                row["checkout_queue_wait_avg_ms"] = (delta_total / delta_cnt) if delta_cnt else 0.0
-            row["checkout_queue_wait_max_ms"] = curr_max
+        checkout_wait_delta(row, before.get("checkout_wait"), after.get("checkout_wait"), errors)
         for source in ("sql", "http"):
             if source not in after:
                 continue

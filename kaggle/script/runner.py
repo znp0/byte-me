@@ -25,9 +25,11 @@ import manifest
 from mysql_client import command as mysql_command
 
 
-ALLOWED_APP_ENV_RE = re.compile(
-    r"^(ORDER_CHECKOUT_[A-Z0-9_]+|DB_POOL_CONNECTION_TIMEOUT_MS|DB_JDBC_[A-Z0-9_]+|DB_QUERY_TIMEOUT_MS|AUTH_BCRYPT_BULKHEAD_[A-Z0-9_]+)$"
-)
+ALLOWED_APP_ENV = {
+    "ORDER_CHECKOUT_ADMISSION_ENABLED", "ORDER_CHECKOUT_MAX_CONCURRENT", "ORDER_CHECKOUT_MAX_WAITING",
+    "ORDER_CHECKOUT_ACQUIRE_TIMEOUT_MS", "ORDER_CHECKOUT_RETRY_AFTER_SECONDS", "ORDER_CHECKOUT_TX_TIMEOUT_SECONDS",
+    "DB_POOL_CONNECTION_TIMEOUT_MS", "DB_JDBC_CONNECT_TIMEOUT_MS", "DB_JDBC_SOCKET_TIMEOUT_MS", "DB_QUERY_TIMEOUT_MS",
+}
 
 
 @dataclass(frozen=True)
@@ -125,11 +127,11 @@ class Config:
         if not isinstance(self.app_env, dict):
             raise ValueError("app_env must be a mapping")
         normalized_env = {}
-        for key, value in sorted(self.app_env.items()):
-            if not isinstance(key, str) or not ALLOWED_APP_ENV_RE.fullmatch(key) or not isinstance(value, str):
+        for key, value in self.app_env.items():
+            if key not in ALLOWED_APP_ENV or not isinstance(value, str):
                 raise ValueError(f"Unsupported app_env entry: {key!r}")
             normalized_env[key] = value
-        object.__setattr__(self, "app_env", normalized_env)
+        object.__setattr__(self, "app_env", dict(sorted(normalized_env.items())))
         if type(self.cooldown_s) is not int or self.cooldown_s < 1:
             raise ValueError("cooldown_s must be a positive integer")
         if type(self.cart_size) is not int or not 1 <= self.cart_size <= 50:

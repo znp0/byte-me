@@ -129,7 +129,9 @@ function classify(response, account, quantity, api) {
       ? body.code : "HTTP_" + status;
     return [rejected ? "rejected" : "error", code];
   }
-  return contract.valid(body, account, quantity, workload[api].expected) ? ["success", "", body.id] : ["error", "INVALID_BODY"];
+  const expected = api === "cart" && account.items
+    ? account.items.map(([foodId]) => foodId) : workload[api].expected;
+  return contract.valid(body, account, quantity, expected) ? ["success", "", body.id] : ["error", "INVALID_BODY"];
 }
 
 export default function () {

@@ -76,7 +76,8 @@ def result_row(api, spec, config, result):
     met = dropped == 0 and result["requests"] >= planned if planned is not None else None
     result = result.copy()
     passed = result.pop("thresholds_passed") and met is not False and not result.get("data_errors")
-    return dict(api=api, executor=config.executor, vus=spec["vus"], target_rps=target,
+    executor = "per-vu-iterations" if api == "checkout" else config.executor
+    return dict(api=api, executor=executor, vus=spec["vus"], target_rps=target,
                 target_iterations=planned, load_met=int(met) if met is not None else None,
                 cart_mode=config.cart_mode, cart_size=config.cart_size,
                 checkout_mode=config.checkout_mode if api == "checkout" else "",
@@ -132,7 +133,6 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
                 warmup_errors = fixture.check_checkout(checkout_warm, workload["checkout"]["vus"],
                                                        output / f"{prefix}-warmup-correctness.json")
                 fixture.restore_checkout(session)
-                session.get(config.app_url + "/api/foods", timeout=30).raise_for_status()
 
     if name == "cart_write":
         fixture.reset(session)
@@ -144,9 +144,10 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
             (output / f"{prefix}.json").open("w+") as raw:
         errors = []
         before = telemetry.collect(pool, config, database, headers, tags, errors)
+        target_rps = sum(spec["target"] for spec in workload.values() if spec["target"] is not None) if config.arrival else None
         with managed_process(command, env=env, stdout=raw, stderr=log) as process:
             telemetry.monitor(process, samples, name, users, config, database, headers, tags, pids,
-                              pool, (errors, before), sum(loads.values()) if config.arrival else None)
+                              pool, (errors, before), target_rps)
         # k6 returns 99 for a missed performance threshold. Keep the measurements.
         if process.returncode not in (0, 99):
             raise subprocess.CalledProcessError(process.returncode, command)
@@ -160,7 +161,6 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
             checkout_result["warmup_data_errors"] = warmup_errors
             checkout_result.pop("receipts", None)
             fixture.restore_checkout(session)
-            session.get(config.app_url + "/api/foods", timeout=30).raise_for_status()
         if (process.returncode == 0) != all(item["thresholds_passed"] for item in results.values()):
             raise ValueError("Inconsistent k6 thresholds and exit code")
         if results.keys() != loads.keys():
