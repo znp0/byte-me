@@ -11,7 +11,8 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import org.example.platform.checkout.CheckoutOverloadedException.Reason;
+import org.example.common.CheckoutOverloadedException;
+import org.example.common.CheckoutOverloadedException.Reason;
 
 public final class CheckoutAdmissionGate {
     private final boolean enabled;
