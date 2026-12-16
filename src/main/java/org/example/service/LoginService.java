@@ -1,6 +1,7 @@
 package org.example.service;
 
 import java.util.UUID;
+import org.example.common.AccountPersistenceException;
 import org.example.dto.*;
 import org.example.entity.AccountStatus;
 import org.example.repository.AccountRepository;

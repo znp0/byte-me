@@ -1,13 +1,16 @@
 package org.example;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -17,9 +20,11 @@ import java.util.concurrent.TimeUnit;
 
 import org.example.dto.NewCustomer;
 import org.example.repository.AccountRepository;
-import org.example.service.DuplicateAccountException;
+import org.example.common.DuplicateAccountException;
 import org.example.service.PasswordHasher;
 import org.example.service.TokenIssuer;
+import org.example.shared.api.AuthenticatedUser;
+import org.example.shared.api.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +32,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
@@ -34,6 +40,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -230,13 +238,32 @@ class AuthIntegrationTest {
     }
 
     @Test
-    void strictJsonIsLimitedToAuthButErrorBodyIsShared() throws Exception {
-        String token = tokens.issue(new org.example.shared.api.AuthenticatedUser("scope-user",
-                org.example.shared.api.Role.CUSTOMER)).value();
-        assertEquals(200, http.perform(post("/scope-check/echo").header("Authorization", "Bearer " + token)
+    void undeclaredHandlersAndMethodsAreDeniedEvenWithValidTokens() throws Exception {
+        for (String route : List.of("GET /scope-check/error", "POST /scope-check/echo",
+                "GET /api/cart/export", "POST /api/cart", "GET /api/orders/1/export",
+                "GET /api/foods/1/export", "GET /api/auth/token", "GET /api/auth/register",
+                "POST /actuator/health", "GET /error", "POST /v3/api-docs")) {
+            var method = HttpMethod.valueOf(route.split(" ")[0]);
+            String path = route.split(" ")[1];
+            http.perform(request(method, path)).andExpect(status().isUnauthorized());
+            for (Role role : Role.values()) {
+                String token = tokens.issue(new AuthenticatedUser("4", role)).value();
+                var denied = http.perform(request(method, path).header("Authorization", "Bearer " + token))
+                        .andReturn().getResponse();
+                assertEquals(403, denied.getStatus(), role + " " + route);
+                assertEquals("FORBIDDEN", json.readTree(denied.getContentAsString()).path("code").asText());
+            }
+        }
+    }
+
+    @Test
+    void strictJsonIsLimitedToAuthButErrorBodyIsShared(@Autowired WebApplicationContext context) throws Exception {
+        // Exercise MVC binding and advice independently of the deny-by-default filter.
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        assertEquals(200, mvc.perform(post("/scope-check/echo")
                 .contentType("application/json").content("{\"value\":123,\"extra\":true}"))
                 .andReturn().getResponse().getStatus());
-        var failed = http.perform(get("/scope-check/error").header("Authorization", "Bearer " + token)).andReturn()
+        var failed = mvc.perform(get("/scope-check/error")).andReturn()
                 .getResponse();
         assertEquals(500, failed.getStatus());
         assertEquals("INTERNAL_ERROR", json.readTree(failed.getContentAsString()).path("code").asText());

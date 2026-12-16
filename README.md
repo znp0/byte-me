@@ -181,7 +181,7 @@ isolation, UTC và việc truyền read-only xuống MySQL.
 | **UC15** | DELETE | `/api/orders/{orderId}` | CUSTOMER | Khách hủy đơn hàng của mình (khi ở PENDING) |
 | **UC16** | POST | `/api/orders/{orderId}/confirm` | EMPLOYEE | Tiếp nhận và xác nhận đơn hàng |
 | **UC17** | PUT | `/api/orders/{orderId}/status` | EMPLOYEE | Cập nhật trạng thái đơn (chế biến, giao hàng, hoàn thành, hủy) |
-| **UC18** | GET | `/api/orders?status=&orderType=&page=&size=` | EMPLOYEE | Tra cứu danh sách đơn hàng cần xử lý có phân trang |
+| **UC18** | GET | `/api/orders?status=&orderType=&page=&size=` | CUSTOMER / EMPLOYEE | Khách chỉ thấy đơn của mình. Nhân viên mặc định thấy đơn cần xử lý và có thể lọc theo trạng thái |
 
 ---
 

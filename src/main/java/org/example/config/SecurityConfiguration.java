@@ -1,5 +1,7 @@
 package org.example.config;
+import jakarta.servlet.DispatcherType;
 import java.util.List;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.http.HttpMethod;
 import org.springframework.core.env.Environment;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,11 +21,14 @@ import org.example.shared.api.AuthenticatedUser;
 public class SecurityConfiguration {
     private static final String[] DOCS = {
             "/openapi.yaml", "/swagger-ui.html", "/swagger-ui/**",
-            "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml"
+            "/v3/api-docs", "/v3/api-docs/swagger-config", "/v3/api-docs.yaml"
     };
 
     @Bean @Order(1) SecurityFilterChain publicAuth(HttpSecurity http,LoginRateLimiter limiter,ObjectMapper json) throws Exception {
-        return http.securityMatcher("/api/auth/register","/api/auth/token")
+        var paths = PathPatternRequestMatcher.withDefaults();
+        return http.securityMatchers(routes -> routes.requestMatchers(
+                paths.matcher(HttpMethod.POST, "/api/auth/register"),
+                paths.matcher(HttpMethod.POST, "/api/auth/token")))
           .csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
           .authorizeHttpRequests(auth->auth.anyRequest().permitAll())
           .addFilterBefore(new LoginIpFilter(limiter,json),UsernamePasswordAuthenticationFilter.class).build();
@@ -34,26 +39,30 @@ public class SecurityConfiguration {
                 "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                 + "img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")));
         http.authorizeHttpRequests(auth -> {
-            if (environment.matchesProfiles("prod")) {
-                auth.requestMatchers(DOCS).denyAll();
-                auth.requestMatchers("/webjars/**").denyAll();
-            } else {
-                auth.requestMatchers(DOCS).permitAll();
+            if (!environment.matchesProfiles("prod")) {
+                auth.requestMatchers(HttpMethod.GET, DOCS).permitAll();
             }
+            auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/actuator/metrics/hikaricp.connections.pending",
+                        "/actuator/metrics/http.server.requests").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/foods", "/api/foods/search", "/api/foods/{id}").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/foods").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/foods/{id}").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/foods/{id}").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/cart").hasRole("CUSTOMER")
+                .requestMatchers(HttpMethod.POST, "/api/cart/items").hasRole("CUSTOMER")
+                .requestMatchers(HttpMethod.PUT, "/api/cart/items/{cartItemId}").hasRole("CUSTOMER")
+                .requestMatchers(HttpMethod.DELETE, "/api/cart/items/{cartItemId}").hasRole("CUSTOMER")
+                .requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")
+                .requestMatchers(HttpMethod.DELETE, "/api/orders/{orderId}").hasRole("CUSTOMER")
+                .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/confirm").hasRole("EMPLOYEE")
+                .requestMatchers(HttpMethod.PUT, "/api/orders/{orderId}/status").hasRole("EMPLOYEE")
+                .requestMatchers(HttpMethod.GET, "/api/orders", "/api/orders/{orderId}")
+                    .hasAnyRole("CUSTOMER", "EMPLOYEE")
+                .anyRequest().denyAll();
         });
         return http.csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-          .authorizeHttpRequests(auth->auth.requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll()
-              .requestMatchers(HttpMethod.GET, "/api/foods", "/api/foods/**").permitAll()
-              .requestMatchers(HttpMethod.POST, "/api/foods").hasRole("ADMIN")
-              .requestMatchers(HttpMethod.PUT, "/api/foods/*").hasRole("ADMIN")
-              .requestMatchers(HttpMethod.DELETE, "/api/foods/*").hasRole("ADMIN")
-              .requestMatchers("/api/cart", "/api/cart/**").hasRole("CUSTOMER")
-              .requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")
-              .requestMatchers(HttpMethod.DELETE, "/api/orders/*").hasRole("CUSTOMER")
-              .requestMatchers(HttpMethod.POST, "/api/orders/*/confirm").hasRole("EMPLOYEE")
-              .requestMatchers(HttpMethod.PUT, "/api/orders/*/status").hasRole("EMPLOYEE")
-              .requestMatchers(HttpMethod.GET, "/api/orders", "/api/orders/**").hasAnyRole("CUSTOMER", "EMPLOYEE")
-              .anyRequest().authenticated())
           .oauth2ResourceServer(resource->resource.jwt(jwt->jwt.jwtAuthenticationConverter(token->{
               Role role=Role.valueOf(token.getClaimAsString("role"));
               return UsernamePasswordAuthenticationToken.authenticated(new AuthenticatedUser(token.getSubject(),role),"",

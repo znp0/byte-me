@@ -6,7 +6,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.example.service.AuthFailure;
-import org.example.service.DuplicateAccountException;
+import org.example.common.DuplicateAccountException;
 import org.example.common.ApiError;
 import org.example.common.GlobalErrors;
 import org.example.platform.security.LoginRateLimiter;

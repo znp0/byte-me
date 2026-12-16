@@ -54,6 +54,7 @@ Notebook và CLI dùng chung `runner.Config`. Ví dụ đo nhanh với hai API v
 - `duration` và `warmup` nhận số nguyên dương kèm `s`, `m` hoặc `h`. Đặt `warmup="0s"` để bỏ bước tạo tải làm nóng. Runner gọi thử các route GET và PUT để khởi tạo metric. Nếu bỏ warm-up Checkout, mẫu HTTP đầu tiên có thể thiếu mốc ban đầu. Warm-up dùng tiến trình k6 riêng, kết thúc trước mốc lấy mẫu đầu tiên. Bài ghi giỏ khôi phục dữ liệu sau warm-up, trước khi lấy mẫu.
 - Mặc định chạy 5 API ban đầu, 50/200/500 VU, warm-up 10 giây và đo 60 giây mỗi tổ hợp, lặp toàn bộ 3 lần. Với 45 phép đo và 44 khoảng nghỉ mặc định, tổng thời gian khoảng 59 phút 50 giây, chưa gồm khởi động, chuẩn bị và kiểm tra dữ liệu.
 - Mặc định API dùng `127.0.0.1:8080`, Actuator dùng `127.0.0.1:9090` để vẫn đọc được health và metrics khi các luồng API đang bận. Cả hai URL chỉ cho phép HTTP loopback.
+- Từ P2.17, collector dùng JWT ADMIN của fixture để đọc `hikaricp.connections.pending` và `http.server.requests`. Kịch bản k6 vẫn dùng tài khoản khách hoặc nhân viên. Khi cập nhật backend, tạo lại dataset với script mới để tránh lỗi HTTP 403 khi lấy mẫu. Không dùng dataset đã đóng băng trước P2.17 để đo bản mới.
 - `sample_interval_s` là chu kỳ lấy mẫu theo giây nguyên dương. `sample_timeout_s` là timeout cho từng truy vấn Actuator và MySQL, phải dương và không vượt quá chu kỳ.
 - `jvm` hỗ trợ `-Xms`, `-Xmx`, `-XX:ActiveProcessorCount`. Thông số mặc định của JVM, Hikari và Tomcat như ví dụ.
 
