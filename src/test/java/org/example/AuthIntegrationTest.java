@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
 
 import org.example.dto.NewCustomer;
 import org.example.repository.AccountRepository;
-import org.example.service.DuplicateAccountException;
+import org.example.common.DuplicateAccountException;
 import org.example.service.PasswordHasher;
 import org.example.service.TokenIssuer;
 import org.example.shared.api.AuthenticatedUser;
