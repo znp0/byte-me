@@ -5,6 +5,7 @@ from dataclasses import asdict, replace
 import json
 import math
 from pathlib import Path
+import re
 import shutil
 from statistics import mean, median
 import subprocess
@@ -48,9 +49,16 @@ def measure(path, config):
         api = row["api"]
         if int(row["target_rps"]) != config.mixed_load[api] or row["duration"] != config.duration:
             raise ValueError(f"Unexpected workload in {path}")
-        apis[api] = {key: number(row, key) for key in (RPS, *LATENCIES, *COUNTS, "load_met")}
-        if not all(apis[api][key] for key in (RPS, *LATENCIES)):
-            raise ValueError(f"No usable successful samples for {api} in {path}")
+        data = {key: number(row, key) for key in (RPS, *COUNTS, "load_met")}
+        if data["successful_requests"] == 0:
+            if data[RPS] != 0 or any(row[key] != "" for key in LATENCIES):
+                raise ValueError(f"Inconsistent zero-success result for {api} in {path}")
+            data.update(dict.fromkeys(LATENCIES))
+        else:
+            data.update({key: number(row, key) for key in LATENCIES})
+            if not all(data[key] > 0 for key in (RPS, *LATENCIES)):
+                raise ValueError(f"Invalid successful samples for {api} in {path}")
+        apis[api] = data
 
     samples = [r for r in rows(path / "server.csv") if r["phase"] == "sample"]
     # k6 is already reaped at the end. Use only intervals with live processes.
@@ -66,23 +74,41 @@ def measure(path, config):
     if any(len(samples) - stats["missing_" + k] < expected * LIMITS["min_coverage"]
            for k in (*CPU, "hikari_pending")):
         raise ValueError(f"Missing CPU or Hikari pending in {path}")
-    stats["cpu_cost"] = (stats[CPU[0]] + stats[CPU[1]]) / sum(a[RPS] for a in apis.values())
+    successful_rps = sum(a[RPS] for a in apis.values())
+    stats["cpu_cost"] = (stats[CPU[0]] + stats[CPU[1]]) / successful_rps if successful_rps else None
     return apis, stats
+
+
+def complete_median(values):
+    values = list(values)
+    # A failed repetition must not disappear from the aggregate.
+    return median(values) if all(v is not None for v in values) else None
 
 
 def summarize(paths, config):
     runs = [measure(p, config) for p in paths]
     result = {}
     for api in config.mixed_load:
-        result[api] = {key: (sum if key in COUNTS or key == "load_met" else median)(
+        result[api] = {key: (sum if key in COUNTS or key == "load_met" else complete_median)(
             data[api][key] for data, _ in runs) for key in runs[0][0][api]}
-    resources = {key: median(stats[key] for _, stats in runs)
+    resources = {key: complete_median(stats[key] for _, stats in runs)
                  for key in (*CPU, "hikari_pending", "cpu_cost")}
     return dict(apis=result, resources=resources, telemetry=[stats for _, stats in runs],
                 runs=[p.name for p in paths])
 
 
+def missing_successes(result):
+    return [api for api, data in result["apis"].items()
+            if data[RPS] == 0 or any(data[key] is None for key in LATENCIES)]
+
+
 def compare(base, candidate):
+    unavailable = [f"baseline {api}: no successful samples in at least one run"
+                   for api in missing_successes(base)]
+    unavailable += [f"{api}: no successful samples in at least one run"
+                    for api in missing_successes(candidate)]
+    if unavailable:
+        return dict(score=None, reasons=unavailable)
     reasons = []
     ratios = []
     for api, ref in base["apis"].items():
@@ -113,8 +139,18 @@ def compare(base, candidate):
 def select(results, baseline):
     decisions = {key: compare(results[baseline], data) for key, data in results.items() if key != baseline}
     eligible = [key for key, info in decisions.items() if not info["reasons"]]
-    winner = max(eligible, key=lambda key: decisions[key]["score"], default=baseline)
+    winner = (None if missing_successes(results[baseline]) else
+              max(eligible, key=lambda key: decisions[key]["score"], default=baseline))
     return dict(baseline=baseline, selected=winner, comparisons=decisions)
+
+
+def verify_revision(runner, dataset, expected_revision):
+    if not re.fullmatch(r"[0-9a-f]{40}", expected_revision):
+        raise ValueError("Expected a full Git commit for --revision")
+    revision, _ = runner.manifest.inputs(dataset)
+    if revision != expected_revision:
+        raise ValueError(f"Stale dataset: expected {expected_revision}, found {revision}")
+    return revision
 
 
 def workload(runner, protocol):
@@ -127,12 +163,12 @@ def workload(runner, protocol):
     return config
 
 
-def experiment(output, runner, base):
+def experiment(output, runner, base, expected_revision=None):
     if base.runs < 3 or base.warmup == "0s":
         raise ValueError("Selection requires at least three runs after warm-up")
     output.mkdir(parents=True, exist_ok=False)
     shutil.copy(__file__, output)
-    save(output / "plan.json", dict(case=CASE, config=asdict(base), pools=POOLS,
+    save(output / "plan.json", dict(case=CASE, revision=expected_revision, config=asdict(base), pools=POOLS,
                                     threads=THREADS, limits=LIMITS))
     base_config = json.loads(json.dumps(asdict(base)))
     reference = None
@@ -150,6 +186,8 @@ def experiment(output, runner, base):
             raise ValueError(f"Incomplete repetitions for {name}")
         for path in paths:
             report = json.loads((path / "manifest.json").read_text())
+            if expected_revision is not None and report["revision"] != expected_revision:
+                raise ValueError(f"Unexpected build revision in {path}")
             if report["config"] != json.loads(json.dumps(asdict(config))):
                 raise ValueError(f"Unexpected configuration in {path}")
             # The runner verifies repetitions. Compare across groups too, after
@@ -167,16 +205,21 @@ def experiment(output, runner, base):
     pools = {pool: evaluate(pool, THREADS[0]) for pool in POOLS}
     hikari = select(pools, POOLS[0])
     save(output / "hikari.json", hikari)
-    pool = hikari["selected"]
+    # Keep collecting the Tomcat stage even if the pool control is unusable.
+    # Neither stage can establish a recommendation without a valid control.
+    pool = hikari["selected"] if hikari["selected"] is not None else POOLS[0]
     threads = {THREADS[0]: pools[pool]}
     for count in THREADS[1:]:
         threads[count] = evaluate(pool, count)
     tomcat = select(threads, THREADS[0])
-    winner = threads[tomcat["selected"]]
+    selected = None
+    if hikari["selected"] is not None and tomcat["selected"] is not None:
+        selected = replace(base, hikari_maximum_pool_size=pool, tomcat_max_threads=tomcat["selected"])
     selection = dict(hikari=hikari, tomcat=tomcat,
-                     all_targets_met=all(a["load_met"] == base.runs for a in winner["apis"].values()))
-    selected = replace(base, hikari_maximum_pool_size=pool, tomcat_max_threads=tomcat["selected"])
-    save(output / "selected-config.json", asdict(selected))
+                     all_targets_met=selected is not None and all(
+                         a["load_met"] == base.runs for a in threads[tomcat["selected"]]["apis"].values()))
+    if selected is not None:
+        save(output / "selected-config.json", asdict(selected))
     save(output / "selection.json", selection)
     print(json.dumps(selection, indent=2))
 
@@ -184,6 +227,7 @@ def experiment(output, runner, base):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, required=True)
+    parser.add_argument("--revision", required=True, help="Full Git commit of the intended application build")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--protocol", type=Path, default=Path(__file__).parent / "configs/baseline-20261215.json")
     args = parser.parse_args()
@@ -193,4 +237,5 @@ if __name__ == "__main__":
     import runner
     if Path(runner.__file__).resolve().parent != dataset:
         parser.error("Missing dataset runner")
-    experiment(args.output.resolve(), runner, workload(runner, json.loads(args.protocol.read_text())))
+    revision = verify_revision(runner, dataset, args.revision)
+    experiment(args.output.resolve(), runner, workload(runner, json.loads(args.protocol.read_text())), revision)

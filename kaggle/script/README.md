@@ -267,23 +267,32 @@ Xem [kết quả local với 500 giỏ độc lập](../results/local-multi-510f
 Dùng một bản build Phase 2 cho toàn bộ phép đo trong cùng phiên Kaggle CPU.
 Từ thư mục gốc repo, chuẩn bị dataset riêng theo hướng dẫn phía trên.
 Hai file bổ sung điều phối phép đo, nằm ngoài danh sách checksum của runner.
+Build phải có các thay đổi hiện tại, gồm BCrypt bulkhead và tối ưu Cart/Food/JDBC.
+Kết quả `p11-9f84e25` chỉ là dữ liệu lịch sử cho bản trước các thay đổi đó.
 
 ```bash
 bash kaggle/script/prepare-dataset.sh HEAD
 cp kaggle/script/{pool_tuning.py,configs/baseline-20261215.json} kaggle/dataset/benchmark/
+git rev-parse HEAD
 ```
 
 Gắn dataset vào notebook, chạy ô cài đặt đầu tiên để có Java, MySQL, k6
 và `DATASET_DIR`. Chạy ô sau thay cho các ô đo thông thường.
 
 ```python
+# Dán commit đầy đủ từ git rev-parse HEAD khi chuẩn bị build, độc lập với dataset.
+EXPECTED_REVISION = "<40 ký tự của commit cần đo>"
 subprocess.run([
     sys.executable, str(DATASET_DIR / "pool_tuning.py"),
     "--dataset", str(DATASET_DIR),
+    "--revision", EXPECTED_REVISION,
     "--protocol", str(DATASET_DIR / "baseline-20261215.json"),
     "--output", "/kaggle/working/p11",
 ], check=True)
 ```
+
+Script đối chiếu revision của dataset trước khi chạy và kiểm tra từng manifest
+với commit yêu cầu. Dataset cũ bị từ chối trước khi tạo kết quả tuning.
 
 Dùng thư mục đầu ra mới cho mỗi lần chạy. Kịch bản `mixed-login-60` giữ
 Foods 300, Cart 200, Login 60 request/giây với 100 VU cấp trước mỗi API,
@@ -306,6 +315,12 @@ chia tổng successful RPS. Lấy mức pending lớn nhất quan sát được 
 So trung vị các lượt và loại nếu chi phí CPU tăng quá 10% hoặc pending tăng
 hơn 1. Báo CPU k6 riêng. Dừng chọn khi một lượt có dưới 80% mẫu định kỳ
 dùng được cho bất kỳ chỉ số CPU hoặc pending nào.
+
+Nếu một API không có request thành công trong bất kỳ lượt nào, giữ số đếm
+lỗi/từ chối, ghi successful latency là `null` và loại cấu hình đó; các cấu hình
+còn lại vẫn được đo. Chi phí CPU trên request thành công là `null` nếu cả lượt
+không có request thành công. Nếu đối chứng thiếu mẫu thành công, vẫn thu đủ hai
+bước nhưng ghi lựa chọn là `null` và không xuất `selected-config.json`.
 
 Điểm mỗi API là `tỷ lệ RPS / sqrt(tỷ lệ p95 × tỷ lệ p99)`. Chọn cấu hình
 đủ điều kiện có trung bình nhân điểm ba API cao nhất và đạt ít nhất 1,05.

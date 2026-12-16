@@ -44,6 +44,51 @@ class PoolTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "warm-up"):
                 tuning.experiment(self.output, runner, config)
 
+    def summary_rows(self, config, failed=()):
+        rows = [dict(api=api, target_rps=rate, duration=config.duration,
+                     successful_requests=100, **result()["apis"][api])
+                for api, rate in config.mixed_load.items()]
+        for row in rows:
+            if row["api"] in failed:
+                row.update(successful_requests=0, successful_rps=0, successful_p95_ms="",
+                           successful_p99_ms="", rejected_requests=100, load_met=0)
+        return rows
+
+    def samples(self):
+        return [dict(phase="sample", missed_intervals="0", late_s=".02", errors="",
+                     jvm_cpu_pct="220", mysql_cpu_pct="80", k6_cpu_pct="15",
+                     hikari_pending="2") for _ in range(12)]
+
+    def test_zero_successes_are_preserved_with_null_latency_and_cpu_cost(self):
+        for failed in (("login",), tuple(self.base.mixed_load)):
+            with self.subTest(failed=failed), patch.object(tuning, "rows", side_effect=[
+                    self.summary_rows(self.base, failed), self.samples()]):
+                apis, resources = tuning.measure(self.output, self.base)
+            for api in failed:
+                self.assertIsNone(apis[api]["successful_p95_ms"])
+                self.assertEqual(apis[api]["rejected_requests"], 100)
+            if len(failed) == 3:
+                self.assertIsNone(resources["cpu_cost"])
+            else:
+                self.assertEqual(resources["cpu_cost"], 1.5)
+            tuning.save(self.output.with_suffix(".json"), dict(apis=apis, resources=resources))
+
+    def test_zero_success_does_not_hide_inconsistent_measurements(self):
+        for field, value in (("successful_rps", 1), ("successful_p95_ms", 12)):
+            rows = self.summary_rows(self.base, ("login",))
+            next(row for row in rows if row["api"] == "login")[field] = value
+            with patch.object(tuning, "rows", return_value=rows), \
+                    self.assertRaisesRegex(ValueError, "Inconsistent zero-success"):
+                tuning.measure(self.output, self.base)
+
+    def test_stale_or_abbreviated_revision_is_rejected(self):
+        with patch.object(runner.manifest, "inputs", return_value=("a" * 40, {})):
+            self.assertEqual(tuning.verify_revision(runner, self.output, "a" * 40), "a" * 40)
+            with self.assertRaisesRegex(ValueError, "Stale dataset"):
+                tuning.verify_revision(runner, self.output, "b" * 40)
+            with self.assertRaisesRegex(ValueError, "full Git commit"):
+                tuning.verify_revision(runner, self.output, "aaaaaaa")
+
     def fake_run(self, root, config):
         paths = []
         for i in range(config.runs):
@@ -53,6 +98,55 @@ class PoolTests(unittest.TestCase):
                                                   sha256={}, environment={}, fixture={"rows": 1}))
             paths.append(p)
         return paths
+
+    def test_one_zero_success_repetition_rejects_candidate_and_continues(self):
+        original_measure = tuning.measure
+
+        def measured(path, config):
+            failed = ("login",) if config.hikari_maximum_pool_size == 4 and path.name == "0" else ()
+            with patch.object(tuning, "rows", side_effect=[self.summary_rows(config, failed), self.samples()]):
+                return original_measure(path, config)
+
+        with patch.object(runner, "run", side_effect=self.fake_run) as run, \
+                patch.object(tuning, "measure", side_effect=measured), patch.object(tuning.time, "sleep"):
+            tuning.experiment(self.output, runner, self.base)
+        self.assertEqual(run.call_count, 8)
+        data = json.loads((self.output / "results.json").read_text())
+        login = data["hikari-4-tomcat-200"]["apis"]["login"]
+        self.assertEqual(login["successful_rps"], 100)
+        self.assertIsNone(login["successful_p95_ms"])
+        self.assertEqual(login["rejected_requests"], 100)
+        selection = json.loads((self.output / "selection.json").read_text())
+        rejected = selection["hikari"]["comparisons"]["4"]
+        self.assertIsNone(rejected["score"])
+        self.assertIn("login: no successful samples in at least one run", rejected["reasons"])
+        self.assertEqual(selection["hikari"]["selected"], 50)
+        self.assertTrue((self.output / "selected-config.json").exists())
+
+    def test_unusable_control_collects_all_results_without_recommending_a_config(self):
+        original_measure = tuning.measure
+
+        def measured(path, config):
+            with patch.object(tuning, "rows", side_effect=[
+                    self.summary_rows(config, tuple(config.mixed_load)), self.samples()]):
+                return original_measure(path, config)
+
+        with patch.object(runner, "run", side_effect=self.fake_run) as run, \
+                patch.object(tuning, "measure", side_effect=measured), patch.object(tuning.time, "sleep"):
+            tuning.experiment(self.output, runner, self.base)
+        self.assertEqual(run.call_count, 8)
+        self.assertEqual(len(json.loads((self.output / "results.json").read_text())), 8)
+        selection = json.loads((self.output / "selection.json").read_text())
+        self.assertIsNone(selection["hikari"]["selected"])
+        self.assertIsNone(selection["tomcat"]["selected"])
+        self.assertFalse(selection["all_targets_met"])
+        self.assertFalse((self.output / "selected-config.json").exists())
+
+    def test_run_manifest_must_match_the_requested_revision(self):
+        with patch.object(runner, "run", side_effect=self.fake_run), \
+                self.assertRaisesRegex(ValueError, "Unexpected build revision"):
+            tuning.experiment(self.output, runner, self.base, "b" * 40)
+        self.assertFalse((self.output / "selection.json").exists())
 
     def test_two_stages_reuse_control_and_only_change_one_setting(self):
         def summary(paths, config):

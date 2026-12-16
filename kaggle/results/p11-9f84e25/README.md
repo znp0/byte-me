@@ -1,4 +1,8 @@
-s# P1.11 — Chọn HikariCP và Tomcat trên Kaggle CPU
+# P1.11 — Chọn HikariCP và Tomcat trên Kaggle CPU
+
+**Kết quả lịch sử, chưa chốt mục 11 cho Phase 2 hiện tại.** JAR `9f84e25`
+chưa có BCrypt bulkhead và các tối ưu Cart/Food/JDBC. Cần đo lại bằng build mới
+theo [quy trình có kiểm tra commit](../../script/README.md#p111--chọn-hikari-và-tomcat).
 
 **Giữ đối chứng Hikari 50, Tomcat 200 cho benchmark.** Cả 7 phương án
 thay thế đều làm giảm successful RPS của Cart và Foods quá 5% và tăng độ trễ
