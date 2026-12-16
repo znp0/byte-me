@@ -2,6 +2,8 @@ package org.example.service;
 
 import java.util.Objects;
 import java.util.List;
+import org.example.common.AccountPersistenceException;
+import org.example.common.DuplicateAccountException;
 import org.example.dto.*;
 import org.example.entity.AccountStatus;
 import org.example.repository.AccountRepository;

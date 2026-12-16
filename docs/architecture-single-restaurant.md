@@ -7,11 +7,18 @@ Mã nguồn được tổ chức theo nhiệm vụ của từng tầng kỹ thu�
 | --- | --- | --- | --- |
 | Bảo mật | `config.SecurityConfiguration`, `platform.security` | Xác thực JWT, phân quyền endpoint theo vai trò, giới hạn đăng nhập | Spring Security |
 | API / Web | `controller`, `dto` | Tiếp nhận và điều hướng HTTP/JSON request, `@Valid` kiểm tra dữ liệu đầu vào, bóc tách `CurrentUser` | Service, DTO, entity enum, `shared.api`, Spring Web |
-| Nghiệp vụ | `service` | Quy tắc nghiệp vụ, ranh giới transaction (`@Transactional`), ném lỗi nghiệp vụ (`BusinessException` ở Food/Cart/Order; `AuthFailure`, `DuplicateAccountException`, `AccountPersistenceException` ở Auth) | Repository, Entity, DTO, các Service khác. **Không** import Spring Web/HTTP, Servlet, Spring Data, JDBC, JPA, Hibernate |
+| Nghiệp vụ | `service` | Quy tắc nghiệp vụ, ranh giới transaction (`@Transactional`), ném lỗi nghiệp vụ (`BusinessException` ở Food/Cart/Order; `AuthFailure` và lỗi tài khoản dùng chung ở Auth) | Repository, Entity, DTO, common, các Service khác. **Không** import Spring Web/HTTP, Servlet, Spring Data, JDBC, JPA, Hibernate |
 | Truy cập dữ liệu | `repository`, `entity` | Spring Data JPA (CRUD, custom query, `CartRepository.saveChanges`), ánh xạ thực thể CSDL | JPA/Hibernate, MySQL |
-| Dùng chung | `common`, `shared.api` | `BusinessException`, `CurrentUser`, `ApiError`, `GlobalErrors`; `AuthenticatedUser`, `Role` | — |
+| Dùng chung | `common`, `shared.api` | `BusinessException`, `AccountPersistenceException`, `DuplicateAccountException`, `CurrentUser`, `ApiError`, `GlobalErrors`; `AuthenticatedUser`, `Role` | Không phụ thuộc Controller, Service, Repository, DTO, Entity, config hay platform |
 
 Lỗi nghiệp vụ: service của Food/Cart/Order ném `BusinessException(type, code, message)`; `GlobalErrors` đổi `INVALID/FORBIDDEN/NOT_FOUND/CONFLICT` thành 400/403/404/409 với body `{status, code, message, path, fieldErrors}`. Auth giữ handler riêng `AuthErrors` cho `AuthFailure` và `DuplicateAccountException`.
+
+`AccountPersistenceException` và `DuplicateAccountException` nằm trong `common` để repository,
+service và handler cùng sử dụng mà không tạo phụ thuộc ngược `repository → service`.
+`MySqlAccountRepository` vẫn đổi lỗi MySQL 1062 trên `uq_users_email`/`uq_users_phone`
+thành `DuplicateAccountException`; Auth trả `409 ACCOUNT_CONFLICT`. Lỗi truy cập dữ liệu
+khác được bọc bằng `AccountPersistenceException`, giữ nguyên cause và trả
+`500 INTERNAL_ERROR` với thông báo chung qua `GlobalErrors`.
 
 ## Sơ đồ kiến trúc
 
@@ -78,6 +85,22 @@ Quy tắc ranh giới phân tầng:
 - `CartItem` chỉ lưu `foodId`; Cart lấy thông tin món để hiển thị qua `FoodService.findByIds` và kiểm tra món còn bán qua `FoodService.getAvailableFood`.
 - `OrderItem` chỉ lưu `foodId` cùng snapshot `foodName`/`unitPrice`; Order không phụ thuộc entity `Food`.
 - Controller chỉ gọi qua Service; không bao giờ gọi trực tiếp Repository. Service không phụ thuộc Controller.
+- Repository không phụ thuộc Service, Controller, config hay platform. Service không phụ thuộc config/platform; adapter triển khai các interface `PasswordHasher`/`TokenIssuer` trong service.
+- Entity/DTO không phụ thuộc các tầng Controller, Service, Repository, config hay platform. `common`/`shared` không phụ thuộc các tầng sử dụng chúng hoặc Entity/DTO.
+- ArchUnit kiểm tra toàn bộ mã production, loại test fixture: các package tầng khớp `org.example.(*)..` không có cycle. Quy tắc này gom các package con theo tầng; không kiểm tra cycle giữa các class trong cùng tầng.
+
+Kiểm chứng mục 18: chạy `ArchitectureTest` mới trên source gốc `2b67c98` phát hiện
+đúng hai vi phạm: repository phụ thuộc service qua exception và cycle
+`repository → service → repository`. Sau khi chuyển exception sang `common`,
+cả 8 quy tắc đạt. Regression Auth kiểm tra thêm lỗi MySQL trùng email/phone,
+giữ cause của lỗi persistence và response `409 ACCOUNT_CONFLICT`/`500 INTERNAL_ERROR`
+(body và `Cache-Control: no-store`).
+
+Regression ngày 2026-12-16: `mvn -B -ntp clean verify` đạt **163 tests, 0 failure,
+0 error, 0 skipped; BUILD SUCCESS**, gồm MySQL 8.4 Testcontainers và build JAR.
+Môi trường: image `maven:3.9.11-eclipse-temurin-21`, host network,
+`TESTCONTAINERS_HOST_OVERRIDE=127.0.0.1`. Với JDK 21, Maven Wrapper và Docker,
+chạy lại bằng `./mvnw -B -ntp clean verify`.
 
 ## Sequence UC13 — Tạo đơn hàng
 

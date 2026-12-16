@@ -1,6 +1,8 @@
 package org.example;
 
 import java.util.Optional;
+import org.example.common.AccountPersistenceException;
+import org.example.common.DuplicateAccountException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -164,6 +166,42 @@ class AuthWebAndServiceTest {
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.expiresIn").value(5400))
                 .andExpect(jsonPath("$.user.id").value("1"));
+    }
+
+    @Test
+    void webDuplicateAccountKeepsConflictContract() throws Exception {
+        when(registerService.register(any())).thenThrow(new DuplicateAccountException());
+
+        http.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsBytes(new RegisterRequest(
+                        "Customer", "a@example.com", "0900000001", "Password123!", "Password123!"))))
+                .andExpect(status().isConflict())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.code").value("ACCOUNT_CONFLICT"))
+                .andExpect(jsonPath("$.message").value("Thông tin tài khoản đã được sử dụng."))
+                .andExpect(jsonPath("$.path").value("/api/auth/register"));
+    }
+
+    @Test
+    void webPersistenceFailuresKeepInternalErrorContract() throws Exception {
+        var failure = new AccountPersistenceException(new IllegalStateException("private database detail"));
+        when(registerService.register(any())).thenThrow(failure);
+        when(loginService.login(any())).thenThrow(failure);
+
+        for (String path : new String[]{"/api/auth/register", "/api/auth/token"}) {
+            Object request = path.endsWith("register")
+                    ? new RegisterRequest("Customer", "a@example.com", "0900000001", "Password123!", "Password123!")
+                    : new LoginRequest("a@example.com", "Password123!");
+            http.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsBytes(request)))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.status").value(500))
+                    .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                    .andExpect(jsonPath("$.message").value("Đã xảy ra lỗi hệ thống."))
+                    .andExpect(jsonPath("$.path").value(path));
+        }
     }
 
     @Test

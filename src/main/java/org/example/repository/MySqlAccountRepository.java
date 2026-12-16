@@ -7,8 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.example.dto.*;
 import org.example.entity.AccountStatus;
 import org.example.entity.User;
-import org.example.service.AccountPersistenceException;
-import org.example.service.DuplicateAccountException;
+import org.example.common.AccountPersistenceException;
+import org.example.common.DuplicateAccountException;
 import org.example.shared.api.Role;
 
 @Repository
