@@ -6,6 +6,7 @@ import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.configuration.SpringDocSecurityConfiguration;
 import org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration;
+import java.sql.SQLException;
 import java.sql.SQLTransientConnectionException;
 import java.time.Instant;
 import java.util.List;
@@ -17,6 +18,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.dao.QueryTimeoutException;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -24,14 +26,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.TransactionTimedOutException;
 import org.example.common.BusinessException;
+import org.example.common.CheckoutOverloadedException;
+import org.example.common.CheckoutOverloadedException.Reason;
 import org.example.config.SecurityConfiguration;
 import org.example.controller.OrderController;
 import org.example.dto.OrderDto;
 import org.example.dto.OrderPage;
 import org.example.entity.*;
 import org.example.service.OrderService;
-import org.example.platform.checkout.CheckoutOverloadedException;
-import org.example.platform.checkout.CheckoutOverloadedException.Reason;
 import org.example.platform.security.LoginRateLimiter;
 import org.example.shared.api.Role;
 import static org.mockito.ArgumentMatchers.*;
@@ -295,7 +297,9 @@ class OrderWebTest {
 
         for (var timeoutEx : List.<RuntimeException>of(
                 new QueryTimeoutException("Statement cancelled due to timeout"),
-                new TransactionTimedOutException("Transaction timed out"))) {
+                new TransactionTimedOutException("Transaction timed out"),
+                new JpaSystemException(new RuntimeException("Unable to rollback against JDBC Connection",
+                        new SQLException("Connection is closed"))))) {
             doThrow(timeoutEx).when(service).create(anyLong(), any());
             http.perform(post("/api/orders").header("Authorization", "Bearer customer")
                     .contentType("application/json")

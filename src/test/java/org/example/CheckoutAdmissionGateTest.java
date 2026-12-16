@@ -7,9 +7,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.example.common.CheckoutOverloadedException;
+import org.example.common.CheckoutOverloadedException.Reason;
 import org.example.platform.checkout.CheckoutAdmissionGate;
-import org.example.platform.checkout.CheckoutOverloadedException;
-import org.example.platform.checkout.CheckoutOverloadedException.Reason;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -1,4 +1,4 @@
-package org.example.platform.checkout;
+package org.example.common;
 
 public final class CheckoutOverloadedException extends RuntimeException {
     public enum Reason {

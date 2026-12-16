@@ -2,12 +2,15 @@ package org.example.common;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.SocketTimeoutException;
+import java.sql.SQLException;
+import java.sql.SQLNonTransientConnectionException;
+import java.sql.SQLRecoverableException;
 import java.sql.SQLTimeoutException;
 import java.sql.SQLTransientConnectionException;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.Locale;
 import java.util.Set;
-import org.example.platform.checkout.CheckoutOverloadedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -111,7 +114,9 @@ public class GlobalErrors {
     @ExceptionHandler({JpaSystemException.class, TransactionSystemException.class})
     ResponseEntity<ApiError> jpaOrTransactionFailure(RuntimeException e, HttpServletRequest r) {
         if (hasCause(e, TransactionTimedOutException.class, QueryTimeoutException.class,
-                SQLTimeoutException.class, SocketTimeoutException.class)) {
+                SQLTimeoutException.class, SocketTimeoutException.class,
+                SQLRecoverableException.class, SQLNonTransientConnectionException.class)
+                || hasClosedOrBrokenConnectionCause(e)) {
             log.warn("Hết thời gian chờ JPA hoặc giao dịch tại {}: {}", r.getRequestURI(), e.getMessage());
             return serviceUnavailable(r, 1L, "DB_TIMEOUT",
                     "Yêu cầu xử lý cơ sở dữ liệu vượt quá thời gian cho phép, vui lòng thử lại sau.");
@@ -156,6 +161,30 @@ public class GlobalErrors {
             for (Class<? extends Throwable> type : types) {
                 if (type.isInstance(current)) {
                     return true;
+                }
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
+    private static boolean hasClosedOrBrokenConnectionCause(Throwable error) {
+        Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        Throwable current = error;
+        while (current != null && visited.add(current)) {
+            if (current instanceof SQLException sql) {
+                String sqlState = sql.getSQLState();
+                if (sqlState != null && sqlState.startsWith("08")) {
+                    return true;
+                }
+                String msg = sql.getMessage();
+                if (msg != null) {
+                    String lower = msg.toLowerCase(Locale.ROOT);
+                    if (lower.contains("connection is closed")
+                            || lower.contains("communications link failure")
+                            || lower.contains("socket closed")) {
+                        return true;
+                    }
                 }
             }
             current = current.getCause();
