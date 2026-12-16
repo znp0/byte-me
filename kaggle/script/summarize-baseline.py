@@ -74,7 +74,7 @@ def summarize(root, protocol_path):
                     environments[group + "/" + label] = data["environment"]
                     rows = read_csv(output / "summary.csv")
                     column = "target_rps" if expected.arrival else "vus"
-                    found = {(row["api"], int(row[column])) for row in rows}
+                    found = {(row["api"], int(row[column] or row["vus"])) for row in rows}
                     if found != pairs or len(found) != len(rows):
                         issues.append(f"{case['name']}/{label}/{repetition}: incomplete measurements")
                     for row in rows:

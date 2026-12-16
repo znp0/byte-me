@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirement(name = "bearerAuth")
 @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
 @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
+@ApiResponse(responseCode = "503", ref = "#/components/responses/ServiceUnavailable")
 @ApiResponse(responseCode = "500", ref = "#/components/responses/InternalServerError")
 @RestController
 @RequestMapping("/api/cart")

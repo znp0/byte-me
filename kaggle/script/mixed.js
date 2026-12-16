@@ -4,8 +4,8 @@ import { baseOptions, request, scenario, summary, thresholds, workload } from ".
 // Each API has its own VU pool or arrival schedule, including when Login saturates.
 export const options = { ...baseOptions, scenarios: {}, thresholds: {} };
 for (const [api, spec] of Object.entries(workload)) {
-  options.scenarios[api] = scenario(spec);
-  Object.assign(options.thresholds, thresholds("{scenario:" + api + "}"));
+  options.scenarios[api] = scenario(spec, api);
+  Object.assign(options.thresholds, thresholds("{scenario:" + api + "}", api));
 }
 
 export default function () {

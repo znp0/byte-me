@@ -13,7 +13,8 @@ from mysql_client import command as mysql_command
 FIELDS = [
     "api", "vus", "target_rps", "timestamp", "interval_s", "phase", "late_s", "missed_intervals", "collection_s",
     "jvm_pid", "jvm_cpu_pct", "jvm_rss_bytes", "mysql_pid", "mysql_cpu_pct", "mysql_rss_bytes",
-    "k6_pid", "k6_cpu_pct", "k6_rss_bytes", "hikari_pending", "http_interval_s", "server_rps",
+    "k6_pid", "k6_cpu_pct", "k6_rss_bytes", "hikari_pending", "checkout_waiting", "checkout_queue_wait_count",
+    "checkout_queue_wait_avg_ms", "checkout_queue_wait_max_ms", "http_interval_s", "server_rps",
     "server_avg_ms", "sql_interval_s", "sql_count", "sql_avg_ms", "errors",
 ]
 SQL = """
@@ -91,6 +92,18 @@ def metric(url, headers, timeout, name, tags=()):
     return values["COUNT"], values["TOTAL_TIME"] * 1000
 
 
+def optional_metric(url, headers, timeout, name):
+    response = requests.get(url + "/actuator/metrics/" + name, headers=headers,
+                            timeout=timeout, allow_redirects=False)
+    if response.status_code == 404:
+        return None
+    response.raise_for_status()
+    values = {m["statistic"]: m["value"] for m in response.json()["measurements"]}
+    if name == "checkout.admission.waiting":
+        return values["VALUE"]
+    return values["COUNT"], values["TOTAL_TIME"] * 1000, values.get("MAX", 0) * 1000
+
+
 def attempt(errors, source, fn, *args):
     try:
         return fn(*args)
@@ -105,6 +118,8 @@ def attempt(errors, source, fn, *args):
 
 def timed(fn, *args):
     value = fn(*args)
+    if value is None:
+        return time.monotonic(), None
     if not all(math.isfinite(v) and v >= 0 for v in (value if isinstance(value, tuple) else (value,))):
         raise ValueError("Invalid measurement")
     return time.monotonic(), value
@@ -140,6 +155,9 @@ def collect(pool, config, database, headers, tags, errors):
     # A mixed run has no single route. Avoid including management traffic in its RPS.
     if tags is not None:
         jobs["http"] = pool.submit(timed, metric, *args, "http.server.requests", tags)
+    if "checkout" in config.apis or "checkout" in config.mixed_load:
+        jobs["checkout_waiting"] = pool.submit(timed, optional_metric, *args, "checkout.admission.waiting")
+        jobs["checkout_wait"] = pool.submit(timed, optional_metric, *args, "checkout.admission.wait")
     return {key: attempt(errors, key, job.result) for key, job in jobs.items()}
 
 
@@ -180,6 +198,8 @@ def monitor(process, writer, api, users, config, database, headers, tags, pids, 
     sample_processes(row, pids, previous, None, errors)
     if before["hikari"] is not None:
         row["hikari_pending"] = before["hikari"][1]
+    if before.get("checkout_waiting") is not None and before["checkout_waiting"][1] is not None:
+        row["checkout_waiting"] = before["checkout_waiting"][1]
     writer.writerow(dict(row, errors=";".join(errors)))
     deadline = start + period
     while True:
@@ -202,6 +222,17 @@ def monitor(process, writer, api, users, config, database, headers, tags, pids, 
         after = collect(pool, config, database, headers, tags, errors)
         if after["hikari"] is not None:
             row["hikari_pending"] = after["hikari"][1]
+        if after.get("checkout_waiting") is not None and after["checkout_waiting"][1] is not None:
+            row["checkout_waiting"] = after["checkout_waiting"][1]
+        if after.get("checkout_wait") is not None and after["checkout_wait"][1] is not None:
+            before_wait = (before.get("checkout_wait") or (None, None))[1] or (0, 0, 0)
+            curr_cnt, curr_total, curr_max = after["checkout_wait"][1]
+            delta_cnt = curr_cnt - before_wait[0]
+            delta_total = curr_total - before_wait[1]
+            if delta_cnt >= 0 and delta_total >= 0:
+                row["checkout_queue_wait_count"] = delta_cnt
+                row["checkout_queue_wait_avg_ms"] = (delta_total / delta_cnt) if delta_cnt else 0.0
+            row["checkout_queue_wait_max_ms"] = curr_max
         for source in ("sql", "http"):
             if source not in after:
                 continue

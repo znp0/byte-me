@@ -37,8 +37,8 @@ public class OrderService {
     private final FoodService foodService;
     private final Clock clock;
 
-    // Checkout runs atomically.
-    @Transactional
+    // Checkout runs atomically with a bounded transaction timeout.
+    @Transactional(timeoutString = "${order.checkout.transaction-timeout-seconds:10}")
     public OrderDto create(long customerId, CreateOrderRequest request) {
         CreateOrderRequest input = applyOrderTypeRules(request);
         Map<Long, Integer> cart = cartService.getItemsForCheckout(customerId);

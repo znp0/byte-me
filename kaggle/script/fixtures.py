@@ -49,7 +49,7 @@ class Fixture:
         self.database = database
         self.log = log
         self.config = config
-        self.checkout = config.apis == ("checkout",)
+        self.checkout = config.apis == ("checkout",) or "checkout" in config.mixed_load
         self.count = config.account_count
         self.app_url = config.app_url
         self.customers = range(START, START + self.count)
@@ -238,7 +238,15 @@ class Fixture:
 
     def check_checkout(self, result, users, path):
         current = read_rows(self.database, self.log, self.config.mysql_port)
-        report = checkout_report(self.before, current, result, self.customers[:users])
+        if self.config.mixed_load:
+            buyers = [r["user"] for r in result.get("receipts", [])]
+            if len(buyers) == users and len(set(buyers)) == users and set(buyers) <= set(self.customers):
+                expected_users = sorted(buyers)
+            else:
+                expected_users = list(self.customers[:users])
+        else:
+            expected_users = list(self.customers[:users])
+        report = checkout_report(self.before, current, result, expected_users)
         path.write_text(json.dumps(report, indent=2) + "\n")
         if report["errors"]:
             print(f"Checkout correctness failed: {path} {report['errors']}", file=self.log, flush=True)

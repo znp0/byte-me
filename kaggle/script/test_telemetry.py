@@ -157,3 +157,33 @@ class TelemetryTests(unittest.TestCase):
         self.assertAlmostEqual(process.wait.call_args.kwargs["timeout"], 2.9)
         self.assertEqual(end["phase"], "end")
         self.assertNotIn("k6_pid", end)
+
+    def test_checkout_admission_metrics_collected_only_for_checkout_runs(self):
+        def fake_get(url, **kwargs):
+            resp = Mock(status_code=200)
+            if url.endswith("hikaricp.connections.pending"):
+                resp.json.return_value = {"measurements": [{"statistic": "VALUE", "value": 1}]}
+            elif url.endswith("checkout.admission.waiting"):
+                resp.json.return_value = {"measurements": [{"statistic": "VALUE", "value": 4}]}
+            elif url.endswith("checkout.admission.wait"):
+                resp.json.return_value = {"measurements": [
+                    {"statistic": "COUNT", "value": 10},
+                    {"statistic": "TOTAL_TIME", "value": 0.5},
+                    {"statistic": "MAX", "value": 0.12},
+                ]}
+            else:
+                resp.json.return_value = {"measurements": [
+                    {"statistic": "COUNT", "value": 20},
+                    {"statistic": "TOTAL_TIME", "value": 1.0},
+                ]}
+            return resp
+
+        errors = []
+        cfg = Config(mixed_load={"checkout": 50, "foods": 100, "cart": 50})
+        with patch("requests.get", side_effect=fake_get), \
+                patch("telemetry.sql_counters", return_value=(10, 20.0)), \
+                ThreadPoolExecutor(3) as pool:
+            data = telemetry.collect(pool, cfg, "db", {}, None, errors)
+        self.assertEqual(errors, [])
+        self.assertEqual(data["checkout_waiting"][1], 4)
+        self.assertEqual(data["checkout_wait"][1], (10, 500.0, 120.0))

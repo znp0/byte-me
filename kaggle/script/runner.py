@@ -25,6 +25,11 @@ import manifest
 from mysql_client import command as mysql_command
 
 
+ALLOWED_APP_ENV_RE = re.compile(
+    r"^(ORDER_CHECKOUT_[A-Z0-9_]+|DB_POOL_CONNECTION_TIMEOUT_MS|DB_JDBC_[A-Z0-9_]+|DB_QUERY_TIMEOUT_MS|AUTH_BCRYPT_BULKHEAD_[A-Z0-9_]+)$"
+)
+
+
 @dataclass(frozen=True)
 class Config:
     apis: tuple = ("foods", "search", "cart", "login", "cart_write")
@@ -32,6 +37,7 @@ class Config:
     executor: str = "constant-vus"
     arrival_vus: int = 50
     mixed_load: dict = field(default_factory=dict)
+    app_env: dict = field(default_factory=dict)
     cart_mode: str = "independent"
     cart_size: int = 3
     menu_extra: int = 0
@@ -62,7 +68,9 @@ class Config:
     @property
     def account_count(self):
         if self.mixed_load:
-            return len(self.mixed_load) * self.arrival_vus if self.arrival else sum(self.mixed_load.values())
+            if not self.arrival:
+                return sum(self.mixed_load.values())
+            return sum(value if api == "checkout" else self.arrival_vus for api, value in self.mixed_load.items())
         return self.arrival_vus if self.arrival else max(self.levels)
 
     @property
@@ -110,10 +118,18 @@ class Config:
             raise ValueError("Unsupported cart_mode")
         if self.mixed_load != {}:
             if (not isinstance(self.mixed_load, dict) or len(self.mixed_load) < 2
-                    or not self.mixed_load.keys() <= {"login", "foods", "cart"}
+                    or not self.mixed_load.keys() <= {"login", "foods", "cart", "checkout"}
                     or any(type(n) is not int or n < 1 for n in self.mixed_load.values())):
-                raise ValueError("mixed_load needs positive loads for at least two of login, foods, cart")
+                raise ValueError("mixed_load needs positive loads for at least two of login, foods, cart, checkout")
             object.__setattr__(self, "mixed_load", dict(sorted(self.mixed_load.items())))
+        if not isinstance(self.app_env, dict):
+            raise ValueError("app_env must be a mapping")
+        normalized_env = {}
+        for key, value in sorted(self.app_env.items()):
+            if not isinstance(key, str) or not ALLOWED_APP_ENV_RE.fullmatch(key) or not isinstance(value, str):
+                raise ValueError(f"Unsupported app_env entry: {key!r}")
+            normalized_env[key] = value
+        object.__setattr__(self, "app_env", normalized_env)
         if type(self.cooldown_s) is not int or self.cooldown_s < 1:
             raise ValueError("cooldown_s must be a positive integer")
         if type(self.cart_size) is not int or not 1 <= self.cart_size <= 50:
@@ -216,6 +232,7 @@ def run_once(dataset, output, config, log, reference):
                    SERVER_TOMCAT_THREADS_MAX=str(config.tomcat_max_threads))
         if config.metrics_url != config.app_url:
             env["MANAGEMENT_SERVER_ADDRESS"] = "127.0.0.1"
+        env.update(config.app_env)
         command = ["java", *config.jvm, "-jar", dataset / "application.jar"]
         with (output / "server.log").open("w") as server, benchmark.managed_process(
                 command, env=env, stdout=server, stderr=subprocess.STDOUT) as process:
@@ -248,7 +265,7 @@ def aggregate(outputs, config):
         seen = set()
         with (output / "summary.csv").open() as summary:
             for row in csv.DictReader(summary):
-                key = row["api"], int(row[load_column])
+                key = row["api"], int(row[load_column] or row["vus"])
                 if key not in groups or key in seen or row["duration"] != config.duration:
                     raise ValueError(f"Unexpected or duplicate measurement {key} in {output}")
                 seen.add(key)

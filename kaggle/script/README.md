@@ -133,6 +133,38 @@ Ví dụ `mixed.json` để đo độ trễ Foods và Cart khi có tải Login.
 
 Chạy đối chứng với `"mixed_load": {"foods": 30, "cart": 20}` và giữ nguyên các tham số còn lại. So sánh P95 Foods/Cart tại cùng tải thực gửi, kiểm tra thêm successful RPS và 429/503 của Login. Khi thay đổi số scenario, số tài khoản được cấp cũng thay đổi. Dùng cùng cấu hình mixed khi đối chiếu hai phiên bản ứng dụng.
 
+#### Checkout + đọc, cạn pool và phục hồi (STT 16)
+
+`mixed_load` hỗ trợ đồng thời `checkout` (chạy `per-vu-iterations`, 1 đơn mỗi VU) cùng `foods`/`cart` (`constant-arrival-rate`), kết hợp `app_env` để so sánh tắt/bật Checkout admission control và kiểm tra cạn pool:
+
+```json
+{
+  "executor": "constant-arrival-rate",
+  "mixed_load": {"checkout": 200, "foods": 200, "cart": 100},
+  "arrival_vus": 100,
+  "cart_size": 10,
+  "hikari_maximum_pool_size": 20,
+  "duration": "60s",
+  "warmup": "15s",
+  "runs": 3,
+  "app_env": {
+    "ORDER_CHECKOUT_ADMISSION_ENABLED": "true",
+    "ORDER_CHECKOUT_MAX_CONCURRENT": "8",
+    "ORDER_CHECKOUT_MAX_WAITING": "32",
+    "ORDER_CHECKOUT_ACQUIRE_TIMEOUT_MS": "1500",
+    "DB_POOL_CONNECTION_TIMEOUT_MS": "2000",
+    "DB_QUERY_TIMEOUT_MS": "8000",
+    "ORDER_CHECKOUT_TX_TIMEOUT_SECONDS": "10"
+  }
+}
+```
+
+Bộ cấu hình mẫu được lưu tại [checkout-admission-recovery.json](configs/checkout-admission-recovery.json). Khi phân tích kết quả:
+- Đọc riêng `successful_rps`, `p95_ms`/`successful_p95_ms` của `foods`, `cart`, `checkout` trong `summary.csv`.
+- Đọc `rejected_requests` và `error_code_counts` để phân biệt từ chối trước transaction (`503 CHECKOUT_OVERLOADED`), cạn pool kết nối (`503 DB_CONNECTION_TIMEOUT`) và hết hạn truy vấn/giao dịch (`503 DB_TIMEOUT`).
+- Đọc `checkout_waiting`, `checkout_queue_wait_avg_ms`, `checkout_queue_wait_max_ms` trong `server.csv` để đánh giá độ trễ hàng đợi Checkout.
+- Luôn đối chiếu `checkout-*-correctness.json` và `verify_access` sau `restore_checkout`: **timeout phía HTTP client không phải bằng chứng giao dịch đã rollback**; phải kiểm tra bảng `orders`, `order_items`, `foods.stock_quantity` và `cart_items` trên MySQL cũng như khả năng phục hồi của các API sau đợt cạn pool.
+
 - `mixed.json` trong thư mục kết quả lưu kết quả k6 theo API. `summary.csv` có một dòng mỗi scenario với ngưỡng, độ trễ, mã lỗi và thông lượng riêng. `server.csv` ghi tài nguyên và SQL chung dưới tên `mixed`, tổng VU và tổng tốc độ mục tiêu. Các cột HTTP phía server theo route để trống khi chạy mixed.
 - Với arrival-rate, `vus` là kích thước nhóm VU. `target_rps` là tốc độ yêu cầu, `target_iterations` bằng tốc độ nhân thời lượng theo giây. Đối chiếu `requests`, `rps` và `dropped_iterations`. Một iteration bị bỏ chưa gửi request, nên không tính là lỗi HTTP. `load_met=1` khi gửi đủ số lượng và không bỏ lượt. Nếu thiếu tải, `load_met=0` và `passed=False` dù mọi request thành công. Bài VU để trống mục tiêu và `load_met`. Báo cáo tổng hợp nhóm theo `target_rps` cho arrival-rate và `vus` cho VU.
 

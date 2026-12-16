@@ -6,6 +6,7 @@ import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.configuration.SpringDocSecurityConfiguration;
 import org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration;
+import java.sql.SQLTransientConnectionException;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,10 +16,13 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionTimedOutException;
 import org.example.common.BusinessException;
 import org.example.config.SecurityConfiguration;
 import org.example.controller.OrderController;
@@ -26,6 +30,8 @@ import org.example.dto.OrderDto;
 import org.example.dto.OrderPage;
 import org.example.entity.*;
 import org.example.service.OrderService;
+import org.example.platform.checkout.CheckoutOverloadedException;
+import org.example.platform.checkout.CheckoutOverloadedException.Reason;
 import org.example.platform.security.LoginRateLimiter;
 import org.example.shared.api.Role;
 import static org.mockito.ArgumentMatchers.*;
@@ -260,5 +266,45 @@ class OrderWebTest {
                 .contentType("application/json").content("{}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("status"));
         verifyNoInteractions(service);
+    }
+
+    @Test void overloadAndTimeoutFailuresReturn503WithRetryAfterAndMatchOpenApi() throws Exception {
+        var contract = OpenApiContract.from(http);
+
+        doThrow(new CheckoutOverloadedException(2, Reason.QUEUE_FULL)).when(service).create(anyLong(), any());
+        http.perform(post("/api/orders").header("Authorization", "Bearer customer")
+                .contentType("application/json")
+                .content("{\"orderType\":\"DINE_IN\",\"tableNumber\":\"B05\",\"paymentMethod\":\"CASH\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(contract)
+                .andExpect(header().string("Retry-After", "2"))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.code").value("CHECKOUT_OVERLOADED"))
+                .andExpect(jsonPath("$.path").value("/api/orders"));
+
+        doThrow(new CannotCreateTransactionException("Unable to acquire JDBC Connection",
+                new SQLTransientConnectionException("Connection is not available, request timed out"))).when(service).create(anyLong(), any());
+        http.perform(post("/api/orders").header("Authorization", "Bearer customer")
+                .contentType("application/json")
+                .content("{\"orderType\":\"DINE_IN\",\"tableNumber\":\"B05\",\"paymentMethod\":\"CASH\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(contract)
+                .andExpect(header().string("Retry-After", "1"))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.code").value("DB_CONNECTION_TIMEOUT"));
+
+        for (var timeoutEx : List.<RuntimeException>of(
+                new QueryTimeoutException("Statement cancelled due to timeout"),
+                new TransactionTimedOutException("Transaction timed out"))) {
+            doThrow(timeoutEx).when(service).create(anyLong(), any());
+            http.perform(post("/api/orders").header("Authorization", "Bearer customer")
+                    .contentType("application/json")
+                    .content("{\"orderType\":\"DINE_IN\",\"tableNumber\":\"B05\",\"paymentMethod\":\"CASH\"}"))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(contract)
+                    .andExpect(header().string("Retry-After", "1"))
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.code").value("DB_TIMEOUT"));
+        }
     }
 }

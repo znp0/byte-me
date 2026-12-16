@@ -1,6 +1,7 @@
 from copy import deepcopy
 from io import StringIO
 import unittest
+from unittest.mock import patch
 
 import benchmark
 from fixtures import Fixture, checkout_report
@@ -72,3 +73,38 @@ class OrderTests(unittest.TestCase):
                 self.assertTrue(checkout_report(before, broken, result, [1, 2])["errors"])
         result["receipts"][1]["user"] = 1
         self.assertTrue(checkout_report(before, after, result, [1, 2])["errors"])
+
+    def test_mixed_checkout_checks_only_checkout_buyers_and_tracks_food_stock(self):
+        loads = {"checkout": 2, "foods": 5, "cart": 3}
+        config = Config(mixed_load=loads, executor="constant-arrival-rate", arrival_vus=2, cart_size=2)
+        self.assertEqual(config.account_count, 6)
+        fixture = Fixture(config, "db", StringIO())
+        self.assertTrue(fixture.checkout)
+        self.assertEqual(fixture.foods, [10001, 10002])
+        self.assertEqual(len(fixture.extra_foods), 12)
+        fixture.before = dict(
+            orders=[], order_items=[], carts=[[u, u] for u in range(10001, 10007)],
+            cart_items=[item for u in range(10001, 10007) for item in fixture.items(u)],
+            foods=[[fid, 1, f"Benchmark food {fid}", None, "50000.00", None, fixture.stock, "ACTIVE"]
+                   for fid in range(10001, 10013)],
+        )
+        # Simulated mixed run where VUs 10003 and 10004 are assigned to checkout
+        result = dict(
+            requests=2, successful_requests=1,
+            receipts=[dict(user=10003, order=50, count=1), dict(user=10004, order=0, count=1)],
+        )
+        after = deepcopy(fixture.before)
+        after["cart_items"] = [r for r in after["cart_items"] if r[1] != 10003]
+        sold_foods = {r[2]: r[3] for r in fixture.items(10003)}
+        for row in after["foods"]:
+            if row[0] in sold_foods:
+                row[6] -= sold_foods[row[0]]
+        after["orders"] = [[50, 10003, "PENDING", "DINE_IN", "A", None, None, None, "CASH",
+                            None, None, None, None, "timestamp"]]
+        after["order_items"] = [[100 + i, 50, r[2], f"Benchmark food {r[2]}", "50000.00", r[3]]
+                                for i, r in enumerate(fixture.items(10003))]
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp, patch("fixtures.read_rows", return_value=after):
+            errors = fixture.check_checkout(result, 2, Path(tmp) / "mixed-correctness.json")
+            self.assertEqual(errors, 0)
