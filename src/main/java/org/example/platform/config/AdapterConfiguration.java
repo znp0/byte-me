@@ -10,12 +10,16 @@ import java.security.spec.X509EncodedKeySpec;
 import java.time.Clock;
 import java.util.Base64;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.example.platform.checkout.CheckoutAdmissionGate;
 import org.example.platform.security.BCryptPasswordHasher;
 import org.example.platform.security.BulkheadPasswordHasher;
 import org.example.platform.security.LocalRsaTokenIssuer;
 import org.example.platform.security.LoginRateLimiter;
 import org.example.service.PasswordHasher;
 import org.example.service.TokenIssuer;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -98,5 +102,20 @@ public class AdapterConfiguration {
     LoginRateLimiter loginRateLimiter(Clock clock, @Value("${auth.login.email-limit}") int email,
             @Value("${auth.login.ip-limit}") int ip, @Value("${auth.login.window-seconds}") long window) {
         return new LoginRateLimiter(clock, email, ip, window);
+    }
+
+    @Bean
+    CheckoutAdmissionGate checkoutAdmissionGate(
+            @Value("${order.checkout.admission.enabled:true}") boolean enabled,
+            @Value("${order.checkout.admission.max-concurrent:8}") int maxConcurrent,
+            @Value("${order.checkout.admission.max-waiting:32}") int maxWaiting,
+            @Value("${order.checkout.admission.acquire-timeout-ms:2000}") long acquireTimeoutMs,
+            @Value("${order.checkout.admission.retry-after-seconds:1}") long retryAfterSeconds,
+            ObjectProvider<MeterRegistry> meterRegistry) {
+        MeterRegistry registry = meterRegistry.getIfAvailable(SimpleMeterRegistry::new);
+        if (!enabled) {
+            return CheckoutAdmissionGate.disabled(registry);
+        }
+        return new CheckoutAdmissionGate(maxConcurrent, maxWaiting, acquireTimeoutMs, retryAfterSeconds, registry);
     }
 }

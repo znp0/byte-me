@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "checkout-admission-and-recovery",
+  "description": "Kịch bản đánh giá Checkout + đọc (Foods/Cart), cạn kết nối pool và phục hồi.",
+  "common": {
+    "executor": "constant-arrival-rate",
+    "arrival_vus": 100,
+    "mixed_load": {
+      "checkout": 200,
+      "foods": 200,
+      "cart": 100
+    },
+    "cart_size": 10,
+    "duration": "60s",
+    "warmup": "15s",
+    "runs": 3,
+    "cooldown_s": 10,
+    "hikari_maximum_pool_size": 20,
+    "tomcat_max_threads": 200
+  },
+  "cases": [
+    {
+      "name": "checkout-mixed-reads-no-admission",
+      "config": {
+        "app_env": {
+          "ORDER_CHECKOUT_ADMISSION_ENABLED": "false",
+          "DB_POOL_CONNECTION_TIMEOUT_MS": "2000",
+          "DB_JDBC_CONNECT_TIMEOUT_MS": "2000",
+          "DB_JDBC_SOCKET_TIMEOUT_MS": "10000",
+          "DB_QUERY_TIMEOUT_MS": "8000",
+          "ORDER_CHECKOUT_TX_TIMEOUT_SECONDS": "10"
+        }
+      }
+    },
+    {
+      "name": "checkout-mixed-reads-with-admission",
+      "config": {
+        "app_env": {
+          "ORDER_CHECKOUT_ADMISSION_ENABLED": "true",
+          "ORDER_CHECKOUT_MAX_CONCURRENT": "8",
+          "ORDER_CHECKOUT_MAX_WAITING": "32",
+          "ORDER_CHECKOUT_ACQUIRE_TIMEOUT_MS": "1500",
+          "DB_POOL_CONNECTION_TIMEOUT_MS": "2000",
+          "DB_JDBC_CONNECT_TIMEOUT_MS": "2000",
+          "DB_JDBC_SOCKET_TIMEOUT_MS": "10000",
+          "DB_QUERY_TIMEOUT_MS": "8000",
+          "ORDER_CHECKOUT_TX_TIMEOUT_SECONDS": "10"
+        }
+      }
+    },
+    {
+      "name": "checkout-pool-exhaustion-and-recovery",
+      "config": {
+        "hikari_maximum_pool_size": 10,
+        "mixed_load": {
+          "checkout": 300,
+          "foods": 200,
+          "cart": 100
+        },
+        "app_env": {
+          "ORDER_CHECKOUT_ADMISSION_ENABLED": "true",
+          "ORDER_CHECKOUT_MAX_CONCURRENT": "4",
+          "ORDER_CHECKOUT_MAX_WAITING": "16",
+          "ORDER_CHECKOUT_ACQUIRE_TIMEOUT_MS": "500",
+          "DB_POOL_CONNECTION_TIMEOUT_MS": "500",
+          "DB_JDBC_CONNECT_TIMEOUT_MS": "2000",
+          "DB_JDBC_SOCKET_TIMEOUT_MS": "5000",
+          "DB_QUERY_TIMEOUT_MS": "4000",
+          "ORDER_CHECKOUT_TX_TIMEOUT_SECONDS": "6"
+        }
+      }
+    }
+  ]
+}

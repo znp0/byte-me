@@ -1,13 +1,26 @@
 package org.example.common;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.SocketTimeoutException;
+import java.sql.SQLTimeoutException;
+import java.sql.SQLTransientConnectionException;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
+import org.example.platform.checkout.CheckoutOverloadedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.jpa.JpaSystemException;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionSystemException;
+import org.springframework.transaction.TransactionTimedOutException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -69,6 +82,48 @@ public class GlobalErrors {
         return error(r, 409, "CONCURRENT_UPDATE", "Dữ liệu đang được cập nhật đồng thời, vui lòng thử lại.");
     }
 
+    @ExceptionHandler(CheckoutOverloadedException.class)
+    ResponseEntity<ApiError> checkoutOverloaded(CheckoutOverloadedException e, HttpServletRequest r) {
+        log.warn("Từ chối Checkout tại {} do {} (hàng đợi quá tải)", r.getRequestURI(), e.reason());
+        return serviceUnavailable(r, e.retryAfterSeconds(), "CHECKOUT_OVERLOADED",
+                "Hệ thống đặt hàng đang quá tải, vui lòng thử lại sau.");
+    }
+
+    @ExceptionHandler({QueryTimeoutException.class, TransactionTimedOutException.class})
+    ResponseEntity<ApiError> dbTimeout(RuntimeException e, HttpServletRequest r) {
+        log.warn("Hết thời gian chờ truy vấn hoặc giao dịch tại {}: {}", r.getRequestURI(), e.getMessage());
+        return serviceUnavailable(r, 1L, "DB_TIMEOUT",
+                "Yêu cầu xử lý cơ sở dữ liệu vượt quá thời gian cho phép, vui lòng thử lại sau.");
+    }
+
+    @ExceptionHandler({CannotCreateTransactionException.class, DataAccessResourceFailureException.class})
+    ResponseEntity<ApiError> connectionFailure(RuntimeException e, HttpServletRequest r) {
+        if (hasCause(e, SQLTimeoutException.class, SocketTimeoutException.class)) {
+            log.warn("Hết thời gian chờ kết nối hoặc truy vấn JDBC tại {}: {}", r.getRequestURI(), e.getMessage());
+            return serviceUnavailable(r, 1L, "DB_TIMEOUT",
+                    "Yêu cầu xử lý cơ sở dữ liệu vượt quá thời gian cho phép, vui lòng thử lại sau.");
+        }
+        log.warn("Cạn pool hoặc không lấy được kết nối DB tại {}: {}", r.getRequestURI(), e.getMessage());
+        return serviceUnavailable(r, 1L, "DB_CONNECTION_TIMEOUT",
+                "Hệ thống đang cạn kết nối cơ sở dữ liệu, vui lòng thử lại sau.");
+    }
+
+    @ExceptionHandler({JpaSystemException.class, TransactionSystemException.class})
+    ResponseEntity<ApiError> jpaOrTransactionFailure(RuntimeException e, HttpServletRequest r) {
+        if (hasCause(e, TransactionTimedOutException.class, QueryTimeoutException.class,
+                SQLTimeoutException.class, SocketTimeoutException.class)) {
+            log.warn("Hết thời gian chờ JPA hoặc giao dịch tại {}: {}", r.getRequestURI(), e.getMessage());
+            return serviceUnavailable(r, 1L, "DB_TIMEOUT",
+                    "Yêu cầu xử lý cơ sở dữ liệu vượt quá thời gian cho phép, vui lòng thử lại sau.");
+        }
+        if (hasCause(e, SQLTransientConnectionException.class)) {
+            log.warn("Lỗi kết nối tạm thời từ pool tại {}: {}", r.getRequestURI(), e.getMessage());
+            return serviceUnavailable(r, 1L, "DB_CONNECTION_TIMEOUT",
+                    "Hệ thống đang cạn kết nối cơ sở dữ liệu, vui lòng thử lại sau.");
+        }
+        return internal(e, r);
+    }
+
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     ResponseEntity<ApiError> media(HttpServletRequest r) {
         return error(r, 415, "UNSUPPORTED_MEDIA_TYPE", "Chỉ hỗ trợ application/json.");
@@ -83,5 +138,28 @@ public class GlobalErrors {
     public static ResponseEntity<ApiError> error(HttpServletRequest r, int status, String code, String message) {
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore())
                 .body(new ApiError(status, code, message, r.getRequestURI()));
+    }
+
+    public static ResponseEntity<ApiError> serviceUnavailable(
+            HttpServletRequest r, long retryAfterSeconds, String code, String message) {
+        return ResponseEntity.status(503)
+                .header("Retry-After", Long.toString(Math.max(1L, retryAfterSeconds)))
+                .cacheControl(CacheControl.noStore())
+                .body(new ApiError(503, code, message, r.getRequestURI()));
+    }
+
+    @SafeVarargs
+    private static boolean hasCause(Throwable error, Class<? extends Throwable>... types) {
+        Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        Throwable current = error;
+        while (current != null && visited.add(current)) {
+            for (Class<? extends Throwable> type : types) {
+                if (type.isInstance(current)) {
+                    return true;
+                }
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 }

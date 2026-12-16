@@ -70,10 +70,10 @@ def result_row(api, spec, config, result):
     dropped = result["dropped_iterations"]
     if type(dropped) is not int or dropped < 0:
         raise ValueError("Invalid dropped_iterations")
-    target = spec["target"] if config.arrival else None
+    target = None if api == "checkout" or not config.arrival else spec["target"]
     seconds = int(config.duration[:-1]) * {"s": 1, "m": 60, "h": 3600}[config.duration[-1]]
-    planned = target * seconds if config.arrival else None
-    met = dropped == 0 and result["requests"] >= planned if config.arrival else None
+    planned = target * seconds if target is not None else None
+    met = dropped == 0 and result["requests"] >= planned if planned is not None else None
     result = result.copy()
     passed = result.pop("thresholds_passed") and met is not False and not result.get("data_errors")
     return dict(api=api, executor=config.executor, vus=spec["vus"], target_rps=target,
@@ -103,8 +103,9 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
         expected = {"foods": fixture.active_ids, "search": fixture.search_ids}.get(api, fixture.foods)
         if api == "orders":
             expected = fixture.page
-        workload[api] = dict(url=url, method=method, expected=expected, target=target,
-                             vus=config.arrival_vus if config.arrival else target)
+        vus = target if api == "checkout" else (config.arrival_vus if config.arrival else target)
+        workload[api] = dict(url=url, method=method, expected=expected,
+                             target=None if api == "checkout" else target, vus=vus)
 
     name = "mixed" if config.mixed_load else next(iter(loads))
     users = sum(spec["vus"] for spec in workload.values())
@@ -122,12 +123,16 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
                     command, env=dict(env, DURATION=config.warmup), stdout=raw, stderr=log) as warm:
             if warm.wait() not in (0, 99):
                 raise subprocess.CalledProcessError(warm.returncode, command)
-            if name == "checkout":
+            if "checkout" in loads:
                 raw.seek(0)
-                result = json.load(raw)
-                validate_result(result)
-                warmup_errors = fixture.check_checkout(result, users, output / f"{prefix}-warmup-correctness.json")
+                warm_result = json.load(raw)
+                warm_results = warm_result if config.mixed_load else {name: warm_result}
+                checkout_warm = warm_results["checkout"]
+                validate_result(checkout_warm)
+                warmup_errors = fixture.check_checkout(checkout_warm, workload["checkout"]["vus"],
+                                                       output / f"{prefix}-warmup-correctness.json")
                 fixture.restore_checkout(session)
+                session.get(config.app_url + "/api/foods", timeout=30).raise_for_status()
 
     if name == "cart_write":
         fixture.reset(session)
@@ -147,12 +152,15 @@ def run_case(session, loads, config, samples, accounts_file, fixture, output, pi
             raise subprocess.CalledProcessError(process.returncode, command)
         raw.seek(0)
         result = json.load(raw)
-        if name == "checkout":
-            result["data_errors"] = fixture.check_checkout(result, users, output / f"{prefix}-correctness.json")
-            result["warmup_data_errors"] = warmup_errors
-            result.pop("receipts")
-            fixture.restore_checkout(session)
         results = result if config.mixed_load else {name: result}
+        if "checkout" in loads:
+            checkout_result = results["checkout"]
+            checkout_result["data_errors"] = fixture.check_checkout(
+                checkout_result, workload["checkout"]["vus"], output / f"{prefix}-correctness.json")
+            checkout_result["warmup_data_errors"] = warmup_errors
+            checkout_result.pop("receipts", None)
+            fixture.restore_checkout(session)
+            session.get(config.app_url + "/api/foods", timeout=30).raise_for_status()
         if (process.returncode == 0) != all(item["thresholds_passed"] for item in results.values()):
             raise ValueError("Inconsistent k6 thresholds and exit code")
         if results.keys() != loads.keys():
@@ -196,7 +204,8 @@ def run(output, config, database, log, reference, jvm_pid):
                 fixture.reset(session)
             for result in results:
                 if writer is None:
-                    writer = csv.DictWriter(summary, fieldnames=result)
+                    fieldnames = list(dict.fromkeys(k for row in results for k in row))
+                    writer = csv.DictWriter(summary, fieldnames=fieldnames)
                     writer.writeheader()
                 writer.writerow({key: json.dumps(value, sort_keys=True) if isinstance(value, dict) else value
                                  for key, value in result.items()})

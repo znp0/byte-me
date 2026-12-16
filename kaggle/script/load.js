@@ -13,8 +13,8 @@ const required = Object.values(workload).reduce((n, spec) => n + spec.vus, 0);
 if (accounts.length < required) throw new Error("Each VU needs its own account");
 const successfulLatency = new Trend("successful_duration", true);
 
-export function scenario(spec) {
-  if (__ENV.API === "checkout") {
+export function scenario(spec, apiName = __ENV.API) {
+  if (apiName === "checkout") {
     return { executor: "per-vu-iterations", vus: spec.vus, iterations: 1, maxDuration: duration };
   }
   if (!arrival) return { executor: "constant-vus", vus: spec.vus, duration };
@@ -24,7 +24,7 @@ export function scenario(spec) {
   };
 }
 
-export function thresholds(tag) {
+export function thresholds(tag, apiName = __ENV.API) {
   const limits = {
     ["http_req_duration" + tag]: ["p(95)<500", "p(99)<1200"],
     ["http_req_failed" + tag]: ["rate<0.01"],
@@ -35,7 +35,7 @@ export function thresholds(tag) {
     limits["http_reqs" + tag] = ["count>0"];
     limits["successful_duration" + tag] = ["max>=0"];
   }
-  if (arrival) limits["dropped_iterations" + tag] = ["count==0"];
+  if (arrival && apiName !== "checkout") limits["dropped_iterations" + tag] = ["count==0"];
   return limits;
 }
 
@@ -199,11 +199,14 @@ export function summary(data, api) {
   }
   const requests = values("http_reqs").count;
   const rps = values("http_reqs").rate;
+  const isArrival = arrival && api !== "checkout";
+  const dropped = isArrival && data.metrics["dropped_iterations" + tag]
+    ? values("dropped_iterations").count : 0;
   return {
     ...(api === "checkout" ? { receipts } : {}),
-    thresholds_passed: Object.keys(thresholds(tag)).every(key =>
+    thresholds_passed: Object.keys(thresholds(tag, api)).every(key =>
       Object.values(data.metrics[key].thresholds).every(limit => limit.ok)),
-    dropped_iterations: arrival ? values("dropped_iterations").count : 0,
+    dropped_iterations: dropped,
     requests, rps,
     successful_requests: totals.success,
     successful_rps: rps * totals.success / requests,

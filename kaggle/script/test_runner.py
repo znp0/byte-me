@@ -40,6 +40,18 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(config.account_count, 6)
         self.assertEqual(config.workloads, [loads])
 
+    def test_app_env_validates_allowed_tuning_keys(self):
+        cfg = runner.Config(app_env={
+            "ORDER_CHECKOUT_MAX_CONCURRENT": "8",
+            "DB_POOL_CONNECTION_TIMEOUT_MS": "2000",
+            "DB_JDBC_SOCKET_TIMEOUT_MS": "5000",
+            "DB_QUERY_TIMEOUT_MS": "4000",
+        })
+        self.assertEqual(cfg.app_env["ORDER_CHECKOUT_MAX_CONCURRENT"], "8")
+        for bad in ({"DB_PASSWORD": "secret"}, {"ORDER_CHECKOUT_MAX_CONCURRENT": 8}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                runner.Config(app_env=bad)
+
     def test_same_config_has_distinct_runs(self):
         with TemporaryDirectory() as tmp:
             a = runner.new_output(tmp, "revision", runner.Config())

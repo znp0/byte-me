@@ -16,8 +16,10 @@ import org.example.dto.OrderPage;
 import org.example.dto.StatusRequest;
 import org.example.entity.OrderStatus;
 import org.example.entity.OrderType;
+import org.example.platform.checkout.CheckoutAdmissionGate;
 import org.example.service.OrderService;
 import org.example.shared.api.AuthenticatedUser;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +33,7 @@ import java.net.URI;
 @ApiResponse(responseCode = "400", ref = "#/components/responses/BadRequest")
 @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
 @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
+@ApiResponse(responseCode = "503", ref = "#/components/responses/ServiceUnavailable")
 @ApiResponse(responseCode = "500", ref = "#/components/responses/InternalServerError")
 @RestController
 @RequestMapping(path = "/api/orders", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -38,12 +41,16 @@ import java.net.URI;
 public class OrderController {
 
     private final OrderService orderService;
+    private final ObjectProvider<CheckoutAdmissionGate> checkoutAdmission;
 
     @Operation(operationId = "createOrder", summary = "Tạo đơn từ giỏ hàng hiện tại",
             description = """
-                    CUSTOMER đặt các món trong giỏ. Server khóa chủ giỏ, giữ tồn kho theo ID món tăng dần,
-                    lưu đơn PENDING và xóa các dòng giỏ trong cùng giao dịch. Giá và tên món lấy từ server.
-                    DINE_IN cần tableNumber và thanh toán CASH hoặc BANK_TRANSFER. DELIVERY cần recipientName,
+                    CUSTOMER đặt các món trong giỏ. Cổng giới hạn đồng thời hữu hạn (admission control) kiểm soát
+                    tải Checkout trước khi mở transaction DB; nếu hàng đợi đầy hoặc quá hạn chờ trả 503
+                    CHECKOUT_OVERLOADED kèm Retry-After. Hết kết nối hoặc quá hạn JDBC/transaction trả 503
+                    DB_CONNECTION_TIMEOUT hoặc DB_TIMEOUT kèm Retry-After. Server khóa chủ giỏ, giữ tồn kho theo ID
+                    món tăng dần, lưu đơn PENDING và xóa các dòng giỏ trong cùng giao dịch. Giá và tên món lấy từ
+                    server. DINE_IN cần tableNumber và thanh toán CASH hoặc BANK_TRANSFER. DELIVERY cần recipientName,
                     shippingPhone, shippingAddress và thanh toán COD hoặc BANK_TRANSFER.
                     Giỏ rỗng trả 400 EMPTY_CART. Món ngừng bán, thiếu kho hoặc xung đột khóa trả 409
                     FOOD_UNAVAILABLE, INSUFFICIENT_STOCK hoặc CONCURRENT_UPDATE.
@@ -59,8 +66,10 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<OrderDto> create(@AuthenticationPrincipal AuthenticatedUser user,
             @Valid @RequestBody CreateOrderRequest request) {
-        // Use the authenticated customer's ID.
-        OrderDto order = orderService.create(CurrentUser.id(user), request);
+        // Enforce checkout admission concurrency limits before entering @Transactional.
+        long customerId = CurrentUser.id(user);
+        CheckoutAdmissionGate gate = checkoutAdmission.getIfAvailable(CheckoutAdmissionGate::disabled);
+        OrderDto order = gate.execute(() -> orderService.create(customerId, request));
         // Return the new order's location.
         return ResponseEntity.created(URI.create("/api/orders/" + order.id()))
                 .cacheControl(CacheControl.noStore()).body(order);
