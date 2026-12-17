@@ -10,7 +10,6 @@ import org.example.common.DuplicateAccountException;
 import org.example.common.ApiError;
 import org.example.common.GlobalErrors;
 import org.example.platform.security.LoginRateLimiter;
-import org.example.platform.security.PasswordHashingOverloadedException;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = AuthController.class)
@@ -37,9 +36,4 @@ public class AuthErrors {
             .body(new ApiError(429, "LOGIN_RATE_LIMITED", "Vượt giới hạn đăng nhập.", r.getRequestURI()));
     }
 
-    @ExceptionHandler(PasswordHashingOverloadedException.class)
-    ResponseEntity<ApiError> overloaded(PasswordHashingOverloadedException e, HttpServletRequest r) {
-        return ResponseEntity.status(503).header("Retry-After", Long.toString(e.retryAfterSeconds())).cacheControl(CacheControl.noStore())
-            .body(new ApiError(503, "AUTH_OVERLOADED", "Hệ thống xác thực đang quá tải, vui lòng thử lại sau.", r.getRequestURI()));
-    }
 }

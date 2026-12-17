@@ -54,13 +54,6 @@ auth:
     email-limit: ${AUTH_LOGIN_EMAIL_LIMIT:10}
     ip-limit: ${AUTH_LOGIN_IP_LIMIT:100}
     window-seconds: ${AUTH_LOGIN_WINDOW_SECONDS:900}
-  password:
-    bulkhead:
-      enabled: ${AUTH_BCRYPT_BULKHEAD_ENABLED:true}
-      max-concurrent: ${AUTH_BCRYPT_BULKHEAD_MAX_CONCURRENT:2}
-      max-waiting: ${AUTH_BCRYPT_BULKHEAD_MAX_WAITING:0}
-      acquire-timeout-ms: ${AUTH_BCRYPT_BULKHEAD_ACQUIRE_TIMEOUT_MS:0}
-      retry-after-seconds: ${AUTH_BCRYPT_BULKHEAD_RETRY_AFTER_SECONDS:1}
 server:
   port: ${SERVER_PORT:8080}
 springdoc:
