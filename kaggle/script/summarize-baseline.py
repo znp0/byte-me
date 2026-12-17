@@ -64,7 +64,13 @@ def summarize(root, protocol_path):
                     data = json.loads((output / "manifest.json").read_text())
                     if data["revision"] != protocol["artifacts"][label]["revision"] or data["sha256"] != protocol["artifacts"][label]["sha256"]:
                         issues.append(f"{case['name']}/{label}: artifact drift")
-                    if data["config"] != json.loads(json.dumps(asdict(expected))):
+                    expected_config = json.loads(json.dumps(asdict(expected)))
+                    # Frozen runs predating the local collector switch did not
+                    # serialize it. Never excuse missing explicitly configured keys.
+                    declared = dict(protocol["common"], **case["config"])
+                    if "collect_checkout_queue" not in data["config"] and "collect_checkout_queue" not in declared:
+                        expected_config.pop("collect_checkout_queue")
+                    if data["config"] != expected_config:
                         issues.append(f"{case['name']}/{label}: configuration drift")
                     if reference is not None:
                         for change in manifest.differences(reference, data):
