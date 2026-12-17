@@ -640,7 +640,7 @@ class OrderIntegrationTest {
     }
 
     @Test
-    void cartWritesFlushOnlyAtCommitAndReturnPersistedResponses(@Autowired EntityManagerFactory factory) {
+    void cartWritesReturnPersistedResponsesWithoutAggregateMerges(@Autowired EntityManagerFactory factory) {
         var statistics = factory.unwrap(SessionFactory.class).getStatistics();
         statistics.clear();
         var added = carts.addToCart(4L, add(5, 2));
@@ -654,7 +654,8 @@ class OrderIntegrationTest {
                 .findFirst().orElseThrow().id();
         statistics.clear();
         var updated = carts.updateCartItem(4L, itemId, new UpdateCartItemRequest(7));
-        assertEquals(1, statistics.getFlushCount());
+        assertEquals(3, statistics.getPrepareStatementCount());
+        assertEquals(1, statistics.getEntityLoadCount(), "Only the locked owner is hydrated");
         assertEquals(updated, carts.getCart(4L));
         statistics.clear();
         var removed = carts.removeCartItem(4L, itemId);
@@ -664,6 +665,37 @@ class OrderIntegrationTest {
         carts.clearCart(4L);
         assertEquals(1, statistics.getFlushCount());
         assertTrue(carts.getCart(4L).items().isEmpty());
+    }
+
+    @Test
+    void quantityUpdateKeepsLoadedItemsAndOtherPendingEntitiesConsistent(
+            @Autowired jakarta.persistence.EntityManager em) {
+        transactions.executeWithoutResult(status -> {
+            var loaded = em.find(org.example.entity.CartItem.class, 1L);
+            var user = em.find(org.example.entity.User.class, 5L);
+            user.setFullName("Pending change before cart update");
+            var result = carts.updateCartItem(4L, 1L, new UpdateCartItemRequest(7));
+            assertEquals(7, loaded.getQuantity());
+            assertEquals(7, result.items().stream().filter(i -> i.id() == 1L).findFirst().orElseThrow().quantity());
+            carts.addToCart(4L, add(1, 1));
+            assertEquals(8, loaded.getQuantity());
+            user.setFullName("Pending change after cart update");
+        });
+        assertEquals(8, db.queryForObject("SELECT quantity FROM cart_items WHERE id = 1", Integer.class));
+        assertEquals("Pending change after cart update",
+                db.queryForObject("SELECT full_name FROM users WHERE id = 5", String.class));
+    }
+
+    @Test
+    void settingTheExistingQuantityStillReturnsTheCartAndMissingItemRemains404() {
+        var original = carts.getCart(4L);
+        int quantity = original.items().stream().filter(i -> i.id() == 1L).findFirst().orElseThrow().quantity();
+        assertEquals(original, carts.updateCartItem(4L, 1L, new UpdateCartItemRequest(quantity)));
+        assertEquals("CART_ITEM_NOT_FOUND", assertThrows(BusinessException.class,
+                () -> carts.updateCartItem(4L, Long.MAX_VALUE, new UpdateCartItemRequest(3))).code());
+        assertEquals("CART_ITEM_NOT_FOUND", assertThrows(BusinessException.class,
+                () -> carts.updateCartItem(5L, 1L, new UpdateCartItemRequest(3))).code());
+        assertEquals(original, carts.getCart(4L));
     }
 
     @Test

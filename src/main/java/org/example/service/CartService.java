@@ -65,15 +65,11 @@ public class CartService {
 
     @Transactional
     public CartDto updateCartItem(long userId, Long cartItemId, UpdateCartItemRequest request) {
-        Cart cart = cartRepository.findForUpdate(userId).orElseThrow(CartService::cartItemNotFound);
-
-        CartItem cartItem = cart.getItems().stream()
-                .filter(item -> item.getId().equals(cartItemId))
-                .findFirst()
-                .orElseThrow(CartService::cartItemNotFound);
-
-        cartItem.setQuantity(request.quantity());
-        return toCartDto(cart);
+        if (cartItemId == null || cartRepository.lockOwner(userId).isEmpty()
+                || cartItemRepository.updateQuantityForOwner(userId, cartItemId, request.quantity()) != 1) {
+            throw cartItemNotFound();
+        }
+        return cartRepository.readCart(userId);
     }
 
     @Transactional
