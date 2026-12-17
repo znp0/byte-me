@@ -26,6 +26,9 @@ from mysql_client import command as mysql_command
 
 
 ALLOWED_APP_ENV = {
+    "AUTH_BCRYPT_BULKHEAD_ENABLED", "AUTH_BCRYPT_BULKHEAD_MAX_CONCURRENT",
+    "AUTH_BCRYPT_BULKHEAD_MAX_WAITING", "AUTH_BCRYPT_BULKHEAD_ACQUIRE_TIMEOUT_MS",
+    "AUTH_BCRYPT_BULKHEAD_RETRY_AFTER_SECONDS",
     "ORDER_CHECKOUT_ADMISSION_ENABLED", "ORDER_CHECKOUT_MAX_CONCURRENT", "ORDER_CHECKOUT_MAX_WAITING",
     "ORDER_CHECKOUT_ACQUIRE_TIMEOUT_MS", "ORDER_CHECKOUT_RETRY_AFTER_SECONDS", "ORDER_CHECKOUT_TX_TIMEOUT_SECONDS",
     "DB_POOL_CONNECTION_TIMEOUT_MS", "DB_JDBC_CONNECT_TIMEOUT_MS", "DB_JDBC_SOCKET_TIMEOUT_MS", "DB_QUERY_TIMEOUT_MS",
@@ -58,6 +61,7 @@ class Config:
     metrics_url: str = "http://127.0.0.1:9090"
     sample_interval_s: int = 5
     sample_timeout_s: float = 1.0
+    collect_checkout_queue: bool = True
     mysql_port: int = 3306
     jvm: tuple = ("-Xms2g", "-Xmx6g")
     hikari_maximum_pool_size: int = 50
@@ -82,6 +86,8 @@ class Config:
         return [{api: level} for api in self.apis for level in self.levels]
 
     def __post_init__(self):
+        if type(self.collect_checkout_queue) is not bool:
+            raise ValueError("collect_checkout_queue must be boolean")
         for key in ("apis", "levels", "jvm"):
             values = getattr(self, key)
             if not isinstance(values, (tuple, list)) or not values or len(set(values)) != len(values):

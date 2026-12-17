@@ -155,7 +155,7 @@ def collect(pool, config, database, headers, tags, errors):
     # A mixed run has no single route. Avoid including management traffic in its RPS.
     if tags is not None:
         jobs["http"] = pool.submit(timed, metric, *args, "http.server.requests", tags)
-    if "checkout" in config.apis or "checkout" in config.mixed_load:
+    if getattr(config, "collect_checkout_queue", True) and ("checkout" in config.apis or "checkout" in config.mixed_load):
         jobs["checkout_waiting"] = pool.submit(timed, optional_metric, *args, "checkout.admission.waiting")
         jobs["checkout_wait"] = pool.submit(timed, optional_metric, *args, "checkout.admission.wait")
     return {key: attempt(errors, key, job.result) for key, job in jobs.items()}

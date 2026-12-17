@@ -191,6 +191,10 @@ class TelemetryTests(unittest.TestCase):
                 patch("telemetry.sql_counters", return_value=(10, 20.0)), ThreadPoolExecutor(3) as pool:
             telemetry.collect(pool, Config(), "db", {}, None, [])
         self.assertFalse(any("checkout.admission" in c.args[0] for c in get.call_args_list))
+        with patch("requests.get", side_effect=fake_get) as get, \
+                patch("telemetry.sql_counters", return_value=(10, 20.0)), ThreadPoolExecutor(3) as pool:
+            telemetry.collect(pool, Config(apis=["checkout"], collect_checkout_queue=False), "db", {}, None, [])
+        self.assertFalse(any("checkout.admission" in c.args[0] for c in get.call_args_list))
 
     def test_checkout_wait_uses_interval_without_warmup_or_missing_baseline(self):
         row, errors = {}, []
