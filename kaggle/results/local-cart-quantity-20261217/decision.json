@@ -1,0 +1,9 @@
+{
+  "eligible": true,
+  "action": "merge-cart-update",
+  "rps_gain_pct": 17.547590644255884,
+  "sql_before": 5,
+  "sql_after": 3,
+  "entity_loads_after": 0,
+  "confirmation_pairs": 3
+}
