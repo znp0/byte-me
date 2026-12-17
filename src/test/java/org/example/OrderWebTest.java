@@ -26,8 +26,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.TransactionTimedOutException;
 import org.example.common.BusinessException;
-import org.example.common.CheckoutOverloadedException;
-import org.example.common.CheckoutOverloadedException.Reason;
 import org.example.config.SecurityConfiguration;
 import org.example.controller.OrderController;
 import org.example.dto.OrderDto;
@@ -270,19 +268,8 @@ class OrderWebTest {
         verifyNoInteractions(service);
     }
 
-    @Test void overloadAndTimeoutFailuresReturn503WithRetryAfterAndMatchOpenApi() throws Exception {
+    @Test void timeoutFailuresReturn503WithRetryAfterAndMatchOpenApi() throws Exception {
         var contract = OpenApiContract.from(http);
-
-        doThrow(new CheckoutOverloadedException(2, Reason.QUEUE_FULL)).when(service).create(anyLong(), any());
-        http.perform(post("/api/orders").header("Authorization", "Bearer customer")
-                .contentType("application/json")
-                .content("{\"orderType\":\"DINE_IN\",\"tableNumber\":\"B05\",\"paymentMethod\":\"CASH\"}"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(contract)
-                .andExpect(header().string("Retry-After", "2"))
-                .andExpect(header().string("Cache-Control", "no-store"))
-                .andExpect(jsonPath("$.code").value("CHECKOUT_OVERLOADED"))
-                .andExpect(jsonPath("$.path").value("/api/orders"));
 
         doThrow(new CannotCreateTransactionException("Unable to acquire JDBC Connection",
                 new SQLTransientConnectionException("Connection is not available, request timed out"))).when(service).create(anyLong(), any());

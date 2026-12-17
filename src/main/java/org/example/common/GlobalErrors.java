@@ -85,13 +85,6 @@ public class GlobalErrors {
         return error(r, 409, "CONCURRENT_UPDATE", "Dữ liệu đang được cập nhật đồng thời, vui lòng thử lại.");
     }
 
-    @ExceptionHandler(CheckoutOverloadedException.class)
-    ResponseEntity<ApiError> checkoutOverloaded(CheckoutOverloadedException e, HttpServletRequest r) {
-        log.warn("Từ chối Checkout tại {} do {} (hàng đợi quá tải)", r.getRequestURI(), e.reason());
-        return serviceUnavailable(r, e.retryAfterSeconds(), "CHECKOUT_OVERLOADED",
-                "Hệ thống đặt hàng đang quá tải, vui lòng thử lại sau.");
-    }
-
     @ExceptionHandler({QueryTimeoutException.class, TransactionTimedOutException.class})
     ResponseEntity<ApiError> dbTimeout(RuntimeException e, HttpServletRequest r) {
         log.warn("Hết thời gian chờ truy vấn hoặc giao dịch tại {}: {}", r.getRequestURI(), e.getMessage());

@@ -136,7 +136,7 @@ Chạy đối chứng với `"mixed_load": {"foods": 30, "cart": 20}` và giữ 
 
 #### Checkout + đọc (STT 16)
 
-`mixed_load` hỗ trợ đồng thời `checkout` (chạy `per-vu-iterations`, 1 đơn mỗi VU) cùng `foods`/`cart` (`constant-arrival-rate`). Dùng [checkout-admission.json](configs/checkout-admission.json) làm cấu hình chẩn đoán tùy chọn; benchmark chính thức thực hiện ở STT 19.
+`mixed_load` hỗ trợ đồng thời `checkout` (chạy `per-vu-iterations`, 1 đơn mỗi VU) cùng `foods`/`cart` (`constant-arrival-rate`). [checkout-admission.json](configs/checkout-admission.json) được giữ để tái hiện các JAR cũ có admission control; ứng dụng hiện tại đã bỏ gate này. Queue metrics mặc định không thu; chỉ bật `collect_checkout_queue=true` khi đo JAR cũ có hỗ trợ và đã cấp quyền metrics. Benchmark chính thức thực hiện ở STT 19.
 
 ```bash
 python3 /kaggle/input/byteme-benchmark/runner.py \

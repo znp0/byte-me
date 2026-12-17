@@ -4,8 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariDataSource;
 import com.zaxxer.hikari.HikariPoolMXBean;
-import io.micrometer.core.instrument.MeterRegistry;
-import org.example.platform.checkout.CheckoutAdmissionGate;
 import org.example.service.TokenIssuer;
 import org.example.shared.api.AuthenticatedUser;
 import org.example.shared.api.Role;
@@ -40,10 +38,10 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Testcontainers
-class CheckoutAdmissionAndTimeoutIntegrationTest {
+class CheckoutTimeoutIntegrationTest {
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
-            .withDatabaseName("checkout_admission");
+            .withDatabaseName("checkout_timeout");
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static DriverManagerDataSource adminDs;
@@ -76,90 +74,36 @@ class CheckoutAdmissionAndTimeoutIntegrationTest {
     }
 
     @Test
-    void admissionLimitsCheckoutBeforeTransactionWhileReadsKeepServingAndRecovers() throws Exception {
-        app = bootApp(
-                "--spring.datasource.hikari.maximum-pool-size=4",
-                "--order.checkout.admission.enabled=true",
-                "--order.checkout.admission.max-concurrent=2",
-                "--order.checkout.admission.max-waiting=1",
-                "--order.checkout.admission.acquire-timeout-ms=1500",
-                "--order.checkout.admission.retry-after-seconds=1");
+    void concurrentCheckoutsWaitForStockAndAllCommitAfterLockRelease() throws Exception {
+        app = bootApp("--spring.datasource.hikari.maximum-pool-size=6");
         seedFreshData();
         prepareFourCheckoutsOnFoodOne();
-
-        var gate = app.getBean(CheckoutAdmissionGate.class);
-        var registry = app.getBean(MeterRegistry.class);
-        HikariPoolMXBean pool = app.getBean(HikariDataSource.class).getHikariPoolMXBean();
-        String baseUrl = baseUrl(app);
+        var pool = app.getBean(HikariDataSource.class).getHikariPoolMXBean();
         var tokens = app.getBean(TokenIssuer.class);
         var client = HttpClient.newHttpClient();
-
         int stockBefore = foodStock(1L);
         int ordersBefore = orderCount();
-
+        var futures = new java.util.ArrayList<CompletableFuture<HttpResponse<String>>>();
         try (Connection lockConn = adminDs.getConnection()) {
             lockConn.setAutoCommit(false);
             lockFoodRow(lockConn, 1L);
-
-            // 1. Two checkouts enter TX and block on InnoDB lock, occupying 2 permits and 2 of 4 DB connections.
-            CompletableFuture<HttpResponse<String>> c1 = asyncCheckout(client, baseUrl, customerToken(tokens, 4));
-            CompletableFuture<HttpResponse<String>> c2 = asyncCheckout(client, baseUrl, customerToken(tokens, 101));
-            waitUntil(() -> gate.inFlightCount() == 2 && pool.getActiveConnections() == 2);
-
-            // 2. Third checkout waits in finite queue BEFORE opening a DB transaction or borrowing a connection.
-            CompletableFuture<HttpResponse<String>> c3 = asyncCheckout(client, baseUrl, customerToken(tokens, 102));
-            waitUntil(() -> gate.waitingCount() == 1);
-            assertTrue(pool.getActiveConnections() <= 2);
-            assertEquals(0, pool.getThreadsAwaitingConnection());
-
-            // 3. Fourth checkout fails fast at admission with 503 CHECKOUT_OVERLOADED without touching DB.
-            HttpResponse<String> overloaded = sendCheckout(client, baseUrl, customerToken(tokens, 103), Duration.ofSeconds(5));
-            assertEquals(503, overloaded.statusCode());
-            assertEquals("1", overloaded.headers().firstValue("Retry-After").orElse(""));
-            assertEquals("no-store", overloaded.headers().firstValue("Cache-Control").orElse(""));
-            assertEquals("CHECKOUT_OVERLOADED", codeOf(overloaded));
-
-            // 4. Read APIs (Foods & Cart for another customer) continue serving 200 OK using remaining pool connections.
-            HttpResponse<String> foodsRes = client.send(
-                    HttpRequest.newBuilder(URI.create(baseUrl + "/api/foods")).GET().build(),
-                    HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, foodsRes.statusCode());
-            HttpResponse<String> cartRes = client.send(
-                    HttpRequest.newBuilder(URI.create(baseUrl + "/api/cart"))
-                            .header("Authorization", "Bearer " + customerToken(tokens, 5))
-                            .GET().build(),
-                    HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, cartRes.statusCode());
-
-            // 5. Release external lock -> admitted + queued checkouts commit cleanly.
-            Thread.sleep(30L);
+            for (long user : new long[]{4, 101, 102, 103}) {
+                futures.add(asyncCheckout(client, baseUrl(app), customerToken(tokens, user)));
+            }
+            waitUntil(() -> pool.getActiveConnections() == 4);
+            assertEquals(200, client.send(HttpRequest.newBuilder(
+                    URI.create(baseUrl(app) + "/api/foods")).GET().build(),
+                    HttpResponse.BodyHandlers.ofString()).statusCode());
             lockConn.rollback();
-
-            assertEquals(201, c1.get(10, TimeUnit.SECONDS).statusCode());
-            assertEquals(201, c2.get(10, TimeUnit.SECONDS).statusCode());
-            assertEquals(201, c3.get(10, TimeUnit.SECONDS).statusCode());
+            for (var future : futures) {
+                assertEquals(201, future.get(10, TimeUnit.SECONDS).statusCode());
+            }
         }
-
-        assertEquals(2, gate.availablePermits());
-        assertEquals(0, gate.inFlightCount());
-        assertEquals(0, gate.waitingCount());
-        var waitTimer = registry.get("checkout.admission.wait").timer();
-        assertEquals(4L, waitTimer.count());
-        assertTrue(waitTimer.totalTime(TimeUnit.MILLISECONDS) > 0.0);
-
-        // Reconcile MySQL state: 3 orders created, 4 units deducted (customer 4 has 2, 101 has 1, 102 has 1), 103 cart intact.
-        assertEquals(ordersBefore + 3, orderCount());
-        assertEquals(stockBefore - 4, foodStock(1L));
-        assertEquals(0, cartItemsCount(4L));
-        assertEquals(0, cartItemsCount(101L));
-        assertEquals(0, cartItemsCount(102L));
-        assertEquals(1, cartItemsCount(103L));
-
-        // 6. Follow-up checkout for customer 103 succeeds cleanly after surge recovery.
-        HttpResponse<String> recovered = sendCheckout(client, baseUrl, customerToken(tokens, 103), Duration.ofSeconds(5));
-        assertEquals(201, recovered.statusCode());
+        assertEquals(ordersBefore + 4, orderCount());
         assertEquals(stockBefore - 5, foodStock(1L));
-        assertEquals(0, cartItemsCount(103L));
+        for (long user : new long[]{4, 101, 102, 103}) {
+            assertEquals(0, cartItemsCount(user));
+        }
     }
 
     @Test
@@ -167,8 +111,7 @@ class CheckoutAdmissionAndTimeoutIntegrationTest {
         app = bootApp(
                 "--spring.datasource.hikari.maximum-pool-size=1",
                 "--spring.datasource.hikari.minimum-idle=1",
-                "--spring.datasource.hikari.connection-timeout=250",
-                "--order.checkout.admission.enabled=false");
+                "--spring.datasource.hikari.connection-timeout=250");
         seedFreshData();
 
         var ds = app.getBean(HikariDataSource.class);

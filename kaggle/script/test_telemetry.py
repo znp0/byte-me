@@ -179,7 +179,7 @@ class TelemetryTests(unittest.TestCase):
             return resp
 
         errors = []
-        cfg = Config(mixed_load={"checkout": 50, "foods": 100, "cart": 50})
+        cfg = Config(mixed_load={"checkout": 50, "foods": 100, "cart": 50}, collect_checkout_queue=True)
         with patch("requests.get", side_effect=fake_get), \
                 patch("telemetry.sql_counters", return_value=(10, 20.0)), \
                 ThreadPoolExecutor(3) as pool:
