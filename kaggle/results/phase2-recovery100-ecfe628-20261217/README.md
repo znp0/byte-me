@@ -67,3 +67,5 @@ Only two repetitions are available. The runner intentionally does not generate i
 - [Raw Kaggle ZIP](recovery100.zip), [frozen protocol](protocol/recovery100-20261217.json), [reproduction notebook](protocol/recovery100.ipynb), [executed entry point](protocol/recovery-entrypoint.py).
 - [Full report](RESULTS.md), [API plot](performance-comparison.png), [Checkout plot](checkout-comparison.png), [measurements](measurements.csv), [min–max comparison](final-comparison.csv).
 - Extract recovery100.zip into recovery100/ under this directory, then run the summarize-final.py command recorded in protocol/provenance.json, adjusting local paths. Use the exact JARs from the private Kaggle dataset; do not mix measurements from other attempts.
+
+Readable CSV/log copies use LF line endings and omit trailing log whitespace. Original measurement bytes remain in recovery100.zip; original controller/log copies are retained in [controller-evidence.zip](controller-evidence.zip). The controller websocket transcript ends before the final steps; the completed suite report, per-run statuses and downloaded ZIP are authoritative.
