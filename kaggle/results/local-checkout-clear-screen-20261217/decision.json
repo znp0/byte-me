@@ -1,0 +1,10 @@
+{
+  "eligible": false,
+  "action": "keep-draft-do-not-merge",
+  "screen_only": true,
+  "p95_reduction_pct": {
+    "distinct": 9.152729696150796,
+    "same": 1.542239461562711
+  },
+  "reason": "Neither case clears the predeclared 10 percent p95 improvement threshold. Avoid adding persistence-context synchronization without a demonstrated runtime benefit."
+}

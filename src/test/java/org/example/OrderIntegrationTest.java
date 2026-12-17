@@ -690,8 +690,42 @@ class OrderIntegrationTest {
         assertEquals(removed, carts.getCart(4L));
         statistics.clear();
         carts.clearCart(4L);
-        assertEquals(1, statistics.getFlushCount());
+        assertEquals(4, statistics.getPrepareStatementCount(), "Owner/cart/items reads and one bulk DELETE");
         assertTrue(carts.getCart(4L).items().isEmpty());
+    }
+
+    @Test
+    void bulkClearKeepsOtherManagedChangesAndAllowsAnotherAddInTheSameTransaction(
+            @Autowired jakarta.persistence.EntityManager em) {
+        transactions.executeWithoutResult(status -> {
+            var heldCart = em.find(org.example.entity.Cart.class, 1L);
+            var heldItem = em.find(org.example.entity.CartItem.class, 1L);
+            var user = em.find(org.example.entity.User.class, 5L);
+            user.setFullName("Pending before clear");
+            carts.clearCart(4L);
+            assertTrue(heldCart.getItems().isEmpty());
+            heldItem.setQuantity(99); // Deleted children must not flush stale updates later.
+            var added = carts.addToCart(4L, add(1, 1));
+            assertEquals(1, added.items().size());
+            assertEquals(1, added.items().getFirst().quantity());
+            user.setFullName("Pending after clear");
+        });
+        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM cart_items WHERE cart_id = 1", Integer.class));
+        assertEquals(1, db.queryForObject("SELECT quantity FROM cart_items WHERE cart_id = 1", Integer.class));
+        assertEquals("Pending after clear", db.queryForObject("SELECT full_name FROM users WHERE id = 5", String.class));
+    }
+
+    @Test
+    void bulkClearRollsBackAndKeepsTheExistingCartId() {
+        var original = carts.getCart(4L);
+        assertThrows(IllegalStateException.class, () -> transactions.executeWithoutResult(status -> {
+            carts.clearCart(4L);
+            var empty = carts.getCart(4L);
+            assertEquals(original.id(), empty.id());
+            assertTrue(empty.items().isEmpty());
+            throw new IllegalStateException("rollback bulk clear");
+        }));
+        assertEquals(original, carts.getCart(4L));
     }
 
     @Test

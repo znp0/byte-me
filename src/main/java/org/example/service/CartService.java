@@ -95,7 +95,7 @@ public class CartService {
 
     @Transactional
     public void clearCart(long userId) {
-        cartRepository.findForUpdate(userId).ifPresent(cart -> cart.getItems().clear());
+        cartRepository.findForUpdate(userId).ifPresent(cartItemRepository::clearItems);
     }
 
     private CartDto toCartDto(Cart cart) {
