@@ -37,6 +37,11 @@ public interface CartRepository extends JpaRepository<Cart, Long> {
     @Query("select u from User u where u.id = :userId")
     Optional<User> lockOwner(long userId);
 
+    // Quantity updates need the same row lock, without hydrating the owner's credentials.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u.id from User u where u.id = :userId")
+    Optional<Long> lockOwnerId(long userId);
+
     default Optional<Cart> findForUpdate(long userId) {
         return lockOwner(userId).flatMap(owner -> findByUserId(owner.getId()));
     }
