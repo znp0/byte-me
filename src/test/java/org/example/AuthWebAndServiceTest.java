@@ -21,7 +21,6 @@ import org.example.repository.AccountRepository;
 import org.example.service.*;
 import org.example.config.SecurityConfiguration;
 import org.example.platform.security.LoginRateLimiter;
-import org.example.platform.security.PasswordHashingOverloadedException;
 import org.example.shared.api.Role;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -204,41 +203,4 @@ class AuthWebAndServiceTest {
         }
     }
 
-    @Test
-    void webAuthReturns503WhenBcryptBulkheadOverloaded() throws Exception {
-        when(loginService.login(any())).thenThrow(new PasswordHashingOverloadedException(1));
-        http.perform(post("/api/auth/token")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                            "email": "a@example.com",
-                            "password": "Password123!"
-                        }
-                        """))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(header().string("Retry-After", "1"))
-                .andExpect(header().string("Cache-Control", "no-store"))
-                .andExpect(jsonPath("$.status").value(503))
-                .andExpect(jsonPath("$.code").value("AUTH_OVERLOADED"))
-                .andExpect(jsonPath("$.path").value("/api/auth/token"));
-
-        when(registerService.register(any())).thenThrow(new PasswordHashingOverloadedException(2));
-        http.perform(post("/api/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                            "fullName": "Nguyen Van A",
-                            "email": "a@example.com",
-                            "phone": "0900000001",
-                            "password": "Password123!",
-                            "confirmPassword": "Password123!"
-                        }
-                        """))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(header().string("Retry-After", "2"))
-                .andExpect(header().string("Cache-Control", "no-store"))
-                .andExpect(jsonPath("$.status").value(503))
-                .andExpect(jsonPath("$.code").value("AUTH_OVERLOADED"))
-                .andExpect(jsonPath("$.path").value("/api/auth/register"));
-    }
 }

@@ -1,0 +1,12 @@
+{
+  "eligible": false,
+  "action": "keep-draft-do-not-merge",
+  "screen_only": true,
+  "measured": "same JAR with AUTH_BCRYPT_BULKHEAD_ENABLED true/false",
+  "candidate_source_commit": "097f11f",
+  "failed_criteria": [
+    "Mixed Foods p95 559.28ms exceeds 500ms; 2261 dropped iterations.",
+    "Mixed Cart p95 605.56ms exceeds 500ms; 720 dropped iterations."
+  ],
+  "note": "No confirmation matrix: screening already fails the agreed read latency/load criteria. Raw code removal separately passes functional/security regression."
+}
