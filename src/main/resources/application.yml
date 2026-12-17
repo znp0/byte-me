@@ -46,12 +46,6 @@ spring:
 order:
   checkout:
     transaction-timeout-seconds: ${ORDER_CHECKOUT_TX_TIMEOUT_SECONDS:10}
-    admission:
-      enabled: ${ORDER_CHECKOUT_ADMISSION_ENABLED:true}
-      max-concurrent: ${ORDER_CHECKOUT_MAX_CONCURRENT:8}
-      max-waiting: ${ORDER_CHECKOUT_MAX_WAITING:32}
-      acquire-timeout-ms: ${ORDER_CHECKOUT_ACQUIRE_TIMEOUT_MS:2000}
-      retry-after-seconds: ${ORDER_CHECKOUT_RETRY_AFTER_SECONDS:1}
 auth:
   private-key-file: ${AUTH_JWT_PRIVATE_KEY_FILE:.local/private.pem}
   public-key-file: ${AUTH_JWT_PUBLIC_KEY_FILE:.local/public.pem}

@@ -61,7 +61,7 @@ class Config:
     metrics_url: str = "http://127.0.0.1:9090"
     sample_interval_s: int = 5
     sample_timeout_s: float = 1.0
-    collect_checkout_queue: bool = True
+    collect_checkout_queue: bool = False
     mysql_port: int = 3306
     jvm: tuple = ("-Xms2g", "-Xmx6g")
     hikari_maximum_pool_size: int = 50
