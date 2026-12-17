@@ -46,8 +46,13 @@ class RunnerTests(unittest.TestCase):
             "DB_POOL_CONNECTION_TIMEOUT_MS": "2000",
             "DB_JDBC_SOCKET_TIMEOUT_MS": "5000",
             "DB_QUERY_TIMEOUT_MS": "4000",
+            "AUTH_BCRYPT_BULKHEAD_ENABLED": "false",
         })
         self.assertEqual(cfg.app_env["ORDER_CHECKOUT_MAX_CONCURRENT"], "8")
+        self.assertEqual(cfg.app_env["AUTH_BCRYPT_BULKHEAD_ENABLED"], "false")
+        self.assertFalse(runner.Config(collect_checkout_queue=False).collect_checkout_queue)
+        with self.assertRaises(ValueError):
+            runner.Config(collect_checkout_queue="false")
         for bad in ({"DB_PASSWORD": "secret"}, {"ORDER_CHECKOUT_MAX_CONCURRENT": 8},
                     {"ORDER_CHECKOUT_UNKNOWN": "8"}, {"DB_JDBC_UNKNOWN": "5"},
                     {"ORDER_CHECKOUT_MAX_CONCURRENT": "8", 1: "unexpected"}):
