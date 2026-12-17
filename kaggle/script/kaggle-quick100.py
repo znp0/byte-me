@@ -110,7 +110,8 @@ try:
         elapsed_s=time.time() - started), indent=2) + '\n')
     # Nonzero readiness is retained as evidence; correctness failures are never hidden.
     summary = subprocess.run([sys.executable, str(INPUT / 'summarize-baseline.py'),
-                              str(WORK), '--protocol', str(inputs[0])])
+                              str(WORK), '--protocol', str(inputs[0])],
+                             env=dict(os.environ, PYTHONPATH=str(base / 'dataset-after')))
     assert code == 0, 'Suite failed; inspect suite.log'
 finally:
     if output.exists():
