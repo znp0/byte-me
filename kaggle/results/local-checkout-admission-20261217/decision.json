@@ -1,0 +1,21 @@
+{
+  "eligible": true,
+  "action": "remove-checkout-admission",
+  "pairs": 3,
+  "correctness_errors": 0,
+  "same_created_before": [
+    41,
+    43,
+    41
+  ],
+  "distinct_created_before": [
+    47,
+    42,
+    43
+  ],
+  "after_created_each": 200,
+  "limitations": [
+    "Finite bursts; successful counts are not sustained RPS.",
+    "Successful p95 rises as all 200 requests are processed rather than most being rejected."
+  ]
+}
