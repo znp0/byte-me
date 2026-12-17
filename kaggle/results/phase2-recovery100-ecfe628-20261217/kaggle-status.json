@@ -1,0 +1,22 @@
+{
+  "checked_utc": "2026-12-17T05:38:46.258097+00:00",
+  "execution_mode": "interactive-draft",
+  "kernel_state": "idle",
+  "progress": {
+    "checked_utc": "2026-12-17T05:38:17.319719+00:00",
+    "completed_runs": 35,
+    "failed_runs": 0,
+    "measurement_rows": 64,
+    "expected_runs": 36,
+    "expected_rows": 64
+  },
+  "checkpoint_case_revisions": 18,
+  "expected_case_revisions": 18,
+  "job": {
+    "returncode": 0,
+    "elapsed_s": 2695.0856051445007
+  },
+  "verified_completed_runs": 36,
+  "verified_api_rows": 64,
+  "source": "ZIP suite-report, each run status and reconstructed raw JSON; periodic progress is retained unchanged"
+}

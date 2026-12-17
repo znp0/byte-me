@@ -1,0 +1,25 @@
+case,revision,run,phase,customers,successful,created,errors,path
+checkout-distinct,after,131bf6a8100fca80,measurement,100,100,100,[],raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/131bf6a8100fca80/checkout-100-correctness.json
+checkout-distinct,after,131bf6a8100fca80,warmup,100,100,100,[],raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/131bf6a8100fca80/checkout-100-warmup-correctness.json
+checkout-distinct,after,6073fbbedb63bcb1,measurement,100,100,100,[],raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/6073fbbedb63bcb1/checkout-100-correctness.json
+checkout-distinct,after,6073fbbedb63bcb1,warmup,100,100,100,[],raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/6073fbbedb63bcb1/checkout-100-warmup-correctness.json
+checkout-distinct,before,0f0819b33c65cc12,measurement,100,100,100,[],raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/0f0819b33c65cc12/checkout-100-correctness.json
+checkout-distinct,before,0f0819b33c65cc12,warmup,100,100,100,[],raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/0f0819b33c65cc12/checkout-100-warmup-correctness.json
+checkout-distinct,before,a327884e22664916,measurement,100,100,100,[],raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/a327884e22664916/checkout-100-correctness.json
+checkout-distinct,before,a327884e22664916,warmup,100,100,100,[],raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/a327884e22664916/checkout-100-warmup-correctness.json
+checkout-same,after,16284bac2eec04ff,measurement,100,100,100,[],raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/16284bac2eec04ff/checkout-100-correctness.json
+checkout-same,after,16284bac2eec04ff,warmup,100,100,100,[],raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/16284bac2eec04ff/checkout-100-warmup-correctness.json
+checkout-same,after,aa2144b7d167f1c0,measurement,100,100,100,[],raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/aa2144b7d167f1c0/checkout-100-correctness.json
+checkout-same,after,aa2144b7d167f1c0,warmup,100,76,76,[],raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/aa2144b7d167f1c0/checkout-100-warmup-correctness.json
+checkout-same,before,30c307231d776d32,measurement,100,3,3,"[""stock mismatch""]",raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/30c307231d776d32/checkout-100-correctness.json
+checkout-same,before,30c307231d776d32,warmup,100,3,3,"[""stock mismatch""]",raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/30c307231d776d32/checkout-100-warmup-correctness.json
+checkout-same,before,f3e84a258a606587,measurement,100,3,3,"[""stock mismatch""]",raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/f3e84a258a606587/checkout-100-correctness.json
+checkout-same,before,f3e84a258a606587,warmup,100,4,4,"[""stock mismatch""]",raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/f3e84a258a606587/checkout-100-warmup-correctness.json
+mixed-checkout,after,423b63568ee64425,measurement,40,40,40,[],raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/423b63568ee64425/mixed-correctness.json
+mixed-checkout,after,423b63568ee64425,warmup,40,35,35,[],raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/423b63568ee64425/mixed-warmup-correctness.json
+mixed-checkout,after,6f6c34eb0fd27e49,measurement,40,40,40,[],raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/6f6c34eb0fd27e49/mixed-correctness.json
+mixed-checkout,after,6f6c34eb0fd27e49,warmup,40,29,29,[],raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/6f6c34eb0fd27e49/mixed-warmup-correctness.json
+mixed-checkout,before,d05845e5360c9885,measurement,40,2,2,"[""stock mismatch""]",raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/d05845e5360c9885/mixed-correctness.json
+mixed-checkout,before,d05845e5360c9885,warmup,40,1,1,[],raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/d05845e5360c9885/mixed-warmup-correctness.json
+mixed-checkout,before,fc33c9d083635ac7,measurement,40,2,2,"[""stock mismatch""]",raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/fc33c9d083635ac7/mixed-correctness.json
+mixed-checkout,before,fc33c9d083635ac7,warmup,40,1,1,[],raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/fc33c9d083635ac7/mixed-warmup-correctness.json

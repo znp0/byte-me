@@ -1,0 +1,10 @@
+{
+  "execution_mode": "interactive-draft",
+  "started_utc": "2026-12-17T04:53:27.076268+00:00",
+  "protocol_sha256": "23a3f4cc8226a58bbf320221b971b46bfb099970201795f6a4720682720dfe6f",
+  "machine": "Kaggle CPU",
+  "controller": "CLI/Jupyter",
+  "recovery_of_closed_attempt": true,
+  "prior_completed_runs_not_recovered": 45,
+  "prior_measurement_rows_not_recovered": 69
+}

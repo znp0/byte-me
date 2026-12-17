@@ -1,0 +1,53 @@
+{
+  "customers": 100,
+  "successful": 3,
+  "created": 3,
+  "expected_items": 30,
+  "actual_items": 30,
+  "remaining_cart_items": 976,
+  "stock_deltas": {
+    "10001": {
+      "expected": 194,
+      "actual": 196
+    },
+    "10002": {
+      "expected": 197,
+      "actual": 198
+    },
+    "10003": {
+      "expected": 194,
+      "actual": 196
+    },
+    "10004": {
+      "expected": 194,
+      "actual": 196
+    },
+    "10005": {
+      "expected": 194,
+      "actual": 196
+    },
+    "10006": {
+      "expected": 194,
+      "actual": 196
+    },
+    "10007": {
+      "expected": 194,
+      "actual": 196
+    },
+    "10008": {
+      "expected": 194,
+      "actual": 196
+    },
+    "10009": {
+      "expected": 194,
+      "actual": 196
+    },
+    "10010": {
+      "expected": 194,
+      "actual": 196
+    }
+  },
+  "errors": [
+    "stock mismatch"
+  ]
+}

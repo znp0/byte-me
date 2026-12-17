@@ -1,0 +1,951 @@
+CELL SUBMITTED recovery.py
+SETUP apt-get 2026-12-17T04:53:27.076810+00:00
+SETUP apt-get 2026-12-17T04:53:35.830296+00:00
+W: Skipping acquire of configured file 'main/source/Sources' as repository 'https://r2u.stat.illinois.edu/ubuntu noble InRelease' does not seem to provide it (sources.list entry misspelt?)
+Preconfiguring packages ...
+(Reading database ...
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 125687 files and directories currently installed.)
+Preparing to unpack .../libssl-dev_3.0.13-0ubuntu3.18_amd64.deb ...
+Unpacking libssl-dev:amd64 (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+Preparing to unpack .../libssl3t64_3.0.13-0ubuntu3.18_amd64.deb ...
+Unpacking libssl3t64:amd64 (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+Setting up libssl3t64:amd64 (3.0.13-0ubuntu3.18) ...
+Selecting previously unselected package mysql-client-core-8.0.
+(Reading database ...
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 125687 files and directories currently installed.)
+Preparing to unpack .../00-mysql-client-core-8.0_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking mysql-client-core-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Selecting previously unselected package mysql-client-8.0.
+Preparing to unpack .../01-mysql-client-8.0_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking mysql-client-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Selecting previously unselected package libaio1t64:amd64.
+Preparing to unpack .../02-libaio1t64_0.3.113-6build1.1_amd64.deb ...
+Unpacking libaio1t64:amd64 (0.3.113-6build1.1) ...
+Selecting previously unselected package libmecab2:amd64.
+Preparing to unpack .../03-libmecab2_0.996-14ubuntu4_amd64.deb ...
+Unpacking libmecab2:amd64 (0.996-14ubuntu4) ...
+Selecting previously unselected package libprotobuf-lite32t64:amd64.
+Preparing to unpack .../04-libprotobuf-lite32t64_3.21.12-8.2ubuntu0.4_amd64.deb ...
+Unpacking libprotobuf-lite32t64:amd64 (3.21.12-8.2ubuntu0.4) ...
+Selecting previously unselected package mysql-server-core-8.0.
+Preparing to unpack .../05-mysql-server-core-8.0_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking mysql-server-core-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Selecting previously unselected package mysql-server-8.0.
+Preparing to unpack .../06-mysql-server-8.0_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking mysql-server-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Preparing to unpack .../07-dirmngr_2.4.4-2ubuntu17.7_amd64.deb ...
+Unpacking dirmngr (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Preparing to unpack .../08-gpgsm_2.4.4-2ubuntu17.7_amd64.deb ...
+Unpacking gpgsm (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Preparing to unpack .../09-gnupg-utils_2.4.4-2ubuntu17.7_amd64.deb ...
+Unpacking gnupg-utils (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Preparing to unpack .../10-gpg-agent_2.4.4-2ubuntu17.7_amd64.deb ...
+Unpacking gpg-agent (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Preparing to unpack .../11-gpg_2.4.4-2ubuntu17.7_amd64.deb ...
+Unpacking gpg (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Preparing to unpack .../12-gpgconf_2.4.4-2ubuntu17.7_amd64.deb ...
+Unpacking gpgconf (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Preparing to unpack .../13-gnupg_2.4.4-2ubuntu17.7_all.deb ...
+Unpacking gnupg (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Preparing to unpack .../14-keyboxd_2.4.4-2ubuntu17.7_amd64.deb ...
+Unpacking keyboxd (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Preparing to unpack .../15-gpgv_2.4.4-2ubuntu17.7_amd64.deb ...
+Unpacking gpgv (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Setting up gpgv (2.4.4-2ubuntu17.7) ...
+(Reading database ...
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 125926 files and directories currently installed.)
+Preparing to unpack .../00-openssl_3.0.13-0ubuntu3.18_amd64.deb ...
+Unpacking openssl (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+Selecting previously unselected package libhtml-tagset-perl.
+Preparing to unpack .../01-libhtml-tagset-perl_3.20-6_all.deb ...
+Unpacking libhtml-tagset-perl (3.20-6) ...
+Selecting previously unselected package liburi-perl.
+Preparing to unpack .../02-liburi-perl_5.27-1_all.deb ...
+Unpacking liburi-perl (5.27-1) ...
+Selecting previously unselected package libhtml-parser-perl:amd64.
+Preparing to unpack .../03-libhtml-parser-perl_3.81-1ubuntu0.1_amd64.deb ...
+Unpacking libhtml-parser-perl:amd64 (3.81-1ubuntu0.1) ...
+Selecting previously unselected package libcgi-pm-perl.
+Preparing to unpack .../04-libcgi-pm-perl_4.63-1_all.deb ...
+Unpacking libcgi-pm-perl (4.63-1) ...
+Selecting previously unselected package libfcgi0t64:amd64.
+Preparing to unpack .../05-libfcgi0t64_2.4.2-2.1ubuntu0.24.04.1_amd64.deb ...
+Unpacking libfcgi0t64:amd64 (2.4.2-2.1ubuntu0.24.04.1) ...
+Selecting previously unselected package libfcgi-perl.
+Preparing to unpack .../06-libfcgi-perl_0.82+ds-3build2_amd64.deb ...
+Unpacking libfcgi-perl (0.82+ds-3build2) ...
+Selecting previously unselected package libcgi-fast-perl.
+Preparing to unpack .../07-libcgi-fast-perl_1%3a2.17-1_all.deb ...
+Unpacking libcgi-fast-perl (1:2.17-1) ...
+Selecting previously unselected package libclone-perl:amd64.
+Preparing to unpack .../08-libclone-perl_0.46-1build3_amd64.deb ...
+Unpacking libclone-perl:amd64 (0.46-1build3) ...
+Selecting previously unselected package libencode-locale-perl.
+Preparing to unpack .../09-libencode-locale-perl_1.05-3_all.deb ...
+Unpacking libencode-locale-perl (1.05-3) ...
+Selecting previously unselected package libfcgi-bin.
+Preparing to unpack .../10-libfcgi-bin_2.4.2-2.1ubuntu0.24.04.1_amd64.deb ...
+Unpacking libfcgi-bin (2.4.2-2.1ubuntu0.24.04.1) ...
+Selecting previously unselected package libhtml-template-perl.
+Preparing to unpack .../11-libhtml-template-perl_2.97-2_all.deb ...
+Unpacking libhtml-template-perl (2.97-2) ...
+Selecting previously unselected package libhttp-date-perl.
+Preparing to unpack .../12-libhttp-date-perl_6.06-1ubuntu0.24.04.1_all.deb ...
+Unpacking libhttp-date-perl (6.06-1ubuntu0.24.04.1) ...
+Selecting previously unselected package libio-html-perl.
+Preparing to unpack .../13-libio-html-perl_1.004-3_all.deb ...
+Unpacking libio-html-perl (1.004-3) ...
+Selecting previously unselected package liblwp-mediatypes-perl.
+Preparing to unpack .../14-liblwp-mediatypes-perl_6.04-2_all.deb ...
+Unpacking liblwp-mediatypes-perl (6.04-2) ...
+Selecting previously unselected package libhttp-message-perl.
+Preparing to unpack .../15-libhttp-message-perl_6.45-1ubuntu1_all.deb ...
+Unpacking libhttp-message-perl (6.45-1ubuntu1) ...
+Preparing to unpack .../16-libmysqlclient-dev_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking libmysqlclient-dev (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.4) ...
+Preparing to unpack .../17-libmysqlclient21_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking libmysqlclient21:amd64 (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.4) ...
+Selecting previously unselected package mecab-utils.
+Preparing to unpack .../18-mecab-utils_0.996-14ubuntu4_amd64.deb ...
+Unpacking mecab-utils (0.996-14ubuntu4) ...
+Selecting previously unselected package mecab-ipadic.
+Preparing to unpack .../19-mecab-ipadic_2.7.0-20070801+main-3_all.deb ...
+Unpacking mecab-ipadic (2.7.0-20070801+main-3) ...
+Selecting previously unselected package mecab-ipadic-utf8.
+Preparing to unpack .../20-mecab-ipadic-utf8_2.7.0-20070801+main-3_all.deb ...
+Unpacking mecab-ipadic-utf8 (2.7.0-20070801+main-3) ...
+Selecting previously unselected package mysql-server.
+Preparing to unpack .../21-mysql-server_8.0.46-0ubuntu0.24.04.6_all.deb ...
+Unpacking mysql-server (8.0.46-0ubuntu0.24.04.6) ...
+Preparing to unpack .../22-openjdk-21-jdk-headless_21.0.13.1+2-1~24.04.1_amd64.deb ...
+Unpacking openjdk-21-jdk-headless:amd64 (21.0.13.1+2-1~24.04.1) over (21.0.12.1+1-1~24.04.4) ...
+Preparing to unpack .../23-openjdk-21-jre-headless_21.0.13.1+2-1~24.04.1_amd64.deb ...
+Unpacking openjdk-21-jre-headless:amd64 (21.0.13.1+2-1~24.04.1) over (21.0.12.1+1-1~24.04.4) ...
+Preparing to unpack .../24-gnupg2_2.4.4-2ubuntu17.7_all.deb ...
+Unpacking gnupg2 (2.4.4-2ubuntu17.7) over (2.4.4-2ubuntu17.6) ...
+Setting up libprotobuf-lite32t64:amd64 (3.21.12-8.2ubuntu0.4) ...
+Setting up libhttp-date-perl (6.06-1ubuntu0.24.04.1) ...
+Setting up libmecab2:amd64 (0.996-14ubuntu4) ...
+Setting up mysql-client-core-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Setting up libmysqlclient21:amd64 (8.0.46-0ubuntu0.24.04.6) ...
+Setting up openjdk-21-jre-headless:amd64 (21.0.13.1+2-1~24.04.1) ...
+Installing new version of config file /etc/java-21-openjdk/security/blocked.certs ...
+Installing new version of config file /etc/java-21-openjdk/security/default.policy ...
+Installing new version of config file /etc/java-21-openjdk/security/java.security ...
+Setting up libclone-perl:amd64 (0.46-1build3) ...
+Setting up libfcgi0t64:amd64 (2.4.2-2.1ubuntu0.24.04.1) ...
+Setting up libhtml-tagset-perl (3.20-6) ...
+Setting up liblwp-mediatypes-perl (6.04-2) ...
+Setting up libfcgi-bin (2.4.2-2.1ubuntu0.24.04.1) ...
+Setting up libencode-locale-perl (1.05-3) ...
+Setting up mecab-utils (0.996-14ubuntu4) ...
+Setting up libssl-dev:amd64 (3.0.13-0ubuntu3.18) ...
+Setting up libio-html-perl (1.004-3) ...
+Setting up libaio1t64:amd64 (0.3.113-6build1.1) ...
+Setting up gpgconf (2.4.4-2ubuntu17.7) ...
+Setting up mysql-client-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Setting up libfcgi-perl (0.82+ds-3build2) ...
+Setting up openssl (3.0.13-0ubuntu3.18) ...
+Setting up liburi-perl (5.27-1) ...
+Setting up gpg (2.4.4-2ubuntu17.7) ...
+Setting up libmysqlclient-dev (8.0.46-0ubuntu0.24.04.6) ...
+Setting up gnupg-utils (2.4.4-2ubuntu17.7) ...
+Setting up libhttp-message-perl (6.45-1ubuntu1) ...
+Setting up mecab-ipadic (2.7.0-20070801+main-3) ...
+Compiling IPA dictionary for Mecab.  This takes long time...
+reading /usr/share/mecab/dic/ipadic/unk.def ... 40
+emitting double-array:   9% |###                                        |
+emitting double-array:  18% |#######                                    |
+emitting double-array:  27% |###########                                |
+emitting double-array:  36% |###############                            |
+emitting double-array:  45% |###################                        |
+emitting double-array:  54% |#######################                    |
+emitting double-array:  63% |###########################                |
+emitting double-array:  72% |###############################            |
+emitting double-array:  81% |###################################        |
+emitting double-array:  90% |#######################################    |
+emitting double-array: 100% |###########################################|
+/usr/share/mecab/dic/ipadic/model.def is not found. skipped.
+reading /usr/share/mecab/dic/ipadic/Filler.csv ... 19
+reading /usr/share/mecab/dic/ipadic/Interjection.csv ... 252
+reading /usr/share/mecab/dic/ipadic/Adverb.csv ... 3032
+reading /usr/share/mecab/dic/ipadic/Prefix.csv ... 221
+reading /usr/share/mecab/dic/ipadic/Verb.csv ... 130750
+reading /usr/share/mecab/dic/ipadic/Noun.place.csv ... 72999
+reading /usr/share/mecab/dic/ipadic/Postp.csv ... 146
+reading /usr/share/mecab/dic/ipadic/Suffix.csv ... 1393
+reading /usr/share/mecab/dic/ipadic/Noun.adjv.csv ... 3328
+reading /usr/share/mecab/dic/ipadic/Noun.others.csv ... 151
+reading /usr/share/mecab/dic/ipadic/Noun.adverbal.csv ... 795
+reading /usr/share/mecab/dic/ipadic/Postp-col.csv ... 91
+reading /usr/share/mecab/dic/ipadic/Noun.demonst.csv ... 120
+reading /usr/share/mecab/dic/ipadic/Conjunction.csv ... 171
+reading /usr/share/mecab/dic/ipadic/Adnominal.csv ... 135
+reading /usr/share/mecab/dic/ipadic/Auxil.csv ... 199
+reading /usr/share/mecab/dic/ipadic/Noun.name.csv ... 34202
+reading /usr/share/mecab/dic/ipadic/Noun.verbal.csv ... 12146
+reading /usr/share/mecab/dic/ipadic/Noun.number.csv ... 42
+reading /usr/share/mecab/dic/ipadic/Noun.csv ... 60477
+reading /usr/share/mecab/dic/ipadic/Noun.org.csv ... 16668
+reading /usr/share/mecab/dic/ipadic/Symbol.csv ... 208
+reading /usr/share/mecab/dic/ipadic/Noun.proper.csv ... 27328
+reading /usr/share/mecab/dic/ipadic/Adj.csv ... 27210
+reading /usr/share/mecab/dic/ipadic/Others.csv ... 2
+reading /usr/share/mecab/dic/ipadic/Noun.nai.csv ... 42
+emitting double-array:   0% |                                           |
+emitting double-array:   1% |                                           |
+emitting double-array:   2% |                                           |
+emitting double-array:   3% |#                                          |
+emitting double-array:   4% |#                                          |
+emitting double-array:   5% |##                                         |
+emitting double-array:   6% |##                                         |
+emitting double-array:   7% |###                                        |
+emitting double-array:   8% |###                                        |
+emitting double-array:   9% |###                                        |
+emitting double-array:  10% |####                                       |
+emitting double-array:  11% |####                                       |
+emitting double-array:  12% |#####                                      |
+emitting double-array:  13% |#####                                      |
+emitting double-array:  14% |######                                     |
+emitting double-array:  15% |######                                     |
+emitting double-array:  16% |######                                     |
+emitting double-array:  17% |#######                                    |
+emitting double-array:  18% |#######                                    |
+emitting double-array:  19% |########                                   |
+emitting double-array:  20% |########                                   |
+emitting double-array:  21% |#########                                  |
+emitting double-array:  22% |#########                                  |
+emitting double-array:  23% |#########                                  |
+emitting double-array:  24% |##########                                 |
+emitting double-array:  25% |##########                                 |
+emitting double-array:  26% |###########                                |
+emitting double-array:  27% |###########                                |
+emitting double-array:  28% |############                               |
+emitting double-array:  29% |############                               |
+emitting double-array:  30% |############                               |
+emitting double-array:  31% |#############                              |
+emitting double-array:  32% |#############                              |
+emitting double-array:  33% |##############                             |
+emitting double-array:  34% |##############                             |
+emitting double-array:  35% |###############                            |
+emitting double-array:  36% |###############                            |
+emitting double-array:  37% |###############                            |
+emitting double-array:  38% |################                           |
+emitting double-array:  39% |################                           |
+emitting double-array:  40% |#################                          |
+emitting double-array:  41% |#################                          |
+emitting double-array:  42% |##################                         |
+emitting double-array:  43% |##################                         |
+emitting double-array:  44% |##################                         |
+emitting double-array:  45% |###################                        |
+emitting double-array:  46% |###################                        |
+emitting double-array:  47% |####################                       |
+emitting double-array:  48% |####################                       |
+emitting double-array:  49% |#####################                      |
+emitting double-array:  50% |#####################                      |
+emitting double-array:  51% |#####################                      |
+emitting double-array:  52% |######################                     |
+emitting double-array:  53% |######################                     |
+emitting double-array:  54% |#######################                    |
+emitting double-array:  55% |#######################                    |
+emitting double-array:  56% |########################                   |
+emitting double-array:  57% |########################                   |
+emitting double-array:  58% |########################                   |
+emitting double-array:  59% |#########################                  |
+emitting double-array:  60% |#########################                  |
+emitting double-array:  61% |##########################                 |
+emitting double-array:  62% |##########################                 |
+emitting double-array:  63% |###########################                |
+emitting double-array:  64% |###########################                |
+emitting double-array:  65% |###########################                |
+emitting double-array:  66% |############################               |
+emitting double-array:  67% |############################               |
+emitting double-array:  68% |#############################              |
+emitting double-array:  69% |#############################              |
+emitting double-array:  70% |##############################             |
+emitting double-array:  71% |##############################             |
+emitting double-array:  72% |##############################             |
+emitting double-array:  73% |###############################            |
+emitting double-array:  74% |###############################            |
+emitting double-array:  75% |################################           |
+emitting double-array:  76% |################################           |
+emitting double-array:  77% |#################################          |
+emitting double-array:  78% |#################################          |
+emitting double-array:  79% |#################################          |
+emitting double-array:  80% |##################################         |
+emitting double-array:  81% |##################################         |
+emitting double-array:  82% |###################################        |
+emitting double-array:  83% |###################################        |
+emitting double-array:  84% |####################################       |
+emitting double-array:  85% |####################################       |
+emitting double-array:  86% |####################################       |
+emitting double-array:  87% |#####################################      |
+emitting double-array:  88% |#####################################      |
+emitting double-array:  89% |######################################     |
+emitting double-array:  90% |######################################     |
+emitting double-array:  91% |#######################################    |
+emitting double-array:  92% |#######################################    |
+emitting double-array:  93% |#######################################    |
+emitting double-array:  94% |########################################   |
+emitting double-array:  95% |########################################   |
+emitting double-array:  96% |#########################################  |
+emitting double-array:  97% |#########################################  |
+emitting double-array:  98% |########################################## |
+emitting double-array:  99% |########################################## |
+emitting double-array: 100% |###########################################|
+reading /usr/share/mecab/dic/ipadic/matrix.def ... 1316x1316
+emitting matrix      :   0% |                                           |
+emitting matrix      :   1% |                                           |
+emitting matrix      :   2% |                                           |
+emitting matrix      :   3% |#                                          |
+emitting matrix      :   4% |#                                          |
+emitting matrix      :   5% |##                                         |
+emitting matrix      :   6% |##                                         |
+emitting matrix      :   7% |###                                        |
+emitting matrix      :   8% |###                                        |
+emitting matrix      :   9% |###                                        |
+emitting matrix      :  10% |####                                       |
+emitting matrix      :  11% |####                                       |
+emitting matrix      :  12% |#####                                      |
+emitting matrix      :  13% |#####                                      |
+emitting matrix      :  14% |######                                     |
+emitting matrix      :  15% |######                                     |
+emitting matrix      :  16% |######                                     |
+emitting matrix      :  17% |#######                                    |
+emitting matrix      :  18% |#######                                    |
+emitting matrix      :  19% |########                                   |
+emitting matrix      :  20% |########                                   |
+emitting matrix      :  21% |#########                                  |
+emitting matrix      :  22% |#########                                  |
+emitting matrix      :  23% |#########                                  |
+emitting matrix      :  24% |##########                                 |
+emitting matrix      :  25% |##########                                 |
+emitting matrix      :  26% |###########                                |
+emitting matrix      :  27% |###########                                |
+emitting matrix      :  28% |############                               |
+emitting matrix      :  29% |############                               |
+emitting matrix      :  30% |############                               |
+emitting matrix      :  31% |#############                              |
+emitting matrix      :  32% |#############                              |
+emitting matrix      :  33% |##############                             |
+emitting matrix      :  34% |##############                             |
+emitting matrix      :  35% |###############                            |
+emitting matrix      :  36% |###############                            |
+emitting matrix      :  37% |###############                            |
+emitting matrix      :  38% |################                           |
+emitting matrix      :  39% |################                           |
+emitting matrix      :  40% |#################                          |
+emitting matrix      :  41% |#################                          |
+emitting matrix      :  42% |##################                         |
+emitting matrix      :  43% |##################                         |
+emitting matrix      :  44% |##################                         |
+emitting matrix      :  45% |###################                        |
+emitting matrix      :  46% |###################                        |
+emitting matrix      :  47% |####################                       |
+emitting matrix      :  48% |####################                       |
+emitting matrix      :  49% |#####################                      |
+emitting matrix      :  50% |#####################                      |
+emitting matrix      :  51% |#####################                      |
+emitting matrix      :  52% |######################                     |
+emitting matrix      :  53% |######################                     |
+emitting matrix      :  54% |#######################                    |
+emitting matrix      :  55% |#######################                    |
+emitting matrix      :  56% |########################                   |
+emitting matrix      :  57% |########################                   |
+emitting matrix      :  58% |########################                   |
+emitting matrix      :  59% |#########################                  |
+emitting matrix      :  60% |#########################                  |
+emitting matrix      :  61% |##########################                 |
+emitting matrix      :  62% |##########################                 |
+emitting matrix      :  63% |###########################                |
+emitting matrix      :  64% |###########################                |
+emitting matrix      :  65% |###########################                |
+emitting matrix      :  66% |############################               |
+emitting matrix      :  67% |############################               |
+emitting matrix      :  68% |#############################              |
+emitting matrix      :  69% |#############################              |
+emitting matrix      :  70% |##############################             |
+emitting matrix      :  71% |##############################             |
+emitting matrix      :  72% |##############################             |
+emitting matrix      :  73% |###############################            |
+emitting matrix      :  74% |###############################            |
+emitting matrix      :  75% |################################           |
+emitting matrix      :  76% |################################           |
+emitting matrix      :  77% |#################################          |
+emitting matrix      :  78% |#################################          |
+emitting matrix      :  79% |#################################          |
+emitting matrix      :  80% |##################################         |
+emitting matrix      :  81% |##################################         |
+emitting matrix      :  82% |###################################        |
+emitting matrix      :  83% |###################################        |
+emitting matrix      :  84% |####################################       |
+emitting matrix      :  85% |####################################       |
+emitting matrix      :  86% |####################################       |
+emitting matrix      :  87% |#####################################      |
+emitting matrix      :  88% |#####################################      |
+emitting matrix      :  89% |######################################     |
+emitting matrix      :  90% |######################################     |
+emitting matrix      :  91% |#######################################    |
+emitting matrix      :  92% |#######################################    |
+emitting matrix      :  93% |#######################################    |
+emitting matrix      :  94% |########################################   |
+emitting matrix      :  95% |########################################   |
+emitting matrix      :  96% |#########################################  |
+emitting matrix      :  97% |#########################################  |
+emitting matrix      :  98% |########################################## |
+emitting matrix      :  99% |########################################## |
+emitting matrix      : 100% |###########################################|
+
+done!
+update-alternatives: using /var/lib/mecab/dic/ipadic to provide /var/lib/mecab/dic/debian (mecab-dictionary) in auto mode
+Setting up gpg-agent (2.4.4-2ubuntu17.7) ...
+Setting up gpgsm (2.4.4-2ubuntu17.7) ...
+Setting up dirmngr (2.4.4-2ubuntu17.7) ...
+Setting up mysql-server-core-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Setting up keyboxd (2.4.4-2ubuntu17.7) ...
+Setting up mecab-ipadic-utf8 (2.7.0-20070801+main-3) ...
+Compiling IPA dictionary for Mecab.  This takes long time...
+reading /usr/share/mecab/dic/ipadic/unk.def ... 40
+emitting double-array:   9% |###                                        |
+emitting double-array:  18% |#######                                    |
+emitting double-array:  27% |###########                                |
+emitting double-array:  36% |###############                            |
+emitting double-array:  45% |###################                        |
+emitting double-array:  54% |#######################                    |
+emitting double-array:  63% |###########################                |
+emitting double-array:  72% |###############################            |
+emitting double-array:  81% |###################################        |
+emitting double-array:  90% |#######################################    |
+emitting double-array: 100% |###########################################|
+/usr/share/mecab/dic/ipadic/model.def is not found. skipped.
+reading /usr/share/mecab/dic/ipadic/Filler.csv ... 19
+reading /usr/share/mecab/dic/ipadic/Interjection.csv ... 252
+reading /usr/share/mecab/dic/ipadic/Adverb.csv ... 3032
+reading /usr/share/mecab/dic/ipadic/Prefix.csv ... 221
+reading /usr/share/mecab/dic/ipadic/Verb.csv ... 130750
+reading /usr/share/mecab/dic/ipadic/Noun.place.csv ... 72999
+reading /usr/share/mecab/dic/ipadic/Postp.csv ... 146
+reading /usr/share/mecab/dic/ipadic/Suffix.csv ... 1393
+reading /usr/share/mecab/dic/ipadic/Noun.adjv.csv ... 3328
+reading /usr/share/mecab/dic/ipadic/Noun.others.csv ... 151
+reading /usr/share/mecab/dic/ipadic/Noun.adverbal.csv ... 795
+reading /usr/share/mecab/dic/ipadic/Postp-col.csv ... 91
+reading /usr/share/mecab/dic/ipadic/Noun.demonst.csv ... 120
+reading /usr/share/mecab/dic/ipadic/Conjunction.csv ... 171
+reading /usr/share/mecab/dic/ipadic/Adnominal.csv ... 135
+reading /usr/share/mecab/dic/ipadic/Auxil.csv ... 199
+reading /usr/share/mecab/dic/ipadic/Noun.name.csv ... 34202
+reading /usr/share/mecab/dic/ipadic/Noun.verbal.csv ... 12146
+reading /usr/share/mecab/dic/ipadic/Noun.number.csv ... 42
+reading /usr/share/mecab/dic/ipadic/Noun.csv ... 60477
+reading /usr/share/mecab/dic/ipadic/Noun.org.csv ... 16668
+reading /usr/share/mecab/dic/ipadic/Symbol.csv ... 208
+reading /usr/share/mecab/dic/ipadic/Noun.proper.csv ... 27328
+reading /usr/share/mecab/dic/ipadic/Adj.csv ... 27210
+reading /usr/share/mecab/dic/ipadic/Others.csv ... 2
+reading /usr/share/mecab/dic/ipadic/Noun.nai.csv ... 42
+emitting double-array:   0% |                                           |
+emitting double-array:   1% |                                           |
+emitting double-array:   2% |                                           |
+emitting double-array:   3% |#                                          |
+emitting double-array:   4% |#                                          |
+emitting double-array:   5% |##                                         |
+emitting double-array:   6% |##                                         |
+emitting double-array:   7% |###                                        |
+emitting double-array:   8% |###                                        |
+emitting double-array:   9% |###                                        |
+emitting double-array:  10% |####                                       |
+emitting double-array:  11% |####                                       |
+emitting double-array:  12% |#####                                      |
+emitting double-array:  13% |#####                                      |
+emitting double-array:  14% |######                                     |
+emitting double-array:  15% |######                                     |
+emitting double-array:  16% |######                                     |
+emitting double-array:  17% |#######                                    |
+emitting double-array:  18% |#######                                    |
+emitting double-array:  19% |########                                   |
+emitting double-array:  20% |########                                   |
+emitting double-array:  21% |#########                                  |
+emitting double-array:  22% |#########                                  |
+emitting double-array:  23% |#########                                  |
+emitting double-array:  24% |##########                                 |
+emitting double-array:  25% |##########                                 |
+emitting double-array:  26% |###########                                |
+emitting double-array:  27% |###########                                |
+emitting double-array:  28% |############                               |
+emitting double-array:  29% |############                               |
+emitting double-array:  30% |############                               |
+emitting double-array:  31% |#############                              |
+emitting double-array:  32% |#############                              |
+emitting double-array:  33% |##############                             |
+emitting double-array:  34% |##############                             |
+emitting double-array:  35% |###############                            |
+emitting double-array:  36% |###############                            |
+emitting double-array:  37% |###############                            |
+emitting double-array:  38% |################                           |
+emitting double-array:  39% |################                           |
+emitting double-array:  40% |#################                          |
+emitting double-array:  41% |#################                          |
+emitting double-array:  42% |##################                         |
+emitting double-array:  43% |##################                         |
+emitting double-array:  44% |##################                         |
+emitting double-array:  45% |###################                        |
+emitting double-array:  46% |###################                        |
+emitting double-array:  47% |####################                       |
+emitting double-array:  48% |####################                       |
+emitting double-array:  49% |#####################                      |
+emitting double-array:  50% |#####################                      |
+emitting double-array:  51% |#####################                      |
+emitting double-array:  52% |######################                     |
+emitting double-array:  53% |######################                     |
+emitting double-array:  54% |#######################                    |
+emitting double-array:  55% |#######################                    |
+emitting double-array:  56% |########################                   |
+emitting double-array:  57% |########################                   |
+emitting double-array:  58% |########################                   |
+emitting double-array:  59% |#########################                  |
+emitting double-array:  60% |#########################                  |
+emitting double-array:  61% |##########################                 |
+emitting double-array:  62% |##########################                 |
+emitting double-array:  63% |###########################                |
+emitting double-array:  64% |###########################                |
+emitting double-array:  65% |###########################                |
+emitting double-array:  66% |############################               |
+emitting double-array:  67% |############################               |
+emitting double-array:  68% |#############################              |
+emitting double-array:  69% |#############################              |
+emitting double-array:  70% |##############################             |
+emitting double-array:  71% |##############################             |
+emitting double-array:  72% |##############################             |
+emitting double-array:  73% |###############################            |
+emitting double-array:  74% |###############################            |
+emitting double-array:  75% |################################           |
+emitting double-array:  76% |################################           |
+emitting double-array:  77% |#################################          |
+emitting double-array:  78% |#################################          |
+emitting double-array:  79% |#################################          |
+emitting double-array:  80% |##################################         |
+emitting double-array:  81% |##################################         |
+emitting double-array:  82% |###################################        |
+emitting double-array:  83% |###################################        |
+emitting double-array:  84% |####################################       |
+emitting double-array:  85% |####################################       |
+emitting double-array:  86% |####################################       |
+emitting double-array:  87% |#####################################      |
+emitting double-array:  88% |#####################################      |
+emitting double-array:  89% |######################################     |
+emitting double-array:  90% |######################################     |
+emitting double-array:  91% |#######################################    |
+emitting double-array:  92% |#######################################    |
+emitting double-array:  93% |#######################################    |
+emitting double-array:  94% |########################################   |
+emitting double-array:  95% |########################################   |
+emitting double-array:  96% |#########################################  |
+emitting double-array:  97% |#########################################  |
+emitting double-array:  98% |########################################## |
+emitting double-array:  99% |########################################## |
+emitting double-array: 100% |###########################################|
+reading /usr/share/mecab/dic/ipadic/matrix.def ... 1316x1316
+emitting matrix      :   0% |                                           |
+emitting matrix      :   1% |                                           |
+emitting matrix      :   2% |                                           |
+emitting matrix      :   3% |#                                          |
+emitting matrix      :   4% |#                                          |
+emitting matrix      :   5% |##                                         |
+emitting matrix      :   6% |##                                         |
+emitting matrix      :   7% |###                                        |
+emitting matrix      :   8% |###                                        |
+emitting matrix      :   9% |###                                        |
+emitting matrix      :  10% |####                                       |
+emitting matrix      :  11% |####                                       |
+emitting matrix      :  12% |#####                                      |
+emitting matrix      :  13% |#####                                      |
+emitting matrix      :  14% |######                                     |
+emitting matrix      :  15% |######                                     |
+emitting matrix      :  16% |######                                     |
+emitting matrix      :  17% |#######                                    |
+emitting matrix      :  18% |#######                                    |
+emitting matrix      :  19% |########                                   |
+emitting matrix      :  20% |########                                   |
+emitting matrix      :  21% |#########                                  |
+emitting matrix      :  22% |#########                                  |
+emitting matrix      :  23% |#########                                  |
+emitting matrix      :  24% |##########                                 |
+emitting matrix      :  25% |##########                                 |
+emitting matrix      :  26% |###########                                |
+emitting matrix      :  27% |###########                                |
+emitting matrix      :  28% |############                               |
+emitting matrix      :  29% |############                               |
+emitting matrix      :  30% |############                               |
+emitting matrix      :  31% |#############                              |
+emitting matrix      :  32% |#############                              |
+emitting matrix      :  33% |##############                             |
+emitting matrix      :  34% |##############                             |
+emitting matrix      :  35% |###############                            |
+emitting matrix      :  36% |###############                            |
+emitting matrix      :  37% |###############                            |
+emitting matrix      :  38% |################                           |
+emitting matrix      :  39% |################                           |
+emitting matrix      :  40% |#################                          |
+emitting matrix      :  41% |#################                          |
+emitting matrix      :  42% |##################                         |
+emitting matrix      :  43% |##################                         |
+emitting matrix      :  44% |##################                         |
+emitting matrix      :  45% |###################                        |
+emitting matrix      :  46% |###################                        |
+emitting matrix      :  47% |####################                       |
+emitting matrix      :  48% |####################                       |
+emitting matrix      :  49% |#####################                      |
+emitting matrix      :  50% |#####################                      |
+emitting matrix      :  51% |#####################                      |
+emitting matrix      :  52% |######################                     |
+emitting matrix      :  53% |######################                     |
+emitting matrix      :  54% |#######################                    |
+emitting matrix      :  55% |#######################                    |
+emitting matrix      :  56% |########################                   |
+emitting matrix      :  57% |########################                   |
+emitting matrix      :  58% |########################                   |
+emitting matrix      :  59% |#########################                  |
+emitting matrix      :  60% |#########################                  |
+emitting matrix      :  61% |##########################                 |
+emitting matrix      :  62% |##########################                 |
+emitting matrix      :  63% |###########################                |
+emitting matrix      :  64% |###########################                |
+emitting matrix      :  65% |###########################                |
+emitting matrix      :  66% |############################               |
+emitting matrix      :  67% |############################               |
+emitting matrix      :  68% |#############################              |
+emitting matrix      :  69% |#############################              |
+emitting matrix      :  70% |##############################             |
+emitting matrix      :  71% |##############################             |
+emitting matrix      :  72% |##############################             |
+emitting matrix      :  73% |###############################            |
+emitting matrix      :  74% |###############################            |
+emitting matrix      :  75% |################################           |
+emitting matrix      :  76% |################################           |
+emitting matrix      :  77% |#################################          |
+emitting matrix      :  78% |#################################          |
+emitting matrix      :  79% |#################################          |
+emitting matrix      :  80% |##################################         |
+emitting matrix      :  81% |##################################         |
+emitting matrix      :  82% |###################################        |
+emitting matrix      :  83% |###################################        |
+emitting matrix      :  84% |####################################       |
+emitting matrix      :  85% |####################################       |
+emitting matrix      :  86% |####################################       |
+emitting matrix      :  87% |#####################################      |
+emitting matrix      :  88% |#####################################      |
+emitting matrix      :  89% |######################################     |
+emitting matrix      :  90% |######################################     |
+emitting matrix      :  91% |#######################################    |
+emitting matrix      :  92% |#######################################    |
+emitting matrix      :  93% |#######################################    |
+emitting matrix      :  94% |########################################   |
+emitting matrix      :  95% |########################################   |
+emitting matrix      :  96% |#########################################  |
+emitting matrix      :  97% |#########################################  |
+emitting matrix      :  98% |########################################## |
+emitting matrix      :  99% |########################################## |
+emitting matrix      : 100% |###########################################|
+
+done!
+update-alternatives: using /var/lib/mecab/dic/ipadic-utf8 to provide /var/lib/mecab/dic/debian (mecab-dictionary) in auto mode
+Setting up libhtml-parser-perl:amd64 (3.81-1ubuntu0.1) ...
+Setting up gnupg (2.4.4-2ubuntu17.7) ...
+Setting up mysql-server-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+invoke-rc.d: could not determine current runlevel
+invoke-rc.d: policy-rc.d denied execution of stop.
+update-alternatives: using /etc/mysql/mysql.cnf to provide /etc/mysql/my.cnf (my.cnf) in auto mode
+Renaming removed key_buffer and myisam-recover options (if present)
+mysqld will log errors to /var/log/mysql/error.log
+mysqld is running as pid 1208
+Created symlink /etc/systemd/system/multi-user.target.wants/mysql.service → /usr/lib/systemd/system/mysql.service.
+
+invoke-rc.d: could not determine current runlevel
+invoke-rc.d: policy-rc.d denied execution of start.
+Setting up gnupg2 (2.4.4-2ubuntu17.7) ...
+Setting up libcgi-pm-perl (4.63-1) ...
+Setting up libhtml-template-perl (2.97-2) ...
+Setting up mysql-server (8.0.46-0ubuntu0.24.04.6) ...
+Setting up libcgi-fast-perl (1:2.17-1) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.9) ...
+/sbin/ldconfig.real: /usr/local/lib/libtbbbind_2_5.so.3 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libur_adapter_level_zero.so.0 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtcm.so.1 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbbind.so.3 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libur_adapter_level_zero_v2.so.0 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbbind_2_0.so.3 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libur_loader.so.0 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbb.so.12 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libumf.so.1 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libur_adapter_opencl.so.0 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtcm_debug.so.1 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbmalloc_proxy.so.2 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbmalloc.so.2 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libhwloc.so.15 is not a symbolic link
+
+Processing triggers for man-db (2.12.0-4build2) ...
+Processing triggers for ca-certificates-java (20240118) ...
+done.
+Setting up openjdk-21-jdk-headless:amd64 (21.0.13.1+2-1~24.04.1) ...
+SETUP gpg 2026-12-17T04:55:13.424715+00:00
+gpg: keybox '/usr/share/keyrings/k6-archive-keyring.gpg' created
+SETUP apt-get 2026-12-17T04:55:13.843598+00:00
+gpg: /root/.gnupg/trustdb.gpg: trustdb created
+gpg: key 77C6C491D6AC1D69: public key "k6.io (key for signing binaries) <security@k6.io>" imported
+gpg: Total number processed: 1
+gpg:               imported: 1
+SETUP apt-get 2026-12-17T04:55:19.832968+00:00
+W: Skipping acquire of configured file 'main/source/Sources' as repository 'https://r2u.stat.illinois.edu/ubuntu noble InRelease' does not seem to provide it (sources.list entry misspelt?)
+Selecting previously unselected package k6.
+(Reading database ...
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 126237 files and directories currently installed.)
+Preparing to unpack .../archives/k6_2.4.0_amd64.deb ...
+Unpacking k6 (2.4.0) ...
+Setting up k6 (2.4.0) ...
+SETUP service 2026-12-17T04:55:27.680256+00:00
+ * Starting MySQL database server mysqld
+su: warning: cannot change directory to /nonexistent: No such file or directory
+   ...done.
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+PROGRESS {"checked_utc": "2026-12-17T04:55:35.882854+00:00", "completed_runs": 0, "failed_runs": 0, "measurement_rows": 0, "expected_runs": 36, "expected_rows": 64}
+CASE recovery100 reads before
+Run 1/2 -> /kaggle/working/recovery100/raw/reads/before/510f6415b6af535ceec77213f0b0c7d5082123f7/76e9855baccf822b/4f8860ef4355f65c
+PROGRESS {"checked_utc": "2026-12-17T04:56:16.525726+00:00", "completed_runs": 0, "failed_runs": 0, "measurement_rows": 0, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T04:56:58.038866+00:00", "completed_runs": 0, "failed_runs": 0, "measurement_rows": 1, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T04:57:31.713376+00:00", "completed_runs": 0, "failed_runs": 0, "measurement_rows": 2, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/reads/before/510f6415b6af535ceec77213f0b0c7d5082123f7/76e9855baccf822b/bbd7459d40b60bd9
+PROGRESS {"checked_utc": "2026-12-17T04:58:09.141770+00:00", "completed_runs": 1, "failed_runs": 0, "measurement_rows": 3, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T04:58:49.148901+00:00", "completed_runs": 1, "failed_runs": 0, "measurement_rows": 3, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T04:59:23.933615+00:00", "completed_runs": 1, "failed_runs": 0, "measurement_rows": 5, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T04:59:57.643890+00:00", "completed_runs": 1, "failed_runs": 0, "measurement_rows": 6, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 1
+CASE recovery100 reads after
+Run 1/2 -> /kaggle/working/recovery100/raw/reads/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/76e9855baccf822b/79932c388ceb409e
+PROGRESS {"checked_utc": "2026-12-17T05:00:43.634084+00:00", "completed_runs": 2, "failed_runs": 0, "measurement_rows": 6, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:01:30.312116+00:00", "completed_runs": 2, "failed_runs": 0, "measurement_rows": 7, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:02:03.990410+00:00", "completed_runs": 2, "failed_runs": 0, "measurement_rows": 8, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/reads/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/76e9855baccf822b/5de35fa4711ca744
+PROGRESS {"checked_utc": "2026-12-17T05:02:41.898409+00:00", "completed_runs": 3, "failed_runs": 0, "measurement_rows": 9, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:03:21.911389+00:00", "completed_runs": 3, "failed_runs": 0, "measurement_rows": 9, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:03:53.628378+00:00", "completed_runs": 3, "failed_runs": 0, "measurement_rows": 10, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:04:27.377730+00:00", "completed_runs": 3, "failed_runs": 0, "measurement_rows": 11, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 2
+CASE recovery100 login after
+Run 1/2 -> /kaggle/working/recovery100/raw/login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/2275617ca37cab60/46e52791eb53c0ac
+PROGRESS {"checked_utc": "2026-12-17T05:05:05.063588+00:00", "completed_runs": 4, "failed_runs": 0, "measurement_rows": 12, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:05:45.079494+00:00", "completed_runs": 4, "failed_runs": 0, "measurement_rows": 12, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/2275617ca37cab60/6e7559b6fe8ebfe6
+PROGRESS {"checked_utc": "2026-12-17T05:06:31.236952+00:00", "completed_runs": 5, "failed_runs": 0, "measurement_rows": 13, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 3
+CASE recovery100 login before
+Run 1/2 -> /kaggle/working/recovery100/raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/2275617ca37cab60/06ee151b1d3ee537
+PROGRESS {"checked_utc": "2026-12-17T05:07:12.984069+00:00", "completed_runs": 6, "failed_runs": 0, "measurement_rows": 14, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:07:48.288701+00:00", "completed_runs": 6, "failed_runs": 0, "measurement_rows": 15, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/2275617ca37cab60/873ba1924abb7e0e
+PROGRESS {"checked_utc": "2026-12-17T05:08:32.371412+00:00", "completed_runs": 7, "failed_runs": 0, "measurement_rows": 15, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 4
+CASE recovery100 cart-write before
+Run 1/2 -> /kaggle/working/recovery100/raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0a3547e9d95c9517/5c4f02df1ec0d365
+PROGRESS {"checked_utc": "2026-12-17T05:09:10.967813+00:00", "completed_runs": 8, "failed_runs": 0, "measurement_rows": 16, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:09:51.019997+00:00", "completed_runs": 8, "failed_runs": 0, "measurement_rows": 16, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0a3547e9d95c9517/d429f033e9a1c4dd
+PROGRESS {"checked_utc": "2026-12-17T05:10:40.884780+00:00", "completed_runs": 9, "failed_runs": 0, "measurement_rows": 17, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 5
+CASE recovery100 cart-write after
+Run 1/2 -> /kaggle/working/recovery100/raw/cart-write/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/0a3547e9d95c9517/b1e25a991d0ee67d
+PROGRESS {"checked_utc": "2026-12-17T05:11:29.920562+00:00", "completed_runs": 10, "failed_runs": 0, "measurement_rows": 18, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:12:09.944886+00:00", "completed_runs": 10, "failed_runs": 0, "measurement_rows": 18, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/cart-write/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/0a3547e9d95c9517/f15cf04606b1ade5
+PROGRESS {"checked_utc": "2026-12-17T05:12:59.690149+00:00", "completed_runs": 11, "failed_runs": 0, "measurement_rows": 19, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 6
+CASE recovery100 orders-filtered after
+Run 1/2 -> /kaggle/working/recovery100/raw/orders-filtered/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e2b9d36295b008dc/3f19b177e6eae732
+PROGRESS {"checked_utc": "2026-12-17T05:13:49.446954+00:00", "completed_runs": 12, "failed_runs": 0, "measurement_rows": 20, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:14:25.867672+00:00", "completed_runs": 12, "failed_runs": 0, "measurement_rows": 21, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/orders-filtered/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e2b9d36295b008dc/5c6f2e02bee96ce7
+PROGRESS {"checked_utc": "2026-12-17T05:15:09.657157+00:00", "completed_runs": 13, "failed_runs": 0, "measurement_rows": 21, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 7
+CASE recovery100 orders-filtered before
+Run 1/2 -> /kaggle/working/recovery100/raw/orders-filtered/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e2b9d36295b008dc/c24c2a299c3d5514
+PROGRESS {"checked_utc": "2026-12-17T05:15:48.872317+00:00", "completed_runs": 14, "failed_runs": 0, "measurement_rows": 22, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:16:22.815092+00:00", "completed_runs": 14, "failed_runs": 0, "measurement_rows": 23, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/orders-filtered/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e2b9d36295b008dc/a11c9ed1d5d890d2
+PROGRESS {"checked_utc": "2026-12-17T05:17:06.558887+00:00", "completed_runs": 15, "failed_runs": 0, "measurement_rows": 23, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 8
+CASE recovery100 checkout-same before
+Run 1/2 -> /kaggle/working/recovery100/raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/f3e84a258a606587
+PROGRESS {"checked_utc": "2026-12-17T05:17:41.939681+00:00", "completed_runs": 16, "failed_runs": 0, "measurement_rows": 24, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/30c307231d776d32
+PROGRESS {"checked_utc": "2026-12-17T05:18:27.347055+00:00", "completed_runs": 17, "failed_runs": 0, "measurement_rows": 25, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 9
+CASE recovery100 checkout-same after
+Run 1/2 -> /kaggle/working/recovery100/raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/16284bac2eec04ff
+PROGRESS {"checked_utc": "2026-12-17T05:19:11.870669+00:00", "completed_runs": 18, "failed_runs": 0, "measurement_rows": 26, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:19:48.047276+00:00", "completed_runs": 18, "failed_runs": 0, "measurement_rows": 27, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/aa2144b7d167f1c0
+PROGRESS {"checked_utc": "2026-12-17T05:20:32.643475+00:00", "completed_runs": 19, "failed_runs": 0, "measurement_rows": 27, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:21:06.353304+00:00", "completed_runs": 19, "failed_runs": 0, "measurement_rows": 28, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 10
+CASE recovery100 checkout-distinct after
+Run 1/2 -> /kaggle/working/recovery100/raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/131bf6a8100fca80
+PROGRESS {"checked_utc": "2026-12-17T05:21:50.275633+00:00", "completed_runs": 20, "failed_runs": 0, "measurement_rows": 28, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/6073fbbedb63bcb1
+PROGRESS {"checked_utc": "2026-12-17T05:22:27.504310+00:00", "completed_runs": 21, "failed_runs": 0, "measurement_rows": 29, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 11
+CASE recovery100 checkout-distinct before
+Run 1/2 -> /kaggle/working/recovery100/raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/a327884e22664916
+PROGRESS {"checked_utc": "2026-12-17T05:23:14.698165+00:00", "completed_runs": 22, "failed_runs": 0, "measurement_rows": 30, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/0f0819b33c65cc12
+PROGRESS {"checked_utc": "2026-12-17T05:24:00.356611+00:00", "completed_runs": 23, "failed_runs": 0, "measurement_rows": 31, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 12
+CASE recovery100 mixed-without-login before
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fbcc2b113ce01b74/c73068f83d87e1d8
+PROGRESS {"checked_utc": "2026-12-17T05:24:43.390660+00:00", "completed_runs": 24, "failed_runs": 0, "measurement_rows": 32, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:25:23.413769+00:00", "completed_runs": 24, "failed_runs": 0, "measurement_rows": 32, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fbcc2b113ce01b74/50664c25480c4834
+PROGRESS {"checked_utc": "2026-12-17T05:26:09.213234+00:00", "completed_runs": 25, "failed_runs": 0, "measurement_rows": 34, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 13
+CASE recovery100 mixed-without-login after
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-without-login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/fbcc2b113ce01b74/a9ed67cba0bd3d89
+PROGRESS {"checked_utc": "2026-12-17T05:26:52.480777+00:00", "completed_runs": 26, "failed_runs": 0, "measurement_rows": 36, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:27:32.496711+00:00", "completed_runs": 26, "failed_runs": 0, "measurement_rows": 36, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-without-login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/fbcc2b113ce01b74/92e03c66101767a4
+PROGRESS {"checked_utc": "2026-12-17T05:28:20.182194+00:00", "completed_runs": 27, "failed_runs": 0, "measurement_rows": 38, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 14
+CASE recovery100 mixed-login-30 after
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-login-30/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/75dada8ca2c8fc2c/5a7e33a635362608
+PROGRESS {"checked_utc": "2026-12-17T05:29:07.124210+00:00", "completed_runs": 28, "failed_runs": 0, "measurement_rows": 40, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:29:47.182202+00:00", "completed_runs": 28, "failed_runs": 0, "measurement_rows": 40, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-login-30/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/75dada8ca2c8fc2c/5ac4688c44616dc9
+PROGRESS {"checked_utc": "2026-12-17T05:30:20.111924+00:00", "completed_runs": 29, "failed_runs": 0, "measurement_rows": 43, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:31:00.159527+00:00", "completed_runs": 29, "failed_runs": 0, "measurement_rows": 43, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 15
+CASE recovery100 mixed-login-30 before
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/75dada8ca2c8fc2c/983a9f91a64281b9
+PROGRESS {"checked_utc": "2026-12-17T05:31:48.226542+00:00", "completed_runs": 30, "failed_runs": 0, "measurement_rows": 46, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/75dada8ca2c8fc2c/c7a856c023b1de77
+PROGRESS {"checked_utc": "2026-12-17T05:32:34.178842+00:00", "completed_runs": 31, "failed_runs": 0, "measurement_rows": 49, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:33:14.354652+00:00", "completed_runs": 31, "failed_runs": 0, "measurement_rows": 49, "expected_runs": 36, "expected_rows": 64}
+CHECKPOINT 16
+CASE recovery100 mixed-checkout before
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/fc33c9d083635ac7
+PROGRESS {"checked_utc": "2026-12-17T05:33:59.178753+00:00", "completed_runs": 32, "failed_runs": 0, "measurement_rows": 52, "expected_runs": 36, "expected_rows": 64}
+PROGRESS {"checked_utc": "2026-12-17T05:34:31.041397+00:00", "completed_runs": 32, "failed_runs": 0, "measurement_rows": 55, "expected_runs": 36, "expected_rows": 64}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/d05845e5360c9885
+PROGRESS {"checked_utc": "2026-12-17T05:35:15.428385+00:00", "completed_runs": 33, "failed_runs": 0, "measurement_rows": 55, "expected_runs": 36, "expected_rows": 64}

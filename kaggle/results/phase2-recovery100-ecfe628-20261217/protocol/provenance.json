@@ -1,0 +1,20 @@
+{
+  "kernel": "https://www.kaggle.com/code/xunvinhnguyn/byteme-quick100-comparison-ecfe628-20261217",
+  "saved_version": 1,
+  "saved_status_at_fallback": "QUEUED",
+  "execution_mode": "interactive-draft",
+  "dataset": "https://www.kaggle.com/datasets/xunvinhnguyn/byteme-quick100-ecfe628-20261217",
+  "protocol_sha256": "23a3f4cc8226a58bbf320221b971b46bfb099970201795f6a4720682720dfe6f",
+  "artifact_revisions": {
+    "before": "510f6415b6af535ceec77213f0b0c7d5082123f7",
+    "after": "ecfe6282f41fd2a1bdf841db132c0c72a21e4906"
+  },
+  "completed_utc": "2026-12-17T05:39:09.726454+00:00",
+  "summary_command": "/usr/bin/python3 /home/zen/Projects/byte-me/.local/worktrees/kaggle-quick100/kaggle/script/summarize-final.py /home/zen/Projects/byte-me/.local/worktrees/kaggle-quick100/kaggle/results/phase2-recovery100-ecfe628-20261217 --protocol /home/zen/Projects/byte-me/.local/worktrees/kaggle-quick100/kaggle/results/phase2-recovery100-ecfe628-20261217/protocol/recovery100-20261217.json --plots",
+  "summary_returncode": 1,
+  "dataset_version": 1,
+  "saved_version_contains_recovery_code": false,
+  "recovery_execution": "Exact code in recovery-entrypoint.py submitted to a fresh interactive draft through Jupyter; reproduction notebook wraps that identical cell.",
+  "summary_returncode_reason": "ready=false because baseline stock audits fail; evidence_valid=true and after_correctness_errors=0",
+  "checkpoint_archives_downloaded": 18
+}

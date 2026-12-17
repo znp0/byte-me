@@ -2,6 +2,22 @@
 
 Đối chứng trước khi tối ưu: [cấu hình và tiêu chí cố định](BASELINE.md).
 
+## Đối chứng Kaggle rút gọn đã hoàn tất
+
+Dùng [byteme_recovery100.ipynb](byteme_recovery100.ipynb) và
+[recovery100-20261217.json](configs/recovery100-20261217.json) cho cấu hình ngắn:
+9 kịch bản, tối đa 100 người dùng, 2 lượt/bản, đo 20 giây, warm-up 10 giây.
+Login/Orders dùng 25 VU; các nhóm mixed cộng lại không quá 100 VU. Fixture Orders
+còn 1.000 đơn. Giữ đầy đủ đăng nhập thật, kiểm tra quyền, dữ liệu tồn kho/đơn/giỏ,
+JSON k6, telemetry và các lượt trượt ngưỡng. Checkpoint được ghi giữa các phần đo.
+
+[Kết quả Kaggle](../results/phase2-recovery100-ecfe628-20261217/README.md):
+36 lượt / 64 dòng API hoàn tất trong 44 phút 55 giây trên CPU 4 lõi, RAM 30 GiB.
+Đây là phép đo mới trên Kaggle, tách khỏi số liệu local và lần chạy 200 người.
+Chỉ có 2 lượt lặp nên giới hạn kết luận được ghi rõ; không gọi đây là aggregate
+chuẩn 3 lượt của runner. Notebook tái hiện đúng entry point đã chạy, cần gắn
+private dataset ghi trong phần đầu notebook và dùng phiên CPU mới.
+
 ## Chuẩn bị dataset
 
 Từ thư mục gốc repo, dùng JDK 21 và chạy một trong hai lệnh sau. Mỗi lần chạy sẽ thay thế bộ file trong `kaggle/dataset/benchmark/`.
@@ -261,3 +277,26 @@ Hai cột đếm theo mã là đối tượng JSON, đọc bằng `json.loads` t
 Báo cáo cũ trong `kaggle/results/phase1-baseline/` dùng commit `ed8be73` và gộp nhiều API. Dùng kết quả từ `510f641` với cùng kịch bản tách API làm mốc so sánh cho Pha 2.
 
 Xem [kết quả local với 500 giỏ độc lập](../results/local-multi-510f641-vs-e9a4a81/README.md) cho hai bản `510f641` và `e9a4a81`.
+
+## Short Kaggle comparison (100 users)
+
+[quick100-20261217.json](configs/quick100-20261217.json) retains all nine case
+types and three repetitions, with 30-second measurements, 10-second warm-up
+and 3-second cooldown. Normal loads use 100 VUs; Login and Orders use 25.
+Mixed pools total at most 100 VUs. The Orders fixture contains 1,000 generated
+orders and 100 extra foods. Checkout remains a finite burst (100 standalone
+buyers, 40 in mixed), with persisted stock/order/cart checks before reset.
+
+Freeze both JARs and their identical harness modules into a private Kaggle
+dataset, with the artifact hashes in `quick100-20261217.json`. Attach that dataset
+to [byteme_quick100.ipynb](byteme_quick100.ipynb), whose protocol SHA must match
+the frozen file. The entry point is [kaggle-quick100.py](kaggle-quick100.py).
+Run on one CPU session; output is `/kaggle/working/quick100.zip`, including raw
+JSON, manifests, telemetry, plots, audit results and threshold/load failures.
+Use a fresh session for each attempt. Saved runs and interactive draft runs use
+the same entry point and record their execution mode in `session.json`.
+
+This reduced-load protocol compares Phase 1 `510f641` with master `ecfe628`.
+Its numbers must be reported separately from the previous 200-user run and
+from local measurements. Runtime includes fresh JVM startup and real BCrypt
+setup logins, so it is longer than the sum of load durations.

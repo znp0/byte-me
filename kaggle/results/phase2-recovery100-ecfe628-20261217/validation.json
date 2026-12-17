@@ -1,0 +1,37 @@
+{
+  "protocol": "phase2-recovery100-ecfe628-20261217",
+  "ready": true,
+  "measurement_rows": 64,
+  "comparison_rows": 16,
+  "invalid_evidence": [],
+  "phase2_correctness_errors": 0,
+  "environments": {
+    "recovery100/before": {
+      "affinity_cpus": 4,
+      "architecture": "x86_64",
+      "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+      "cpu_quota_cores": 4.0,
+      "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+      "logical_cpus": 4,
+      "memory_limit_bytes": 32212254720,
+      "mysql": "8.0.46-0ubuntu0.24.04.6",
+      "python": "3.13.18",
+      "ram_bytes": 33658155008
+    },
+    "recovery100/after": {
+      "affinity_cpus": 4,
+      "architecture": "x86_64",
+      "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+      "cpu_quota_cores": 4.0,
+      "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+      "logical_cpus": 4,
+      "memory_limit_bytes": 32212254720,
+      "mysql": "8.0.46-0ubuntu0.24.04.6",
+      "python": "3.13.18",
+      "ram_bytes": 33658155008
+    }
+  },
+  "phase2_threshold_failures": 12
+}
