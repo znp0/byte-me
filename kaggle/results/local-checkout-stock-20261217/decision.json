@@ -1,0 +1,12 @@
+{
+  "eligible": true,
+  "action": "merge-ordered-stock-batch",
+  "p95_reduction_pct": {
+    "distinct": 19.2717342459078,
+    "same": 22.81309567684818
+  },
+  "all_created": 200,
+  "measurement_and_warmup_audit_errors": 0,
+  "stock_reads_10_items_before": 10,
+  "stock_reads_10_items_after": 1
+}
