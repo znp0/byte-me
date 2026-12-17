@@ -3,6 +3,8 @@ package org.example.service;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.LinkedHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -124,7 +126,29 @@ public class FoodService {
 
     @Transactional
     public FoodDto reserveStock(long id, int quantity) {
-        Food food = lockFood(id);
+        return reserveLockedFood(lockFood(id), quantity);
+    }
+
+    @Transactional
+    public Map<Long, FoodDto> reserveStock(Map<Long, Integer> quantities) {
+        if (quantities.isEmpty()) {
+            return Map.of();
+        }
+        var sorted = new TreeMap<>(quantities);
+        Map<Long, Food> locked = foodRepository.findAllForUpdate(List.copyOf(sorted.keySet())).stream()
+                .collect(Collectors.toMap(Food::getId, Function.identity()));
+        Map<Long, FoodDto> reserved = new LinkedHashMap<>();
+        sorted.forEach((id, quantity) -> {
+            Food food = locked.get(id);
+            if (food == null) {
+                throw foodNotFound();
+            }
+            reserved.put(id, reserveLockedFood(food, quantity));
+        });
+        return reserved;
+    }
+
+    private static FoodDto reserveLockedFood(Food food, int quantity) {
         requireActive(food);
         if (food.getStockQuantity() < quantity) {
             throw BusinessException.conflict("INSUFFICIENT_STOCK", "Món \"" + food.getName() + "\" không đủ tồn kho.");
