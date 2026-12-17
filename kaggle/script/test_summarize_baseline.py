@@ -77,6 +77,33 @@ class BaselineSummaryTests(unittest.TestCase):
             self.assertFalse(result["ready"])
             self.assertTrue(any("environment.cpu" in issue for issue in result["invalid_evidence"]))
 
+    def test_frozen_configs_before_collector_switch_remain_valid(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            protocol = self.fixture(root)
+            data = json.loads(protocol.read_text())
+            data["common"].pop("collect_checkout_queue")
+            protocol.write_text(json.dumps(data))
+            (root / "main/inputs/protocol.json").write_bytes(protocol.read_bytes())
+            for path in root.glob("main/raw/**/manifest.json"):
+                manifest = json.loads(path.read_text())
+                manifest["config"].pop("collect_checkout_queue")
+                path.write_text(json.dumps(manifest))
+            result = summary.summarize(root, protocol)
+            self.assertTrue(result["ready"], result)
+
+    def test_explicit_collector_setting_must_not_be_missing(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            protocol = self.fixture(root)
+            for path in root.glob("main/raw/**/manifest.json"):
+                manifest = json.loads(path.read_text())
+                manifest["config"].pop("collect_checkout_queue")
+                path.write_text(json.dumps(manifest))
+            result = summary.summarize(root, protocol)
+            self.assertFalse(result["ready"])
+            self.assertTrue(any("configuration drift" in issue for issue in result["invalid_evidence"]))
+
     def test_missing_repetition_is_not_silently_aggregated(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
