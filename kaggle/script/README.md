@@ -261,3 +261,26 @@ Hai cột đếm theo mã là đối tượng JSON, đọc bằng `json.loads` t
 Báo cáo cũ trong `kaggle/results/phase1-baseline/` dùng commit `ed8be73` và gộp nhiều API. Dùng kết quả từ `510f641` với cùng kịch bản tách API làm mốc so sánh cho Pha 2.
 
 Xem [kết quả local với 500 giỏ độc lập](../results/local-multi-510f641-vs-e9a4a81/README.md) cho hai bản `510f641` và `e9a4a81`.
+
+## Short Kaggle comparison (100 users)
+
+[quick100-20261217.json](configs/quick100-20261217.json) retains all nine case
+types and three repetitions, with 30-second measurements, 10-second warm-up
+and 3-second cooldown. Normal loads use 100 VUs; Login and Orders use 25.
+Mixed pools total at most 100 VUs. The Orders fixture contains 1,000 generated
+orders and 100 extra foods. Checkout remains a finite burst (100 standalone
+buyers, 40 in mixed), with persisted stock/order/cart checks before reset.
+
+Freeze both JARs and their identical harness modules into a private Kaggle
+dataset, with the artifact hashes in `quick100-20261217.json`. Attach that dataset
+to [byteme_quick100.ipynb](byteme_quick100.ipynb), whose protocol SHA must match
+the frozen file. The entry point is [kaggle-quick100.py](kaggle-quick100.py).
+Run on one CPU session; output is `/kaggle/working/quick100.zip`, including raw
+JSON, manifests, telemetry, plots, audit results and threshold/load failures.
+Use a fresh session for each attempt. Saved runs and interactive draft runs use
+the same entry point and record their execution mode in `session.json`.
+
+This reduced-load protocol compares Phase 1 `510f641` with master `ecfe628`.
+Its numbers must be reported separately from the previous 200-user run and
+from local measurements. Runtime includes fresh JVM startup and real BCrypt
+setup logins, so it is longer than the sum of load durations.
