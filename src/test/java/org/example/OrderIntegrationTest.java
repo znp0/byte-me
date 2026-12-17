@@ -655,7 +655,7 @@ class OrderIntegrationTest {
         statistics.clear();
         var updated = carts.updateCartItem(4L, itemId, new UpdateCartItemRequest(7));
         assertEquals(3, statistics.getPrepareStatementCount());
-        assertEquals(1, statistics.getEntityLoadCount(), "Only the locked owner is hydrated");
+        assertEquals(0, statistics.getEntityLoadCount(), "The owner lock and cart response are scalar projections");
         assertEquals(updated, carts.getCart(4L));
         statistics.clear();
         var removed = carts.removeCartItem(4L, itemId);

@@ -65,7 +65,7 @@ public class CartService {
 
     @Transactional
     public CartDto updateCartItem(long userId, Long cartItemId, UpdateCartItemRequest request) {
-        if (cartItemId == null || cartRepository.lockOwner(userId).isEmpty()
+        if (cartItemId == null || cartRepository.lockOwnerId(userId).isEmpty()
                 || cartItemRepository.updateQuantityForOwner(userId, cartItemId, request.quantity()) != 1) {
             throw cartItemNotFound();
         }
