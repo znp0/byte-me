@@ -1,0 +1,6 @@
+{
+  "eligible": false,
+  "source_commit": "68700bbae82cfff36b59eb5ac7539114f4005e24",
+  "rps_gain_pct": 9.011398871987764,
+  "reason": "Below the predeclared 10 percent throughput target; retain as separate initial-candidate evidence."
+}
