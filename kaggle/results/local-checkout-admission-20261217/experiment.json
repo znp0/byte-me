@@ -1,0 +1,1382 @@
+{
+  "resource_limits": {
+    "cpu_quota_cores": 4.0,
+    "memory_limit_bytes": 32212254720,
+    "affinity": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "swap_max": "0",
+    "cpu_max": "400000 100000"
+  },
+  "profile": "checkout",
+  "repetitions": 3,
+  "duration": "60s",
+  "warmup": "10s",
+  "cases": [
+    {
+      "pair": 1,
+      "case": "same",
+      "variant": "before",
+      "elapsed_s": 36.49708717900012,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "same",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:54:08.587742+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "1429f1968d6690ebd9cadc051d737825108a9ede56d5a228311c35ce7250ac65"
+        },
+        "revision": "1c00afa127ad52b4f163fe32d1ce2ace3ed0ac7d",
+        "run_id": "540cb9152d65eb1e",
+        "sha256": {
+          "application.jar": "edb9fa3bdda6d2ababc77aed9bb79951475b1d2d9c8a01d48e251f2041c5684f",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "c78ebc9aad1279273cc19036808a55ad366e4664e93481bd80e01585d3a94fb5",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 1,
+      "case": "same",
+      "variant": "after",
+      "elapsed_s": 39.247892157000024,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "same",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:54:45.122287+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "1429f1968d6690ebd9cadc051d737825108a9ede56d5a228311c35ce7250ac65"
+        },
+        "revision": "8998bf85505c588766ec9499ccd5f817d8ca37f0",
+        "run_id": "cb31a041a8e773ca",
+        "sha256": {
+          "application.jar": "20b01c816156859669e60086d2204bbfc65943044e89f3066b17b37fa4ff0a56",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "704d2dfb558ad4f299350f39c3fe0918ec1b5fe1a4dedb0409c35b83d5498714",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 1,
+      "case": "distinct",
+      "variant": "before",
+      "elapsed_s": 34.89161066099996,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "distinct",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:55:24.327063+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "daebb18100e04d403b60bb032f57a132630254092c3cf4d795e42eac9838c492"
+        },
+        "revision": "1c00afa127ad52b4f163fe32d1ce2ace3ed0ac7d",
+        "run_id": "1422d8eebfdd899e",
+        "sha256": {
+          "application.jar": "edb9fa3bdda6d2ababc77aed9bb79951475b1d2d9c8a01d48e251f2041c5684f",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "c78ebc9aad1279273cc19036808a55ad366e4664e93481bd80e01585d3a94fb5",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 1,
+      "case": "distinct",
+      "variant": "after",
+      "elapsed_s": 37.48078955999972,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "distinct",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:55:59.230497+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "daebb18100e04d403b60bb032f57a132630254092c3cf4d795e42eac9838c492"
+        },
+        "revision": "8998bf85505c588766ec9499ccd5f817d8ca37f0",
+        "run_id": "3247df1dc3faf297",
+        "sha256": {
+          "application.jar": "20b01c816156859669e60086d2204bbfc65943044e89f3066b17b37fa4ff0a56",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "704d2dfb558ad4f299350f39c3fe0918ec1b5fe1a4dedb0409c35b83d5498714",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 2,
+      "case": "same",
+      "variant": "after",
+      "elapsed_s": 40.80949775099998,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "same",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:56:36.753006+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "1429f1968d6690ebd9cadc051d737825108a9ede56d5a228311c35ce7250ac65"
+        },
+        "revision": "8998bf85505c588766ec9499ccd5f817d8ca37f0",
+        "run_id": "545437c72d610e20",
+        "sha256": {
+          "application.jar": "20b01c816156859669e60086d2204bbfc65943044e89f3066b17b37fa4ff0a56",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "704d2dfb558ad4f299350f39c3fe0918ec1b5fe1a4dedb0409c35b83d5498714",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 2,
+      "case": "same",
+      "variant": "before",
+      "elapsed_s": 37.94833512800005,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "same",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:57:17.566506+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "1429f1968d6690ebd9cadc051d737825108a9ede56d5a228311c35ce7250ac65"
+        },
+        "revision": "1c00afa127ad52b4f163fe32d1ce2ace3ed0ac7d",
+        "run_id": "7ae1dc2dd499103c",
+        "sha256": {
+          "application.jar": "edb9fa3bdda6d2ababc77aed9bb79951475b1d2d9c8a01d48e251f2041c5684f",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "c78ebc9aad1279273cc19036808a55ad366e4664e93481bd80e01585d3a94fb5",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 2,
+      "case": "distinct",
+      "variant": "after",
+      "elapsed_s": 37.57471802100008,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "distinct",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:57:55.521005+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "daebb18100e04d403b60bb032f57a132630254092c3cf4d795e42eac9838c492"
+        },
+        "revision": "8998bf85505c588766ec9499ccd5f817d8ca37f0",
+        "run_id": "be7c28403b12c172",
+        "sha256": {
+          "application.jar": "20b01c816156859669e60086d2204bbfc65943044e89f3066b17b37fa4ff0a56",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "704d2dfb558ad4f299350f39c3fe0918ec1b5fe1a4dedb0409c35b83d5498714",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 2,
+      "case": "distinct",
+      "variant": "before",
+      "elapsed_s": 35.44993201499983,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "distinct",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:58:33.062706+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "daebb18100e04d403b60bb032f57a132630254092c3cf4d795e42eac9838c492"
+        },
+        "revision": "1c00afa127ad52b4f163fe32d1ce2ace3ed0ac7d",
+        "run_id": "d18c6f1600c43639",
+        "sha256": {
+          "application.jar": "edb9fa3bdda6d2ababc77aed9bb79951475b1d2d9c8a01d48e251f2041c5684f",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "c78ebc9aad1279273cc19036808a55ad366e4664e93481bd80e01585d3a94fb5",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 3,
+      "case": "same",
+      "variant": "before",
+      "elapsed_s": 37.49549353099974,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "same",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:59:08.542009+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "1429f1968d6690ebd9cadc051d737825108a9ede56d5a228311c35ce7250ac65"
+        },
+        "revision": "1c00afa127ad52b4f163fe32d1ce2ace3ed0ac7d",
+        "run_id": "e89bbadbc2759dce",
+        "sha256": {
+          "application.jar": "edb9fa3bdda6d2ababc77aed9bb79951475b1d2d9c8a01d48e251f2041c5684f",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "c78ebc9aad1279273cc19036808a55ad366e4664e93481bd80e01585d3a94fb5",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 3,
+      "case": "same",
+      "variant": "after",
+      "elapsed_s": 41.20443925200016,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "same",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T00:59:46.006336+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "1429f1968d6690ebd9cadc051d737825108a9ede56d5a228311c35ce7250ac65"
+        },
+        "revision": "8998bf85505c588766ec9499ccd5f817d8ca37f0",
+        "run_id": "a52d6c3100da95d9",
+        "sha256": {
+          "application.jar": "20b01c816156859669e60086d2204bbfc65943044e89f3066b17b37fa4ff0a56",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "704d2dfb558ad4f299350f39c3fe0918ec1b5fe1a4dedb0409c35b83d5498714",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 3,
+      "case": "distinct",
+      "variant": "before",
+      "elapsed_s": 35.959376304000216,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "distinct",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T01:00:27.244895+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "daebb18100e04d403b60bb032f57a132630254092c3cf4d795e42eac9838c492"
+        },
+        "revision": "1c00afa127ad52b4f163fe32d1ce2ace3ed0ac7d",
+        "run_id": "896b94f281da0228",
+        "sha256": {
+          "application.jar": "edb9fa3bdda6d2ababc77aed9bb79951475b1d2d9c8a01d48e251f2041c5684f",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "c78ebc9aad1279273cc19036808a55ad366e4664e93481bd80e01585d3a94fb5",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    },
+    {
+      "pair": 3,
+      "case": "distinct",
+      "variant": "after",
+      "elapsed_s": 37.58593357400014,
+      "manifest": {
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "app_env": {},
+          "app_url": "http://127.0.0.1:8080",
+          "arrival_vus": 50,
+          "cart_mode": "independent",
+          "cart_size": 10,
+          "checkout_mode": "distinct",
+          "collect_checkout_queue": false,
+          "cooldown_s": 1,
+          "duration": "60s",
+          "executor": "per-vu-iterations",
+          "hikari_maximum_pool_size": 50,
+          "jvm": [
+            "-Xms2g",
+            "-Xmx6g",
+            "-XX:ActiveProcessorCount=4"
+          ],
+          "levels": [
+            200
+          ],
+          "menu_extra": 0,
+          "metrics_url": "http://127.0.0.1:9090",
+          "mixed_load": {},
+          "mysql_port": 3306,
+          "order_count": 0,
+          "order_page": 0,
+          "order_size": 20,
+          "order_status": "",
+          "order_statuses": [
+            "PENDING",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPING",
+            "COMPLETED",
+            "CANCELLED"
+          ],
+          "order_type": "",
+          "runs": 1,
+          "sample_interval_s": 5,
+          "sample_timeout_s": 1.0,
+          "tomcat_max_threads": 200,
+          "warmup": "10s"
+        },
+        "created_utc": "2026-12-17T01:01:03.187797+00:00",
+        "environment": {
+          "affinity_cpus": 4,
+          "architecture": "x86_64",
+          "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+          "cpu_quota_cores": 4.0,
+          "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+          "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+          "logical_cpus": 20,
+          "memory_limit_bytes": 32212254720,
+          "mysql": "8.4.13",
+          "python": "3.11.13",
+          "ram_bytes": 33352839168
+        },
+        "fixture": {
+          "counts": {
+            "cart_items": 2006,
+            "carts": 205,
+            "categories": 6,
+            "foods": 2018,
+            "order_items": 16,
+            "orders": 8,
+            "users": 208
+          },
+          "logical_sha256": "daebb18100e04d403b60bb032f57a132630254092c3cf4d795e42eac9838c492"
+        },
+        "revision": "8998bf85505c588766ec9499ccd5f817d8ca37f0",
+        "run_id": "414fd1cc6a55ff9b",
+        "sha256": {
+          "application.jar": "20b01c816156859669e60086d2204bbfc65943044e89f3066b17b37fa4ff0a56",
+          "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+          "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+          "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+          "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+          "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+          "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+          "revision.txt": "704d2dfb558ad4f299350f39c3fe0918ec1b5fe1a4dedb0409c35b83d5498714",
+          "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+          "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+          "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+        },
+        "version": 1
+      }
+    }
+  ],
+  "status": "completed",
+  "artifacts": {
+    "before": {
+      "revision": "1c00afa127ad52b4f163fe32d1ce2ace3ed0ac7d",
+      "sha256": {
+        "application.jar": "edb9fa3bdda6d2ababc77aed9bb79951475b1d2d9c8a01d48e251f2041c5684f",
+        "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+        "revision.txt": "c78ebc9aad1279273cc19036808a55ad366e4664e93481bd80e01585d3a94fb5",
+        "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+        "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+        "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+        "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+        "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059",
+        "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+        "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+        "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead"
+      }
+    },
+    "after": {
+      "revision": "8998bf85505c588766ec9499ccd5f817d8ca37f0",
+      "sha256": {
+        "application.jar": "20b01c816156859669e60086d2204bbfc65943044e89f3066b17b37fa4ff0a56",
+        "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+        "revision.txt": "704d2dfb558ad4f299350f39c3fe0918ec1b5fe1a4dedb0409c35b83d5498714",
+        "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+        "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+        "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+        "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+        "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059",
+        "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+        "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+        "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead"
+      }
+    }
+  },
+  "environment": {
+    "java": "openjdk version \"21.0.9\" 2025-10-21 LTS",
+    "mysql": "8.4.13",
+    "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+    "python": "3.11.13",
+    "architecture": "x86_64",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700H",
+    "logical_cpus": 20,
+    "affinity_cpus": 4,
+    "ram_bytes": 33352839168,
+    "cpu_quota_cores": 4.0,
+    "memory_limit_bytes": 32212254720
+  },
+  "comparison": [
+    {
+      "case": "distinct",
+      "api": "checkout",
+      "before": {
+        "runs": 3,
+        "successful_rps": {
+          "median": 90.09978549147837,
+          "min": 88.29963858369263,
+          "max": 93.27600193335353
+        },
+        "successful_p95_ms": {
+          "median": 455.51117539999996,
+          "min": 438.76046815,
+          "max": 463.18875679999996
+        },
+        "successful_requests": {
+          "median": 43.0,
+          "min": 42.0,
+          "max": 47.0
+        },
+        "rejected_requests": {
+          "median": 157.0,
+          "min": 153.0,
+          "max": 158.0
+        },
+        "error_requests": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "dropped_iterations": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "data_errors": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "after": {
+        "runs": 3,
+        "successful_rps": {
+          "median": 167.27033065384248,
+          "min": 162.39491062989495,
+          "max": 175.5720822512471
+        },
+        "successful_p95_ms": {
+          "median": 1091.8329620000002,
+          "min": 1013.9696890499999,
+          "max": 1137.8848449
+        },
+        "successful_requests": {
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0
+        },
+        "rejected_requests": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "error_requests": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "dropped_iterations": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "data_errors": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    {
+      "case": "same",
+      "api": "checkout",
+      "before": {
+        "runs": 3,
+        "successful_rps": {
+          "median": 50.97772719438886,
+          "min": 49.586636114656514,
+          "max": 51.68752696883391
+        },
+        "successful_p95_ms": {
+          "median": 747.80995,
+          "min": 742.85068,
+          "max": 775.9927849
+        },
+        "successful_requests": {
+          "median": 41.0,
+          "min": 41.0,
+          "max": 43.0
+        },
+        "rejected_requests": {
+          "median": 159.0,
+          "min": 157.0,
+          "max": 159.0
+        },
+        "error_requests": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "dropped_iterations": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "data_errors": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "after": {
+        "runs": 3,
+        "successful_rps": {
+          "median": 87.95618318838154,
+          "min": 79.5475583071869,
+          "max": 88.57017458730503
+        },
+        "successful_p95_ms": {
+          "median": 2135.26650875,
+          "min": 2075.6347825,
+          "max": 2340.46733375
+        },
+        "successful_requests": {
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0
+        },
+        "rejected_requests": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "error_requests": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "dropped_iterations": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "data_errors": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    }
+  ]
+}
