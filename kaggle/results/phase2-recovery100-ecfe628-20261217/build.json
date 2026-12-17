@@ -1,0 +1,44 @@
+{
+  "protocol_sha256": "1e943df3c1ba570dcbffa7b20059076594ac15615b8ffd8441d7e8276dd835ae",
+  "artifacts": {
+    "before": {
+      "revision": "510f6415b6af535ceec77213f0b0c7d5082123f7",
+      "sha256": {
+        "application.jar": "fad6169777f0f63d2dfc78f766a474f0725e6baed264fedfe728996a69b0b04e",
+        "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+        "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+        "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+        "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+        "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+        "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+        "revision.txt": "4d0b8d6d7782b95ff857d241320a4eaddf7dd5663df2454dd2c73571fc587d45",
+        "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+        "schema.sql": "eff58721da9ba057b90d608b312fb450d9a6955fb133731ce03a6f9368f8dd07",
+        "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+        "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+      }
+    },
+    "after": {
+      "revision": "ecfe6282f41fd2a1bdf841db132c0c72a21e4906",
+      "sha256": {
+        "application.jar": "268ab570f2f63e728911f179eca8419922908281044a91257192acff267580c6",
+        "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+        "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+        "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+        "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+        "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+        "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+        "revision.txt": "a261b4a7134bc78d315b83e685067e56c8a1ba1948f3fae50b4337504593c4f4",
+        "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+        "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+        "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+      }
+    }
+  },
+  "backend_regression": {
+    "tests": 176,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

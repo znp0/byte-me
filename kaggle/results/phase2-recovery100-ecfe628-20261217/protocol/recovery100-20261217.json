@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "id": "phase2-recovery100-ecfe628-20261217",
+  "common": {
+    "duration": "20s",
+    "warmup": "10s",
+    "runs": 2,
+    "cooldown_s": 3,
+    "levels": [
+      100
+    ],
+    "sample_interval_s": 5,
+    "sample_timeout_s": 1,
+    "jvm": [
+      "-Xms2g",
+      "-Xmx6g"
+    ],
+    "hikari_maximum_pool_size": 50,
+    "tomcat_max_threads": 200,
+    "collect_checkout_queue": false
+  },
+  "groups": {
+    "recovery100": [
+      {
+        "name": "reads",
+        "config": {
+          "apis": [
+            "foods",
+            "search",
+            "cart"
+          ]
+        }
+      },
+      {
+        "name": "login",
+        "config": {
+          "apis": [
+            "login"
+          ],
+          "levels": [
+            25
+          ]
+        }
+      },
+      {
+        "name": "cart-write",
+        "config": {
+          "apis": [
+            "cart_write"
+          ],
+          "cart_size": 10
+        }
+      },
+      {
+        "name": "orders-filtered",
+        "config": {
+          "apis": [
+            "orders"
+          ],
+          "levels": [
+            25
+          ],
+          "menu_extra": 100,
+          "order_count": 1000,
+          "order_size": 20,
+          "order_page": 2,
+          "order_status": "PENDING",
+          "order_type": "DELIVERY"
+        }
+      },
+      {
+        "name": "checkout-same",
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "cart_size": 10,
+          "checkout_mode": "same",
+          "warmup": "10s"
+        }
+      },
+      {
+        "name": "checkout-distinct",
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "cart_size": 10,
+          "checkout_mode": "distinct",
+          "warmup": "10s"
+        }
+      },
+      {
+        "name": "mixed-without-login",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "foods": 150,
+            "cart": 100
+          },
+          "arrival_vus": 50,
+          "levels": [
+            1
+          ]
+        }
+      },
+      {
+        "name": "mixed-login-30",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "foods": 150,
+            "cart": 100,
+            "login": 30
+          },
+          "arrival_vus": 30,
+          "levels": [
+            1
+          ]
+        }
+      },
+      {
+        "name": "mixed-checkout",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "checkout": 40,
+            "foods": 100,
+            "cart": 50
+          },
+          "arrival_vus": 30,
+          "levels": [
+            1
+          ],
+          "cart_size": 10,
+          "warmup": "10s"
+        }
+      }
+    ]
+  },
+  "request_thresholds": {
+    "p95_ms": 500,
+    "p99_ms": 1200,
+    "http_failed_rate": 0.01,
+    "check_rate": 0.99
+  },
+  "notes": [
+    "Phase 1 510f641 vs current master ecfe628 in one Kaggle CPU session; identical frozen harness, fixtures and settings on both revisions.",
+    "All nine original case types retained; 54 fresh JVM/database runs, 96 API measurements; 3 repetitions, 10s warm-up, 30s measurement, 3s cooldown.",
+    "At most 100 customer accounts / concurrent VUs in every case. Login and Orders use 25 VUs. Mixed login uses 30 VUs per scenario (90 total). Mixed checkout uses 40 one-time buyers and two read pools of 30 VUs (100 total).",
+    "Orders fixture reduced from 10000 to 1000 generated orders; extra menu reduced from 1000 to 100; page size 20. This is a new reduced-load protocol, not comparable numerically with the previous 200-user Kaggle run.",
+    "Current master removes checkout admission, keeps BCrypt concurrency 2 / no waiting, retains row locks and transaction/DB timeouts, and improves cart quantity updates and batch stock reservation.",
+    "Real BCrypt logins, owner checks, warm-up reset, persisted-order/stock/cart audits, telemetry, raw JSON and threshold/load failures are retained.",
+    "Standalone checkout is a finite burst of 100 customers; mixed checkout uses 40. Report purchase counts and latency, not sustained checkout RPS.",
+    "No local benchmark measurements are used as report evidence; runtime depends on Kaggle allocation and package installation.",
+    "Recovery attempt: Kaggle closed the original draft after45/54 runs and did not preserve its working directory. No original measurements are included. Two repetitions and20s measurement reduce elapsed time; report individual repetitions and min-max with limited repeatability evidence.",
+    "Checkpoint ZIPs are written after each case/revision and downloaded to the controller. All measurements remain on Kaggle CPU."
+  ],
+  "artifacts": {
+    "before": {
+      "revision": "510f6415b6af535ceec77213f0b0c7d5082123f7",
+      "sha256": {
+        "application.jar": "fad6169777f0f63d2dfc78f766a474f0725e6baed264fedfe728996a69b0b04e",
+        "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+        "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+        "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+        "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+        "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+        "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+        "revision.txt": "4d0b8d6d7782b95ff857d241320a4eaddf7dd5663df2454dd2c73571fc587d45",
+        "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+        "schema.sql": "eff58721da9ba057b90d608b312fb450d9a6955fb133731ce03a6f9368f8dd07",
+        "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+        "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+      }
+    },
+    "after": {
+      "revision": "ecfe6282f41fd2a1bdf841db132c0c72a21e4906",
+      "sha256": {
+        "application.jar": "268ab570f2f63e728911f179eca8419922908281044a91257192acff267580c6",
+        "benchmark.py": "d0748a962d4bb05e9aeed8948e31d8499897058864056b632ce553c999b01d5f",
+        "fixtures.py": "c92a9bec7ab8469ec7ff4c32f87e07b0a79d438850addf512373c05082a505e5",
+        "load.js": "ac4b098048834cf2ccea8bc4af21af7c53603945e6d27ce4a3a5af24ac0a47cf",
+        "manifest.py": "3b06f7f3f6d646967ef1a7ae09900d9d82844608e584d5f95b2e37b0bafb1c6d",
+        "mixed.js": "17fc2fdc01a2bb31819eb76efaeccdb76d172c739779b6c9b01d96f57bc11ead",
+        "mysql_client.py": "796658d1919d680b8621edbfb590ebc02fe533ff167a70532c1757f640239969",
+        "revision.txt": "a261b4a7134bc78d315b83e685067e56c8a1ba1948f3fae50b4337504593c4f4",
+        "runner.py": "1eecbe4c22bad08633814255cf1baab3f65f886545247ddc1b56ee1fb2a7b52e",
+        "seed.sql": "b7d7502195086b9c0e728b4085f9a5035c8575e50773ff98d3e7408dda155c4e",
+        "telemetry.py": "5010f495b544072c3ad7188bda6d11194ccf59536630330c16a59e39c4857059"
+      }
+    }
+  }
+}

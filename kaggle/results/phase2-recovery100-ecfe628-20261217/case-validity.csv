@@ -1,0 +1,10 @@
+case,before_correctness_errors,after_correctness_errors,performance_comparison_eligible
+cart-write,0,0,True
+checkout-distinct,0,0,True
+checkout-same,4,0,False
+login,0,0,True
+mixed-checkout,2,0,False
+mixed-login-30,0,0,True
+mixed-without-login,0,0,True
+orders-filtered,0,0,True
+reads,0,0,True

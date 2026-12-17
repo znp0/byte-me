@@ -181,6 +181,7 @@ def plot(root, comparisons, excluded=()):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    repetitions = "/".join(str(n) for n in sorted({int(row[label + "_runs"]) for row in comparisons for label in ("before", "after")}))
     for finite in (False, True):
         rows = [row for row in comparisons if (row["api"] == "checkout") == finite]
         if not rows:
@@ -201,7 +202,7 @@ def plot(root, comparisons, excluded=()):
             ax.set_xlabel(title)
             ax.grid(axis="x", alpha=0.2)
         axes[0].legend()
-        title = "Median and min–max of 3 repetitions; Checkout is a finite burst" if finite else "Median and min–max of 3 repetitions"
+        title = f"Median and min–max of {repetitions} repetitions" + ("; Checkout is a finite burst" if finite else "")
         if any(row["case"] in excluded for row in rows):
             title += "\n* Correctness failure: descriptive HTTP results; exclude from clean performance claims"
         fig.suptitle(title)
@@ -215,6 +216,7 @@ def write_report(root, result, comparisons):
         values = [row[f"{label}_{metric}_{key}"] for key in ("median", "min", "max")]
         return "—" if values[0] is None else f"{values[0]:.2f} [{values[1]:.2f}–{values[2]:.2f}]"
 
+    repetitions = "/".join(str(n) for n in sorted({int(row[label + "_runs"]) for row in comparisons for label in ("before", "after")}))
     if result.get("evidence_valid", result["ready"]):
         status = "**Bằng chứng khớp; dữ liệu nghiệp vụ đạt ở cả hai bản.**" if result["ready"] else (
             "**Bằng chứng khớp, nhưng có lỗi dữ liệu nghiệp vụ.** `ready=false` được giữ nguyên; "
@@ -228,7 +230,7 @@ def write_report(root, result, comparisons):
              f"Phase 2 = {result['correctness_errors']['after']}.", "",
              "Dấu *: lỗi correctness trong kịch bản; các con số HTTP được giữ để mô tả, "
              "không dùng như thông lượng nghiệp vụ đúng. Chi tiết từng kịch bản ở [case-validity.csv](case-validity.csv).", "",
-             "Các ô dưới là median [min–max] của 3 lượt, không phải percentile gộp của mọi request. "
+             f"Các ô dưới là median [min–max] của {repetitions} lượt, không phải percentile gộp của mọi request. "
              "P95 chỉ lấy request thành công; P99 lấy mọi request. P99 thành công có trong final-comparison.csv.", "",
              "| Kịch bản / API | Successful RPS Phase 1 | Successful RPS Phase 2 | Successful p95 ms Phase 1 | Successful p95 ms Phase 2 | All p99 ms Phase 1 | All p99 ms Phase 2 |",
              "|---|---:|---:|---:|---:|---:|---:|"]
@@ -249,7 +251,7 @@ def write_report(root, result, comparisons):
             values = [spread(row, label, metric) for metric in ("successful_requests", "successful_p95_ms", "p99_ms") for label in ("before", "after")]
             lines.append("| " + row["case"] + (" *" if row["case"] in excluded else "") + " | " + " | ".join(values) + " |")
     lines += ["", "## Lỗi, từ chối và tải thiếu", "",
-              "Số đếm dưới cộng cả 3 lượt; không cộng request lỗi/từ chối vào successful RPS.", "",
+              f"Số đếm dưới cộng cả {repetitions} lượt; không cộng request lỗi/từ chối vào successful RPS.", "",
               "| Kịch bản / API | Bản | 429/503 | Lỗi khác | Dropped iterations | Đạt tải | Đạt ngưỡng | Mã lỗi (tổng) |",
               "|---|---|---:|---:|---:|---:|---:|---|"]
     grouped = defaultdict(list)
@@ -272,7 +274,7 @@ def write_report(root, result, comparisons):
               "CPU/RSS của từng tiến trình, pending và queue có trong [resources.csv](resources.csv); "
               "metric thiếu được để trống, không thay bằng 0.", "",
               "## Phạm vi kết luận", "",
-              "Đây là so sánh toàn bộ Phase 2 với Phase 1 trên một phiên CPU, với 3 lượt cho mỗi bản/kịch bản. "
+              f"Đây là so sánh toàn bộ Phase 2 với Phase 1 trên một phiên CPU, với {repetitions} lượt cho mỗi bản/kịch bản. "
               "Không quy chênh lệch cho một tối ưu đơn lẻ. Request bị 429/503 và dropped iterations được báo riêng; "
               "cần cân nhắc số Login/Checkout được nhận cùng độ trễ API đọc. "
               "Checkout là đợt hữu hạn; mẫu OS mỗi 5 giây có thể bỏ lỡ peak ngắn. "

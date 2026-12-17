@@ -2,6 +2,22 @@
 
 Đối chứng trước khi tối ưu: [cấu hình và tiêu chí cố định](BASELINE.md).
 
+## Đối chứng Kaggle rút gọn đã hoàn tất
+
+Dùng [byteme_recovery100.ipynb](byteme_recovery100.ipynb) và
+[recovery100-20261217.json](configs/recovery100-20261217.json) cho cấu hình ngắn:
+9 kịch bản, tối đa 100 người dùng, 2 lượt/bản, đo 20 giây, warm-up 10 giây.
+Login/Orders dùng 25 VU; các nhóm mixed cộng lại không quá 100 VU. Fixture Orders
+còn 1.000 đơn. Giữ đầy đủ đăng nhập thật, kiểm tra quyền, dữ liệu tồn kho/đơn/giỏ,
+JSON k6, telemetry và các lượt trượt ngưỡng. Checkpoint được ghi giữa các phần đo.
+
+[Kết quả Kaggle](../results/phase2-recovery100-ecfe628-20261217/README.md):
+36 lượt / 64 dòng API hoàn tất trong 44 phút 55 giây trên CPU 4 lõi, RAM 30 GiB.
+Đây là phép đo mới trên Kaggle, tách khỏi số liệu local và lần chạy 200 người.
+Chỉ có 2 lượt lặp nên giới hạn kết luận được ghi rõ; không gọi đây là aggregate
+chuẩn 3 lượt của runner. Notebook tái hiện đúng entry point đã chạy, cần gắn
+private dataset ghi trong phần đầu notebook và dùng phiên CPU mới.
+
 ## Chuẩn bị dataset
 
 Từ thư mục gốc repo, dùng JDK 21 và chạy một trong hai lệnh sau. Mỗi lần chạy sẽ thay thế bộ file trong `kaggle/dataset/benchmark/`.

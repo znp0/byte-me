@@ -1,0 +1,877 @@
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+CASE recovery100 reads before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/reads/before/510f6415b6af535ceec77213f0b0c7d5082123f7/76e9855baccf822b/4f8860ef4355f65c
+{'api': 'foods', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 12147, 'rps': 604.0172273124338, 'successful_requests': 12147, 'successful_rps': 604.0172273124338, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 12147}, 'error_code_counts': {}, 'p50_ms': 39.085586, 'p90_ms': 88.38064679999998, 'p95_ms': 105.23829609999996, 'p99_ms': 139.65021743999984, 'max_ms': 291.86378, 'successful_p50_ms': 39.085586, 'successful_p90_ms': 88.38064679999998, 'successful_p95_ms': 105.23829609999996, 'successful_p99_ms': 139.65021743999984, 'successful_max_ms': 291.86378}
+{'api': 'search', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 15199, 'rps': 755.516725204828, 'successful_requests': 15199, 'successful_rps': 755.516725204828, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 15199}, 'error_code_counts': {}, 'p50_ms': 21.876119, 'p90_ms': 46.53304040000001, 'p95_ms': 55.799166199999945, 'p99_ms': 82.98436186, 'max_ms': 137.627414, 'successful_p50_ms': 21.876119, 'successful_p90_ms': 46.53304040000001, 'successful_p95_ms': 55.799166199999945, 'successful_p99_ms': 82.98436186, 'successful_max_ms': 137.627414}
+{'api': 'cart', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 12253, 'rps': 608.531055349079, 'successful_requests': 12253, 'successful_rps': 608.531055349079, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 12253}, 'error_code_counts': {}, 'p50_ms': 44.009847, 'p90_ms': 89.65224580000002, 'p95_ms': 104.5535212, 'p99_ms': 134.12269288, 'max_ms': 240.219714, 'successful_p50_ms': 44.009847, 'successful_p90_ms': 89.65224580000002, 'successful_p95_ms': 104.5535212, 'successful_p99_ms': 134.12269288, 'successful_max_ms': 240.219714}
+Run 2/2 -> /kaggle/working/recovery100/raw/reads/before/510f6415b6af535ceec77213f0b0c7d5082123f7/76e9855baccf822b/bbd7459d40b60bd9
+{'api': 'foods', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 11960, 'rps': 594.5720597465289, 'successful_requests': 11960, 'successful_rps': 594.5720597465289, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 11960}, 'error_code_counts': {}, 'p50_ms': 40.996156, 'p90_ms': 95.7433876, 'p95_ms': 113.70591029999997, 'p99_ms': 147.71344618, 'max_ms': 313.432977, 'successful_p50_ms': 40.996156, 'successful_p90_ms': 95.7433876, 'successful_p95_ms': 113.70591029999997, 'successful_p99_ms': 147.71344618, 'successful_max_ms': 313.432977}
+{'api': 'search', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 14853, 'rps': 738.2277820471786, 'successful_requests': 14853, 'successful_rps': 738.2277820471786, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 14853}, 'error_code_counts': {}, 'p50_ms': 23.26501, 'p90_ms': 49.65410120000003, 'p95_ms': 63.26659919999999, 'p99_ms': 96.49502107999986, 'max_ms': 180.2237, 'successful_p50_ms': 23.26501, 'successful_p90_ms': 49.65410120000003, 'successful_p95_ms': 63.26659919999999, 'successful_p99_ms': 96.49502107999986, 'successful_max_ms': 180.2237}
+{'api': 'cart', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 11375, 'rps': 565.375672753964, 'successful_requests': 11375, 'successful_rps': 565.375672753964, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 11375}, 'error_code_counts': {}, 'p50_ms': 53.628477, 'p90_ms': 108.7935272, 'p95_ms': 126.46016389999997, 'p99_ms': 170.4916425, 'max_ms': 235.679996, 'successful_p50_ms': 53.628477, 'successful_p90_ms': 108.7935272, 'successful_p95_ms': 126.46016389999997, 'successful_p99_ms': 170.4916425, 'successful_max_ms': 235.679996}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/reads/before/510f6415b6af535ceec77213f0b0c7d5082123f7/76e9855baccf822b/4f8860ef4355f65c
+      api      executor  ...  successful_p99_ms  successful_max_ms
+0   foods  constant-vus  ...         139.650217         291.863780
+1  search  constant-vus  ...          82.984362         137.627414
+2    cart  constant-vus  ...         134.122693         240.219714
+
+[3 rows x 32 columns]
+/kaggle/working/recovery100/raw/reads/before/510f6415b6af535ceec77213f0b0c7d5082123f7/76e9855baccf822b/bbd7459d40b60bd9
+      api      executor  ...  successful_p99_ms  successful_max_ms
+0   foods  constant-vus  ...         147.713446         313.432977
+1  search  constant-vus  ...          96.495021         180.223700
+2    cart  constant-vus  ...         170.491643         235.679996
+
+[3 rows x 32 columns]
+/kaggle/working/recovery100/raw/reads/before/510f6415b6af535ceec77213f0b0c7d5082123f7/76e9855baccf822b/4f8860ef4355f65c
+            peak_jvm_cpu_pct  ...  max_interval_api_ms
+api    vus                    ...                     
+cart   100        253.799902  ...            29.678211
+foods  100        246.316006  ...            20.657411
+search 100        248.792454  ...            15.857390
+
+[3 rows x 13 columns]
+/kaggle/working/recovery100/raw/reads/before/510f6415b6af535ceec77213f0b0c7d5082123f7/76e9855baccf822b/bbd7459d40b60bd9
+            peak_jvm_cpu_pct  ...  max_interval_api_ms
+api    vus                    ...                     
+cart   100        259.399871  ...            39.278961
+foods  100        250.591927  ...            20.083366
+search 100        253.571339  ...            17.283971
+
+[3 rows x 13 columns]
+CHECKPOINT 1
+CASE recovery100 reads after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/reads/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/76e9855baccf822b/79932c388ceb409e
+{'api': 'foods', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 11993, 'rps': 596.1181334407956, 'successful_requests': 11993, 'successful_rps': 596.1181334407956, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 11993}, 'error_code_counts': {}, 'p50_ms': 40.096697, 'p90_ms': 95.27084380000004, 'p95_ms': 114.51088699999997, 'p99_ms': 161.43243723999996, 'max_ms': 282.482554, 'successful_p50_ms': 40.096697, 'successful_p90_ms': 95.27084380000004, 'successful_p95_ms': 114.51088699999997, 'successful_p99_ms': 161.43243723999996, 'successful_max_ms': 282.482554}
+{'api': 'search', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 17573, 'rps': 873.7557620370167, 'successful_requests': 17573, 'successful_rps': 873.7557620370167, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 17573}, 'error_code_counts': {}, 'p50_ms': 6.317242, 'p90_ms': 23.712878000000003, 'p95_ms': 33.28523419999999, 'p99_ms': 61.233450359999786, 'max_ms': 134.122488, 'successful_p50_ms': 6.317242, 'successful_p90_ms': 23.712878000000003, 'successful_p95_ms': 33.28523419999999, 'successful_p99_ms': 61.233450359999786, 'successful_max_ms': 134.122488}
+{'api': 'cart', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 16886, 'rps': 836.7728301309437, 'successful_requests': 16886, 'successful_rps': 836.7728301309437, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 16886}, 'error_code_counts': {}, 'p50_ms': 10.2774105, 'p90_ms': 31.5015565, 'p95_ms': 43.922246, 'p99_ms': 73.03945585000004, 'max_ms': 127.082292, 'successful_p50_ms': 10.2774105, 'successful_p90_ms': 31.5015565, 'successful_p95_ms': 43.922246, 'successful_p99_ms': 73.03945585000004, 'successful_max_ms': 127.082292}
+Run 2/2 -> /kaggle/working/recovery100/raw/reads/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/76e9855baccf822b/5de35fa4711ca744
+{'api': 'foods', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 10304, 'rps': 511.4085062430826, 'successful_requests': 10304, 'successful_rps': 511.40850624308257, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 10304}, 'error_code_counts': {}, 'p50_ms': 53.3752535, 'p90_ms': 140.7879066, 'p95_ms': 174.07664015000003, 'p99_ms': 268.5367721499995, 'max_ms': 414.680273, 'successful_p50_ms': 53.3752535, 'successful_p90_ms': 140.7879066, 'successful_p95_ms': 174.07664015000003, 'successful_p99_ms': 268.5367721499995, 'successful_max_ms': 414.680273}
+{'api': 'search', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 14360, 'rps': 713.648339739124, 'successful_requests': 14360, 'successful_rps': 713.648339739124, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 14360}, 'error_code_counts': {}, 'p50_ms': 23.457107, 'p90_ms': 59.4629271, 'p95_ms': 77.67872789999997, 'p99_ms': 122.19499531999998, 'max_ms': 222.585626, 'successful_p50_ms': 23.457107, 'successful_p90_ms': 59.4629271, 'successful_p95_ms': 77.67872789999997, 'successful_p99_ms': 122.19499531999998, 'successful_max_ms': 222.585626}
+{'api': 'cart', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 14631, 'rps': 727.553650528224, 'successful_requests': 14631, 'successful_rps': 727.553650528224, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 14631}, 'error_code_counts': {}, 'p50_ms': 18.373728, 'p90_ms': 61.987579, 'p95_ms': 83.0927255, 'p99_ms': 138.6321384000002, 'max_ms': 292.671989, 'successful_p50_ms': 18.373728, 'successful_p90_ms': 61.987579, 'successful_p95_ms': 83.0927255, 'successful_p99_ms': 138.6321384000002, 'successful_max_ms': 292.671989}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/reads/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/76e9855baccf822b/79932c388ceb409e
+      api      executor  ...  successful_p99_ms  successful_max_ms
+0   foods  constant-vus  ...         161.432437         282.482554
+1  search  constant-vus  ...          61.233450         134.122488
+2    cart  constant-vus  ...          73.039456         127.082292
+
+[3 rows x 32 columns]
+/kaggle/working/recovery100/raw/reads/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/76e9855baccf822b/5de35fa4711ca744
+      api      executor  ...  successful_p99_ms  successful_max_ms
+0   foods  constant-vus  ...         268.536772         414.680273
+1  search  constant-vus  ...         122.194995         222.585626
+2    cart  constant-vus  ...         138.632138         292.671989
+
+[3 rows x 32 columns]
+/kaggle/working/recovery100/raw/reads/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/76e9855baccf822b/79932c388ceb409e
+            peak_jvm_cpu_pct  ...  max_interval_api_ms
+api    vus                    ...                     
+cart   100        195.593847  ...            18.018850
+foods  100        249.794461  ...            19.474979
+search 100        247.391475  ...             9.746042
+
+[3 rows x 13 columns]
+/kaggle/working/recovery100/raw/reads/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/76e9855baccf822b/5de35fa4711ca744
+            peak_jvm_cpu_pct  ...  max_interval_api_ms
+api    vus                    ...                     
+cart   100        247.332353  ...            18.527392
+foods  100        262.189505  ...            44.241612
+search 100        259.201726  ...            15.003891
+
+[3 rows x 13 columns]
+CHECKPOINT 2
+CASE recovery100 login after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/2275617ca37cab60/46e52791eb53c0ac
+{'api': 'login', 'executor': 'constant-vus', 'vus': 25, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 3808, 'rps': 188.24203133996062, 'successful_requests': 191, 'successful_rps': 9.441761550927646, 'rejected_requests': 3617, 'error_requests': 0, 'failed': 0.9498424369747899, 'check_rate': 0.050157563025210086, 'status_counts': {'200': 191, '503': 3617}, 'error_code_counts': {'AUTH_OVERLOADED': 3617}, 'p50_ms': 16.542726000000002, 'p90_ms': 34.95423340000001, 'p95_ms': 119.8423980499834, 'p99_ms': 259.9015097199999, 'max_ms': 365.363698, 'successful_p50_ms': 219.124094, 'successful_p90_ms': 286.243478, 'successful_p95_ms': 307.5669375, 'successful_p99_ms': 332.3980043999999, 'successful_max_ms': 365.363698}
+Run 2/2 -> /kaggle/working/recovery100/raw/login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/2275617ca37cab60/6e7559b6fe8ebfe6
+{'api': 'login', 'executor': 'constant-vus', 'vus': 25, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 3797, 'rps': 187.88541908473582, 'successful_requests': 192, 'successful_rps': 9.50065853681045, 'rejected_requests': 3605, 'error_requests': 0, 'failed': 0.949433763497498, 'check_rate': 0.05056623650250198, 'status_counts': {'200': 192, '503': 3605}, 'error_code_counts': {'AUTH_OVERLOADED': 3605}, 'p50_ms': 16.580603, 'p90_ms': 36.71923660000004, 'p95_ms': 131.98570699999902, 'p99_ms': 248.24087783999997, 'max_ms': 428.693607, 'successful_p50_ms': 216.832813, 'successful_p90_ms': 273.68220360000004, 'successful_p95_ms': 287.49362814999995, 'successful_p99_ms': 379.0446886900001, 'successful_max_ms': 428.693607}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/2275617ca37cab60/46e52791eb53c0ac
+     api      executor  ...  successful_p99_ms  successful_max_ms
+0  login  constant-vus  ...         332.398004         365.363698
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/2275617ca37cab60/6e7559b6fe8ebfe6
+     api      executor  ...  successful_p99_ms  successful_max_ms
+0  login  constant-vus  ...         379.044689         428.693607
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/2275617ca37cab60/46e52791eb53c0ac
+           peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   vus                    ...                     
+login 25         333.026067  ...            62.943946
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/2275617ca37cab60/6e7559b6fe8ebfe6
+           peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   vus                    ...                     
+login 25         338.196731  ...             27.97077
+
+[1 rows x 13 columns]
+CHECKPOINT 3
+CASE recovery100 login before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/2275617ca37cab60/06ee151b1d3ee537
+{'api': 'login', 'executor': 'constant-vus', 'vus': 25, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 496, 'rps': 24.04541209547425, 'successful_requests': 496, 'successful_rps': 24.04541209547425, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 496}, 'error_code_counts': {}, 'p50_ms': 927.0642475, 'p90_ms': 1020.1480935, 'p95_ms': 1043.72656875, 'p99_ms': 1180.03435155, 'max_ms': 1233.457153, 'successful_p50_ms': 927.0642475, 'successful_p90_ms': 1020.1480935, 'successful_p95_ms': 1043.72656875, 'successful_p99_ms': 1180.03435155, 'successful_max_ms': 1233.457153}
+Run 2/2 -> /kaggle/working/recovery100/raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/2275617ca37cab60/873ba1924abb7e0e
+{'api': 'login', 'executor': 'constant-vus', 'vus': 25, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 494, 'rps': 23.914706923982806, 'successful_requests': 494, 'successful_rps': 23.914706923982806, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 494}, 'error_code_counts': {}, 'p50_ms': 944.5007619999999, 'p90_ms': 1029.6926065, 'p95_ms': 1077.09808785, 'p99_ms': 1176.8629981200002, 'max_ms': 1245.042112, 'successful_p50_ms': 944.5007619999999, 'successful_p90_ms': 1029.6926065, 'successful_p95_ms': 1077.09808785, 'successful_p99_ms': 1176.8629981200002, 'successful_max_ms': 1245.042112}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/2275617ca37cab60/06ee151b1d3ee537
+     api      executor  ...  successful_p99_ms  successful_max_ms
+0  login  constant-vus  ...        1180.034352        1233.457153
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/2275617ca37cab60/873ba1924abb7e0e
+     api      executor  ...  successful_p99_ms  successful_max_ms
+0  login  constant-vus  ...        1176.862998        1245.042112
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/2275617ca37cab60/06ee151b1d3ee537
+           peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   vus                    ...                     
+login 25         386.218898  ...           945.507819
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/2275617ca37cab60/873ba1924abb7e0e
+           peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   vus                    ...                     
+login 25         386.407288  ...           947.683486
+
+[1 rows x 13 columns]
+CHECKPOINT 4
+CASE recovery100 cart-write before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0a3547e9d95c9517/5c4f02df1ec0d365
+{'api': 'cart_write', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 4577, 'rps': 226.09528959545307, 'successful_requests': 4577, 'successful_rps': 226.09528959545307, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 4577}, 'error_code_counts': {}, 'p50_ms': 285.286639, 'p90_ms': 456.20204820000004, 'p95_ms': 513.2159676, 'p99_ms': 628.45663252, 'max_ms': 826.173187, 'successful_p50_ms': 285.286639, 'successful_p90_ms': 456.20204820000004, 'successful_p95_ms': 513.2159676, 'successful_p99_ms': 628.45663252, 'successful_max_ms': 826.173187}
+Run 2/2 -> /kaggle/working/recovery100/raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0a3547e9d95c9517/d429f033e9a1c4dd
+{'api': 'cart_write', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 4401, 'rps': 216.78446084638125, 'successful_requests': 4401, 'successful_rps': 216.78446084638125, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 4401}, 'error_code_counts': {}, 'p50_ms': 308.561654, 'p90_ms': 470.142252, 'p95_ms': 520.366987, 'p99_ms': 635.541733, 'max_ms': 753.020729, 'successful_p50_ms': 308.561654, 'successful_p90_ms': 470.142252, 'successful_p95_ms': 520.366987, 'successful_p99_ms': 635.541733, 'successful_max_ms': 753.020729}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0a3547e9d95c9517/5c4f02df1ec0d365
+          api      executor  ...  successful_p99_ms  successful_max_ms
+0  cart_write  constant-vus  ...         628.456633         826.173187
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0a3547e9d95c9517/d429f033e9a1c4dd
+          api      executor  ...  successful_p99_ms  successful_max_ms
+0  cart_write  constant-vus  ...         635.541733         753.020729
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0a3547e9d95c9517/5c4f02df1ec0d365
+                peak_jvm_cpu_pct  ...  max_interval_api_ms
+api        vus                    ...                     
+cart_write 100        293.909748  ...           282.208347
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/cart-write/before/510f6415b6af535ceec77213f0b0c7d5082123f7/0a3547e9d95c9517/d429f033e9a1c4dd
+                peak_jvm_cpu_pct  ...  max_interval_api_ms
+api        vus                    ...                     
+cart_write 100        279.783635  ...           257.667455
+
+[1 rows x 13 columns]
+CHECKPOINT 5
+CASE recovery100 cart-write after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/cart-write/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/0a3547e9d95c9517/b1e25a991d0ee67d
+{'api': 'cart_write', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 6334, 'rps': 313.95426900253835, 'successful_requests': 6334, 'successful_rps': 313.95426900253835, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 6334}, 'error_code_counts': {}, 'p50_ms': 177.77128549999998, 'p90_ms': 281.7022056, 'p95_ms': 316.97147635, 'p99_ms': 389.9077257, 'max_ms': 568.62749, 'successful_p50_ms': 177.77128549999998, 'successful_p90_ms': 281.7022056, 'successful_p95_ms': 316.97147635, 'successful_p99_ms': 389.9077257, 'successful_max_ms': 568.62749}
+Run 2/2 -> /kaggle/working/recovery100/raw/cart-write/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/0a3547e9d95c9517/f15cf04606b1ade5
+{'api': 'cart_write', 'executor': 'constant-vus', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 6443, 'rps': 318.8408692744302, 'successful_requests': 6443, 'successful_rps': 318.8408692744302, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 6443}, 'error_code_counts': {}, 'p50_ms': 172.600306, 'p90_ms': 285.2805032, 'p95_ms': 332.08808209999995, 'p99_ms': 456.41258203999996, 'max_ms': 593.684047, 'successful_p50_ms': 172.600306, 'successful_p90_ms': 285.2805032, 'successful_p95_ms': 332.08808209999995, 'successful_p99_ms': 456.41258203999996, 'successful_max_ms': 593.684047}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/cart-write/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/0a3547e9d95c9517/b1e25a991d0ee67d
+          api      executor  ...  successful_p99_ms  successful_max_ms
+0  cart_write  constant-vus  ...         389.907726          568.62749
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/cart-write/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/0a3547e9d95c9517/f15cf04606b1ade5
+          api      executor  ...  successful_p99_ms  successful_max_ms
+0  cart_write  constant-vus  ...         456.412582         593.684047
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/cart-write/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/0a3547e9d95c9517/b1e25a991d0ee67d
+                peak_jvm_cpu_pct  ...  max_interval_api_ms
+api        vus                    ...                     
+cart_write 100        282.391716  ...           137.755857
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/cart-write/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/0a3547e9d95c9517/f15cf04606b1ade5
+                peak_jvm_cpu_pct  ...  max_interval_api_ms
+api        vus                    ...                     
+cart_write 100        277.798387  ...           144.108886
+
+[1 rows x 13 columns]
+CHECKPOINT 6
+CASE recovery100 orders-filtered after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/orders-filtered/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e2b9d36295b008dc/3f19b177e6eae732
+{'api': 'orders', 'executor': 'constant-vus', 'vus': 25, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 3420, 'rps': 169.96478970205357, 'successful_requests': 3420, 'successful_rps': 169.9647897020536, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 3420}, 'error_code_counts': {}, 'p50_ms': 34.3792275, 'p90_ms': 57.2320849, 'p95_ms': 68.18608289999999, 'p99_ms': 117.90816013999998, 'max_ms': 188.152058, 'successful_p50_ms': 34.3792275, 'successful_p90_ms': 57.2320849, 'successful_p95_ms': 68.18608289999999, 'successful_p99_ms': 117.90816013999998, 'successful_max_ms': 188.152058}
+Run 2/2 -> /kaggle/working/recovery100/raw/orders-filtered/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e2b9d36295b008dc/5c6f2e02bee96ce7
+{'api': 'orders', 'executor': 'constant-vus', 'vus': 25, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 3419, 'rps': 169.3097342112639, 'successful_requests': 3419, 'successful_rps': 169.3097342112639, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 3419}, 'error_code_counts': {}, 'p50_ms': 34.75206, 'p90_ms': 58.31068100000004, 'p95_ms': 72.56227559999996, 'p99_ms': 120.07629604000012, 'max_ms': 171.504673, 'successful_p50_ms': 34.75206, 'successful_p90_ms': 58.31068100000004, 'successful_p95_ms': 72.56227559999996, 'successful_p99_ms': 120.07629604000012, 'successful_max_ms': 171.504673}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/orders-filtered/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e2b9d36295b008dc/3f19b177e6eae732
+      api      executor  ...  successful_p99_ms  successful_max_ms
+0  orders  constant-vus  ...          117.90816         188.152058
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/orders-filtered/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e2b9d36295b008dc/5c6f2e02bee96ce7
+      api      executor  ...  successful_p99_ms  successful_max_ms
+0  orders  constant-vus  ...         120.076296         171.504673
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/orders-filtered/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e2b9d36295b008dc/3f19b177e6eae732
+            peak_jvm_cpu_pct  ...  max_interval_api_ms
+api    vus                    ...                     
+orders 25         257.399518  ...            39.649411
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/orders-filtered/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e2b9d36295b008dc/5c6f2e02bee96ce7
+            peak_jvm_cpu_pct  ...  max_interval_api_ms
+api    vus                    ...                     
+orders 25         261.886249  ...            62.441284
+
+[1 rows x 13 columns]
+CHECKPOINT 7
+CASE recovery100 orders-filtered before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/orders-filtered/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e2b9d36295b008dc/c24c2a299c3d5514
+{'api': 'orders', 'executor': 'constant-vus', 'vus': 25, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 2184, 'rps': 108.28404625979339, 'successful_requests': 2184, 'successful_rps': 108.28404625979339, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2184}, 'error_code_counts': {}, 'p50_ms': 116.7465785, 'p90_ms': 166.8767541, 'p95_ms': 183.56366125, 'p99_ms': 234.95320242000005, 'max_ms': 279.214939, 'successful_p50_ms': 116.7465785, 'successful_p90_ms': 166.8767541, 'successful_p95_ms': 183.56366125, 'successful_p99_ms': 234.95320242000005, 'successful_max_ms': 279.214939}
+Run 2/2 -> /kaggle/working/recovery100/raw/orders-filtered/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e2b9d36295b008dc/a11c9ed1d5d890d2
+{'api': 'orders', 'executor': 'constant-vus', 'vus': 25, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 2179, 'rps': 108.03741843313425, 'successful_requests': 2179, 'successful_rps': 108.03741843313425, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2179}, 'error_code_counts': {}, 'p50_ms': 116.166251, 'p90_ms': 166.2804304, 'p95_ms': 188.45518519999996, 'p99_ms': 235.7194112399997, 'max_ms': 305.908198, 'successful_p50_ms': 116.166251, 'successful_p90_ms': 166.2804304, 'successful_p95_ms': 188.45518519999996, 'successful_p99_ms': 235.7194112399997, 'successful_max_ms': 305.908198}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/orders-filtered/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e2b9d36295b008dc/c24c2a299c3d5514
+      api      executor  ...  successful_p99_ms  successful_max_ms
+0  orders  constant-vus  ...         234.953202         279.214939
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/orders-filtered/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e2b9d36295b008dc/a11c9ed1d5d890d2
+      api      executor  ...  successful_p99_ms  successful_max_ms
+0  orders  constant-vus  ...         235.719411         305.908198
+
+[1 rows x 32 columns]
+/kaggle/working/recovery100/raw/orders-filtered/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e2b9d36295b008dc/c24c2a299c3d5514
+            peak_jvm_cpu_pct  ...  max_interval_api_ms
+api    vus                    ...                     
+orders 25         253.990925  ...           133.667057
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/orders-filtered/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e2b9d36295b008dc/a11c9ed1d5d890d2
+            peak_jvm_cpu_pct  ...  max_interval_api_ms
+api    vus                    ...                     
+orders 25         250.720395  ...           134.247363
+
+[1 rows x 13 columns]
+CHECKPOINT 8
+CASE recovery100 checkout-same before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/f3e84a258a606587
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'same', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 100, 'rps': 50.02902754218636, 'successful_requests': 3, 'successful_rps': 1.500870826265591, 'rejected_requests': 0, 'error_requests': 97, 'failed': 0.97, 'check_rate': 0.03, 'status_counts': {'201': 3, '409': 97}, 'error_code_counts': {'CONCURRENT_UPDATE': 97}, 'p50_ms': 1433.6358209999999, 'p90_ms': 1739.9810217, 'p95_ms': 1756.6737650999999, 'p99_ms': 1818.4113166, 'max_ms': 1843.698649, 'successful_p50_ms': 1572.761969, 'successful_p90_ms': 1701.056933, 'successful_p95_ms': 1717.0938035, 'successful_p99_ms': 1729.9232999, 'successful_max_ms': 1733.130674, 'data_errors': 1, 'warmup_data_errors': 1}
+Run 2/2 -> /kaggle/working/recovery100/raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/30c307231d776d32
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'same', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 100, 'rps': 57.103526094026996, 'successful_requests': 3, 'successful_rps': 1.71310578282081, 'rejected_requests': 0, 'error_requests': 97, 'failed': 0.97, 'check_rate': 0.03, 'status_counts': {'201': 3, '409': 97}, 'error_code_counts': {'CONCURRENT_UPDATE': 97}, 'p50_ms': 1229.629219, 'p90_ms': 1573.7634853000002, 'p95_ms': 1578.6595118, 'p99_ms': 1624.83478991, 'max_ms': 1631.379869, 'successful_p50_ms': 1312.801877, 'successful_p90_ms': 1562.3753178, 'successful_p95_ms': 1593.5719979, 'successful_p99_ms': 1618.52934198, 'successful_max_ms': 1624.768678, 'data_errors': 1, 'warmup_data_errors': 1}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/f3e84a258a606587
+        api           executor  ...  data_errors  warmup_data_errors
+0  checkout  per-vu-iterations  ...            1                   1
+
+[1 rows x 34 columns]
+checkout-100-correctness.json ['stock mismatch']
+{'customers': 100, 'successful': 3, 'created': 3, 'expected_items': 30, 'actual_items': 30, 'remaining_cart_items': 976, 'stock_deltas': {'10001': {'expected': 194, 'actual': 196}, '10002': {'expected': 197, 'actual': 198}, '10003': {'expected': 194, 'actual': 196}, '10004': {'expected': 194, 'actual': 196}, '10005': {'expected': 194, 'actual': 196}, '10006': {'expected': 194, 'actual': 196}, '10007': {'expected': 194, 'actual': 196}, '10008': {'expected': 194, 'actual': 196}, '10009': {'expected': 194, 'actual': 196}, '10010': {'expected': 194, 'actual': 196}}, 'errors': ['stock mismatch']}
+checkout-100-warmup-correctness.json ['stock mismatch']
+{'customers': 100, 'successful': 4, 'created': 4, 'expected_items': 40, 'actual_items': 40, 'remaining_cart_items': 966, 'stock_deltas': {'10001': {'expected': 192, 'actual': 196}, '10002': {'expected': 196, 'actual': 198}, '10003': {'expected': 192, 'actual': 196}, '10004': {'expected': 192, 'actual': 196}, '10005': {'expected': 192, 'actual': 196}, '10006': {'expected': 192, 'actual': 196}, '10007': {'expected': 192, 'actual': 196}, '10008': {'expected': 192, 'actual': 196}, '10009': {'expected': 192, 'actual': 196}, '10010': {'expected': 192, 'actual': 196}}, 'errors': ['stock mismatch']}
+/kaggle/working/recovery100/raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/30c307231d776d32
+        api           executor  ...  data_errors  warmup_data_errors
+0  checkout  per-vu-iterations  ...            1                   1
+
+[1 rows x 34 columns]
+checkout-100-correctness.json ['stock mismatch']
+{'customers': 100, 'successful': 3, 'created': 3, 'expected_items': 30, 'actual_items': 30, 'remaining_cart_items': 976, 'stock_deltas': {'10001': {'expected': 194, 'actual': 196}, '10002': {'expected': 197, 'actual': 198}, '10003': {'expected': 194, 'actual': 196}, '10004': {'expected': 194, 'actual': 196}, '10005': {'expected': 194, 'actual': 196}, '10006': {'expected': 194, 'actual': 196}, '10007': {'expected': 194, 'actual': 196}, '10008': {'expected': 194, 'actual': 196}, '10009': {'expected': 194, 'actual': 196}, '10010': {'expected': 194, 'actual': 196}}, 'errors': ['stock mismatch']}
+checkout-100-warmup-correctness.json ['stock mismatch']
+{'customers': 100, 'successful': 3, 'created': 3, 'expected_items': 30, 'actual_items': 30, 'remaining_cart_items': 976, 'stock_deltas': {'10001': {'expected': 194, 'actual': 196}, '10002': {'expected': 197, 'actual': 198}, '10003': {'expected': 194, 'actual': 196}, '10004': {'expected': 194, 'actual': 196}, '10005': {'expected': 194, 'actual': 196}, '10006': {'expected': 194, 'actual': 196}, '10007': {'expected': 194, 'actual': 196}, '10008': {'expected': 194, 'actual': 196}, '10009': {'expected': 194, 'actual': 196}, '10010': {'expected': 194, 'actual': 196}}, 'errors': ['stock mismatch']}
+/kaggle/working/recovery100/raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/f3e84a258a606587
+              peak_jvm_cpu_pct  ...  max_interval_api_ms
+api      vus                    ...                     
+checkout 100        273.004872  ...          1192.956937
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/checkout-same/before/510f6415b6af535ceec77213f0b0c7d5082123f7/e7f7bf8a02c085c8/30c307231d776d32
+              peak_jvm_cpu_pct  ...  max_interval_api_ms
+api      vus                    ...                     
+checkout 100        278.202213  ...           993.116945
+
+[1 rows x 13 columns]
+CHECKPOINT 9
+CASE recovery100 checkout-same after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/16284bac2eec04ff
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'same', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 100, 'rps': 14.304004767568273, 'successful_requests': 100, 'successful_rps': 14.304004767568271, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'201': 100}, 'error_code_counts': {}, 'p50_ms': 3487.271198, 'p90_ms': 6134.081072900001, 'p95_ms': 6472.1272358999995, 'p99_ms': 6751.21876816, 'max_ms': 6784.438729, 'successful_p50_ms': 3487.271198, 'successful_p90_ms': 6134.081072900001, 'successful_p95_ms': 6472.1272358999995, 'successful_p99_ms': 6751.21876816, 'successful_max_ms': 6784.438729, 'data_errors': 0, 'warmup_data_errors': 0}
+Run 2/2 -> /kaggle/working/recovery100/raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/aa2144b7d167f1c0
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'same', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 100, 'rps': 11.999722482898127, 'successful_requests': 100, 'successful_rps': 11.999722482898129, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'201': 100}, 'error_code_counts': {}, 'p50_ms': 4813.036706999999, 'p90_ms': 7533.3970768, 'p95_ms': 7792.6445483, 'p99_ms': 8070.92317083, 'max_ms': 8172.027201, 'successful_p50_ms': 4813.036706999999, 'successful_p90_ms': 7533.3970768, 'successful_p95_ms': 7792.6445483, 'successful_p99_ms': 8070.92317083, 'successful_max_ms': 8172.027201, 'data_errors': 0, 'warmup_data_errors': 0}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/16284bac2eec04ff
+        api           executor  ...  data_errors  warmup_data_errors
+0  checkout  per-vu-iterations  ...            0                   0
+
+[1 rows x 34 columns]
+/kaggle/working/recovery100/raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/aa2144b7d167f1c0
+        api           executor  ...  data_errors  warmup_data_errors
+0  checkout  per-vu-iterations  ...            0                   0
+
+[1 rows x 34 columns]
+/kaggle/working/recovery100/raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/16284bac2eec04ff
+              peak_jvm_cpu_pct  ...  max_interval_api_ms
+api      vus                    ...                     
+checkout 100        118.795506  ...          5483.678963
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/checkout-same/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/e7f7bf8a02c085c8/aa2144b7d167f1c0
+              peak_jvm_cpu_pct  ...  max_interval_api_ms
+api      vus                    ...                     
+checkout 100        153.192552  ...          6338.450266
+
+[1 rows x 13 columns]
+CHECKPOINT 10
+CASE recovery100 checkout-distinct after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/131bf6a8100fca80
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'distinct', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 100, 'rps': 43.78005847423969, 'successful_requests': 100, 'successful_rps': 43.78005847423969, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'201': 100}, 'error_code_counts': {}, 'p50_ms': 1710.6261635, 'p90_ms': 2104.1572578, 'p95_ms': 2207.32242195, 'p99_ms': 2236.30743944, 'max_ms': 2243.045918, 'successful_p50_ms': 1710.6261635, 'successful_p90_ms': 2104.1572578, 'successful_p95_ms': 2207.32242195, 'successful_p99_ms': 2236.30743944, 'successful_max_ms': 2243.045918, 'data_errors': 0, 'warmup_data_errors': 0}
+Run 2/2 -> /kaggle/working/recovery100/raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/6073fbbedb63bcb1
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'distinct', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 100, 'rps': 43.99634255588567, 'successful_requests': 100, 'successful_rps': 43.99634255588567, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'201': 100}, 'error_code_counts': {}, 'p50_ms': 1505.8366615, 'p90_ms': 2066.9058488, 'p95_ms': 2101.31947575, 'p99_ms': 2130.39376957, 'max_ms': 2146.829707, 'successful_p50_ms': 1505.8366615, 'successful_p90_ms': 2066.9058488, 'successful_p95_ms': 2101.31947575, 'successful_p99_ms': 2130.39376957, 'successful_max_ms': 2146.829707, 'data_errors': 0, 'warmup_data_errors': 0}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/131bf6a8100fca80
+        api           executor  ...  data_errors  warmup_data_errors
+0  checkout  per-vu-iterations  ...            0                   0
+
+[1 rows x 34 columns]
+/kaggle/working/recovery100/raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/6073fbbedb63bcb1
+        api           executor  ...  data_errors  warmup_data_errors
+0  checkout  per-vu-iterations  ...            0                   0
+
+[1 rows x 34 columns]
+/kaggle/working/recovery100/raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/131bf6a8100fca80
+              peak_jvm_cpu_pct  ...  max_interval_api_ms
+api      vus                    ...                     
+checkout 100        268.571851  ...          1268.619045
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/checkout-distinct/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/96041a3bb4bca5d8/6073fbbedb63bcb1
+              peak_jvm_cpu_pct  ...  max_interval_api_ms
+api      vus                    ...                     
+checkout 100        271.966289  ...          1248.609886
+
+[1 rows x 13 columns]
+CHECKPOINT 11
+CASE recovery100 checkout-distinct before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/a327884e22664916
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'distinct', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 100, 'rps': 48.42109953072686, 'successful_requests': 100, 'successful_rps': 48.42109953072686, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'201': 100}, 'error_code_counts': {}, 'p50_ms': 1512.1167329999998, 'p90_ms': 1940.7348846, 'p95_ms': 1947.7620662, 'p99_ms': 1979.44848456, 'max_ms': 1986.617823, 'successful_p50_ms': 1512.1167329999998, 'successful_p90_ms': 1940.7348846, 'successful_p95_ms': 1947.7620662, 'successful_p99_ms': 1979.44848456, 'successful_max_ms': 1986.617823, 'data_errors': 0, 'warmup_data_errors': 0}
+Run 2/2 -> /kaggle/working/recovery100/raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/0f0819b33c65cc12
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 100, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'distinct', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 100, 'rps': 49.32149781659204, 'successful_requests': 100, 'successful_rps': 49.32149781659204, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'201': 100}, 'error_code_counts': {}, 'p50_ms': 1401.512379, 'p90_ms': 1742.4536841000001, 'p95_ms': 1792.1861362, 'p99_ms': 1889.5682167900002, 'max_ms': 1906.865872, 'successful_p50_ms': 1401.512379, 'successful_p90_ms': 1742.4536841000001, 'successful_p95_ms': 1792.1861362, 'successful_p99_ms': 1889.5682167900002, 'successful_max_ms': 1906.865872, 'data_errors': 0, 'warmup_data_errors': 0}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/a327884e22664916
+        api           executor  ...  data_errors  warmup_data_errors
+0  checkout  per-vu-iterations  ...            0                   0
+
+[1 rows x 34 columns]
+/kaggle/working/recovery100/raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/0f0819b33c65cc12
+        api           executor  ...  data_errors  warmup_data_errors
+0  checkout  per-vu-iterations  ...            0                   0
+
+[1 rows x 34 columns]
+/kaggle/working/recovery100/raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/a327884e22664916
+              peak_jvm_cpu_pct  ...  max_interval_api_ms
+api      vus                    ...                     
+checkout 100        274.705019  ...          1037.273494
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/checkout-distinct/before/510f6415b6af535ceec77213f0b0c7d5082123f7/96041a3bb4bca5d8/0f0819b33c65cc12
+              peak_jvm_cpu_pct  ...  max_interval_api_ms
+api      vus                    ...                     
+checkout 100        270.880313  ...           986.349781
+
+[1 rows x 13 columns]
+CHECKPOINT 12
+CASE recovery100 mixed-without-login before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fbcc2b113ce01b74/c73068f83d87e1d8
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 50, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 2001, 'rps': 100.00950901507224, 'successful_requests': 2001, 'successful_rps': 100.00950901507224, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2001}, 'error_code_counts': {}, 'p50_ms': 8.53735, 'p90_ms': 16.285092, 'p95_ms': 23.006582, 'p99_ms': 41.174545, 'max_ms': 105.245336, 'successful_p50_ms': 8.53735, 'successful_p90_ms': 16.285092, 'successful_p95_ms': 23.006582, 'successful_p99_ms': 41.174545, 'successful_max_ms': 105.245336}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 50, 'target_rps': 150, 'target_iterations': 3000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 3001, 'rps': 149.98927364029575, 'successful_requests': 3001, 'successful_rps': 149.98927364029575, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 3001}, 'error_code_counts': {}, 'p50_ms': 4.940976, 'p90_ms': 9.832252, 'p95_ms': 13.494411, 'p99_ms': 26.202171, 'max_ms': 86.238021, 'successful_p50_ms': 4.940976, 'successful_p90_ms': 9.832252, 'successful_p95_ms': 13.494411, 'successful_p99_ms': 26.202171, 'successful_max_ms': 86.238021}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fbcc2b113ce01b74/50664c25480c4834
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 50, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 2001, 'rps': 100.00981742049446, 'successful_requests': 2001, 'successful_rps': 100.00981742049446, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2001}, 'error_code_counts': {}, 'p50_ms': 8.163837, 'p90_ms': 15.506047, 'p95_ms': 21.950076, 'p99_ms': 51.293408, 'max_ms': 159.514217, 'successful_p50_ms': 8.163837, 'successful_p90_ms': 15.506047, 'successful_p95_ms': 21.950076, 'successful_p99_ms': 51.293408, 'successful_max_ms': 159.514217}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 50, 'target_rps': 150, 'target_iterations': 3000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 3000, 'rps': 149.93975625261538, 'successful_requests': 3000, 'successful_rps': 149.93975625261538, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 3000}, 'error_code_counts': {}, 'p50_ms': 4.721457, 'p90_ms': 9.2039752, 'p95_ms': 13.106108699999995, 'p99_ms': 27.660391129999883, 'max_ms': 111.941764, 'successful_p50_ms': 4.721457, 'successful_p90_ms': 9.2039752, 'successful_p95_ms': 13.106108699999995, 'successful_p99_ms': 27.660391129999883, 'successful_max_ms': 111.941764}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fbcc2b113ce01b74/c73068f83d87e1d8
+     api               executor  ...  successful_p99_ms  successful_max_ms
+0   cart  constant-arrival-rate  ...          41.174545         105.245336
+1  foods  constant-arrival-rate  ...          26.202171          86.238021
+
+[2 rows x 32 columns]
+Empty DataFrame
+Columns: [api, target_rps, target_iterations, requests, rps, dropped_iterations]
+Index: []
+/kaggle/working/recovery100/raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fbcc2b113ce01b74/50664c25480c4834
+     api               executor  ...  successful_p99_ms  successful_max_ms
+0   cart  constant-arrival-rate  ...          51.293408         159.514217
+1  foods  constant-arrival-rate  ...          27.660391         111.941764
+
+[2 rows x 32 columns]
+Empty DataFrame
+Columns: [api, target_rps, target_iterations, requests, rps, dropped_iterations]
+Index: []
+/kaggle/working/recovery100/raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fbcc2b113ce01b74/c73068f83d87e1d8
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 250               288.143774  ...                  NaN
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/mixed-without-login/before/510f6415b6af535ceec77213f0b0c7d5082123f7/fbcc2b113ce01b74/50664c25480c4834
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 250               279.968124  ...                  NaN
+
+[1 rows x 13 columns]
+CHECKPOINT 13
+CASE recovery100 mixed-without-login after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-without-login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/fbcc2b113ce01b74/a9ed67cba0bd3d89
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 50, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 2001, 'rps': 100.0092171363343, 'successful_requests': 2001, 'successful_rps': 100.0092171363343, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2001}, 'error_code_counts': {}, 'p50_ms': 4.606814, 'p90_ms': 7.238036, 'p95_ms': 9.252995, 'p99_ms': 21.105712, 'max_ms': 72.504265, 'successful_p50_ms': 4.606814, 'successful_p90_ms': 7.238036, 'successful_p95_ms': 9.252995, 'successful_p99_ms': 21.105712, 'successful_max_ms': 72.504265}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 50, 'target_rps': 150, 'target_iterations': 3000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 3001, 'rps': 149.98883589512207, 'successful_requests': 3001, 'successful_rps': 149.98883589512207, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 3001}, 'error_code_counts': {}, 'p50_ms': 3.903629, 'p90_ms': 6.018249, 'p95_ms': 8.115146, 'p99_ms': 18.260514, 'max_ms': 68.330409, 'successful_p50_ms': 3.903629, 'successful_p90_ms': 6.018249, 'successful_p95_ms': 8.115146, 'successful_p99_ms': 18.260514, 'successful_max_ms': 68.330409}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-without-login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/fbcc2b113ce01b74/92e03c66101767a4
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 50, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 2000, 'rps': 99.98393182227827, 'successful_requests': 2000, 'successful_rps': 99.98393182227827, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2000}, 'error_code_counts': {}, 'p50_ms': 4.521928, 'p90_ms': 6.332072700000001, 'p95_ms': 8.05759615, 'p99_ms': 16.03600993, 'max_ms': 59.06325, 'successful_p50_ms': 4.521928, 'successful_p90_ms': 6.332072700000001, 'successful_p95_ms': 8.05759615, 'successful_p99_ms': 16.03600993, 'successful_max_ms': 59.06325}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 50, 'target_rps': 150, 'target_iterations': 3000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 3000, 'rps': 149.9758977334174, 'successful_requests': 3000, 'successful_rps': 149.9758977334174, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 3000}, 'error_code_counts': {}, 'p50_ms': 3.7282265, 'p90_ms': 5.4934531, 'p95_ms': 7.189285549999998, 'p99_ms': 15.209834349999918, 'max_ms': 50.156615, 'successful_p50_ms': 3.7282265, 'successful_p90_ms': 5.4934531, 'successful_p95_ms': 7.189285549999998, 'successful_p99_ms': 15.209834349999918, 'successful_max_ms': 50.156615}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/mixed-without-login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/fbcc2b113ce01b74/a9ed67cba0bd3d89
+     api               executor  ...  successful_p99_ms  successful_max_ms
+0   cart  constant-arrival-rate  ...          21.105712          72.504265
+1  foods  constant-arrival-rate  ...          18.260514          68.330409
+
+[2 rows x 32 columns]
+Empty DataFrame
+Columns: [api, target_rps, target_iterations, requests, rps, dropped_iterations]
+Index: []
+/kaggle/working/recovery100/raw/mixed-without-login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/fbcc2b113ce01b74/92e03c66101767a4
+     api               executor  ...  successful_p99_ms  successful_max_ms
+0   cart  constant-arrival-rate  ...          16.036010          59.063250
+1  foods  constant-arrival-rate  ...          15.209834          50.156615
+
+[2 rows x 32 columns]
+Empty DataFrame
+Columns: [api, target_rps, target_iterations, requests, rps, dropped_iterations]
+Index: []
+/kaggle/working/recovery100/raw/mixed-without-login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/fbcc2b113ce01b74/a9ed67cba0bd3d89
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 250               238.730992  ...                  NaN
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/mixed-without-login/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/fbcc2b113ce01b74/92e03c66101767a4
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 250               226.389741  ...                  NaN
+
+[1 rows x 13 columns]
+CHECKPOINT 14
+CASE recovery100 mixed-login-30 after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-login-30/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/75dada8ca2c8fc2c/5a7e33a635362608
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 2001, 'rps': 99.47010873239044, 'successful_requests': 2001, 'successful_rps': 99.47010873239044, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2001}, 'error_code_counts': {}, 'p50_ms': 12.50743, 'p90_ms': 20.88683, 'p95_ms': 24.772562, 'p99_ms': 53.549631, 'max_ms': 120.631363, 'successful_p50_ms': 12.50743, 'successful_p90_ms': 20.88683, 'successful_p95_ms': 24.772562, 'successful_p99_ms': 53.549631, 'successful_max_ms': 120.631363}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 150, 'target_iterations': 3000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 3000, 'rps': 149.1305977996858, 'successful_requests': 3000, 'successful_rps': 149.1305977996858, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 3000}, 'error_code_counts': {}, 'p50_ms': 10.5609695, 'p90_ms': 17.4814608, 'p95_ms': 21.132263749999957, 'p99_ms': 48.79529856999948, 'max_ms': 116.635311, 'successful_p50_ms': 10.5609695, 'successful_p90_ms': 17.4814608, 'successful_p95_ms': 21.132263749999957, 'successful_p99_ms': 48.79529856999948, 'successful_max_ms': 116.635311}
+{'api': 'login', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 30, 'target_iterations': 600, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 601, 'rps': 29.875829759203725, 'successful_requests': 165, 'successful_rps': 8.20218287898272, 'rejected_requests': 436, 'error_requests': 0, 'failed': 0.7254575707154742, 'check_rate': 0.27454242928452577, 'status_counts': {'200': 165, '503': 436}, 'error_code_counts': {'AUTH_OVERLOADED': 436}, 'p50_ms': 19.967382, 'p90_ms': 256.553899, 'p95_ms': 282.627651, 'p99_ms': 342.491982, 'max_ms': 449.599949, 'successful_p50_ms': 243.242078, 'successful_p90_ms': 304.30616100000003, 'successful_p95_ms': 330.57734239999996, 'successful_p99_ms': 392.09860596, 'successful_max_ms': 449.599949}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-login-30/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/75dada8ca2c8fc2c/5ac4688c44616dc9
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 2000, 'rps': 99.51720217570276, 'successful_requests': 2000, 'successful_rps': 99.51720217570276, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2000}, 'error_code_counts': {}, 'p50_ms': 14.040449500000001, 'p90_ms': 26.630913600000003, 'p95_ms': 36.95721899999999, 'p99_ms': 100.17849012999999, 'max_ms': 189.516292, 'successful_p50_ms': 14.040449500000001, 'successful_p90_ms': 26.630913600000003, 'successful_p95_ms': 36.95721899999999, 'successful_p99_ms': 100.17849012999999, 'successful_max_ms': 189.516292}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 150, 'target_iterations': 3000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 3001, 'rps': 149.325561864642, 'successful_requests': 3001, 'successful_rps': 149.325561864642, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 3001}, 'error_code_counts': {}, 'p50_ms': 11.439686, 'p90_ms': 22.042368, 'p95_ms': 31.550877, 'p99_ms': 86.177895, 'max_ms': 175.79476, 'successful_p50_ms': 11.439686, 'successful_p90_ms': 22.042368, 'successful_p95_ms': 31.550877, 'successful_p99_ms': 86.177895, 'successful_max_ms': 175.79476}
+{'api': 'login', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 30, 'target_iterations': 600, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 601, 'rps': 29.904919253798678, 'successful_requests': 156, 'successful_rps': 7.762341769704815, 'rejected_requests': 445, 'error_requests': 0, 'failed': 0.740432612312812, 'check_rate': 0.259567387687188, 'status_counts': {'200': 156, '503': 445}, 'error_code_counts': {'AUTH_OVERLOADED': 445}, 'p50_ms': 21.149681, 'p90_ms': 263.505347, 'p95_ms': 298.873621, 'p99_ms': 398.071352, 'max_ms': 612.896408, 'successful_p50_ms': 248.385931, 'successful_p90_ms': 336.5003195, 'successful_p95_ms': 385.74743474999997, 'successful_p99_ms': 553.9632642999997, 'successful_max_ms': 612.896408}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/mixed-login-30/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/75dada8ca2c8fc2c/5a7e33a635362608
+     api               executor  ...  successful_p99_ms  successful_max_ms
+0   cart  constant-arrival-rate  ...          53.549631         120.631363
+1  foods  constant-arrival-rate  ...          48.795299         116.635311
+2  login  constant-arrival-rate  ...         392.098606         449.599949
+
+[3 rows x 32 columns]
+Empty DataFrame
+Columns: [api, target_rps, target_iterations, requests, rps, dropped_iterations]
+Index: []
+/kaggle/working/recovery100/raw/mixed-login-30/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/75dada8ca2c8fc2c/5ac4688c44616dc9
+     api               executor  ...  successful_p99_ms  successful_max_ms
+0   cart  constant-arrival-rate  ...         100.178490         189.516292
+1  foods  constant-arrival-rate  ...          86.177895         175.794760
+2  login  constant-arrival-rate  ...         553.963264         612.896408
+
+[3 rows x 32 columns]
+Empty DataFrame
+Columns: [api, target_rps, target_iterations, requests, rps, dropped_iterations]
+Index: []
+/kaggle/working/recovery100/raw/mixed-login-30/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/75dada8ca2c8fc2c/5a7e33a635362608
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 280                324.20085  ...                  NaN
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/mixed-login-30/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/75dada8ca2c8fc2c/5ac4688c44616dc9
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 280               320.866471  ...                  NaN
+
+[1 rows x 13 columns]
+CHECKPOINT 15
+CASE recovery100 mixed-login-30 before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/75dada8ca2c8fc2c/983a9f91a64281b9
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 394, 'requests': 1602, 'rps': 76.88375698379257, 'successful_requests': 1602, 'successful_rps': 76.88375698379257, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 1602}, 'error_code_counts': {}, 'p50_ms': 255.3459825, 'p90_ms': 411.32878620000014, 'p95_ms': 475.60578925, 'p99_ms': 610.8178054300001, 'max_ms': 733.292963, 'successful_p50_ms': 255.3459825, 'successful_p90_ms': 411.32878620000014, 'successful_p95_ms': 475.60578925, 'successful_p99_ms': 610.8178054300001, 'successful_max_ms': 733.292963}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 150, 'target_iterations': 3000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 848, 'requests': 2153, 'rps': 103.32754605874246, 'successful_requests': 2153, 'successful_rps': 103.32754605874246, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2153}, 'error_code_counts': {}, 'p50_ms': 163.585294, 'p90_ms': 299.33562900000004, 'p95_ms': 364.1006257999998, 'p99_ms': 496.7770856, 'max_ms': 871.626245, 'successful_p50_ms': 163.585294, 'successful_p90_ms': 299.33562900000004, 'successful_p95_ms': 364.1006257999998, 'successful_p99_ms': 496.7770856, 'successful_max_ms': 871.626245}
+{'api': 'login', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 30, 'target_iterations': 600, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 305, 'requests': 302, 'rps': 14.49369201567126, 'successful_requests': 302, 'successful_rps': 14.493692015671261, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 302}, 'error_code_counts': {}, 'p50_ms': 1941.014937, 'p90_ms': 2189.8447940000005, 'p95_ms': 2272.9628953, 'p99_ms': 2437.4096432500005, 'max_ms': 2656.408224, 'successful_p50_ms': 1941.014937, 'successful_p90_ms': 2189.8447940000005, 'successful_p95_ms': 2272.9628953, 'successful_p99_ms': 2437.4096432500005, 'successful_max_ms': 2656.408224}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/75dada8ca2c8fc2c/c7a856c023b1de77
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 421, 'requests': 1577, 'rps': 76.1005558453847, 'successful_requests': 1577, 'successful_rps': 76.1005558453847, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 1577}, 'error_code_counts': {}, 'p50_ms': 262.859158, 'p90_ms': 406.014931, 'p95_ms': 459.6641964, 'p99_ms': 578.06240556, 'max_ms': 675.96962, 'successful_p50_ms': 262.859158, 'successful_p90_ms': 406.014931, 'successful_p95_ms': 459.6641964, 'successful_p99_ms': 578.06240556, 'successful_max_ms': 675.96962}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 150, 'target_iterations': 3000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 883, 'requests': 2120, 'rps': 102.30385440216587, 'successful_requests': 2120, 'successful_rps': 102.30385440216587, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 2120}, 'error_code_counts': {}, 'p50_ms': 173.8374635, 'p90_ms': 288.7748294, 'p95_ms': 344.95784714999996, 'p99_ms': 444.78838052, 'max_ms': 881.680115, 'successful_p50_ms': 173.8374635, 'successful_p90_ms': 288.7748294, 'successful_p95_ms': 344.95784714999996, 'successful_p99_ms': 444.78838052, 'successful_max_ms': 881.680115}
+{'api': 'login', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 30, 'target_iterations': 600, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 3, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 304, 'requests': 297, 'rps': 14.332190923322294, 'successful_requests': 297, 'successful_rps': 14.332190923322294, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 297}, 'error_code_counts': {}, 'p50_ms': 1998.939617, 'p90_ms': 2239.3073008, 'p95_ms': 2291.9057416, 'p99_ms': 2359.4743102400002, 'max_ms': 2451.680247, 'successful_p50_ms': 1998.939617, 'successful_p90_ms': 2239.3073008, 'successful_p95_ms': 2291.9057416, 'successful_p99_ms': 2359.4743102400002, 'successful_max_ms': 2451.680247}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/75dada8ca2c8fc2c/983a9f91a64281b9
+     api               executor  ...  successful_p99_ms  successful_max_ms
+0   cart  constant-arrival-rate  ...         610.817805         733.292963
+1  foods  constant-arrival-rate  ...         496.777086         871.626245
+2  login  constant-arrival-rate  ...        2437.409643        2656.408224
+
+[3 rows x 32 columns]
+     api  target_rps  ...         rps  dropped_iterations
+0   cart         100  ...   76.883757                 394
+1  foods         150  ...  103.327546                 848
+2  login          30  ...   14.493692                 305
+
+[3 rows x 6 columns]
+/kaggle/working/recovery100/raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/75dada8ca2c8fc2c/c7a856c023b1de77
+     api               executor  ...  successful_p99_ms  successful_max_ms
+0   cart  constant-arrival-rate  ...         578.062406         675.969620
+1  foods  constant-arrival-rate  ...         444.788381         881.680115
+2  login  constant-arrival-rate  ...        2359.474310        2451.680247
+
+[3 rows x 32 columns]
+     api  target_rps  ...         rps  dropped_iterations
+0   cart         100  ...   76.100556                 421
+1  foods         150  ...  102.303854                 883
+2  login          30  ...   14.332191                 304
+
+[3 rows x 6 columns]
+/kaggle/working/recovery100/raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/75dada8ca2c8fc2c/983a9f91a64281b9
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 280               341.601935  ...                  NaN
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/mixed-login-30/before/510f6415b6af535ceec77213f0b0c7d5082123f7/75dada8ca2c8fc2c/c7a856c023b1de77
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 280                360.02604  ...                  NaN
+
+[1 rows x 13 columns]
+CHECKPOINT 16
+CASE recovery100 mixed-checkout before
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+schema.sql: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/fc33c9d083635ac7
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 50, 'target_iterations': 1000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 9, 'requests': 991, 'rps': 48.75408440896609, 'successful_requests': 991, 'successful_rps': 48.75408440896609, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 991}, 'error_code_counts': {}, 'p50_ms': 159.595932, 'p90_ms': 292.608872, 'p95_ms': 387.925504, 'p99_ms': 762.6879443000006, 'max_ms': 991.565178, 'successful_p50_ms': 159.595932, 'successful_p90_ms': 292.608872, 'successful_p95_ms': 387.925504, 'successful_p99_ms': 762.6879443000006, 'successful_max_ms': 991.565178}
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 40, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'same', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 40, 'rps': 1.9678742445596806, 'successful_requests': 2, 'successful_rps': 0.09839371222798403, 'rejected_requests': 0, 'error_requests': 38, 'failed': 0.95, 'check_rate': 0.05, 'status_counts': {'201': 2, '409': 38}, 'error_code_counts': {'CONCURRENT_UPDATE': 38}, 'p50_ms': 2064.7096924999996, 'p90_ms': 2256.9347704, 'p95_ms': 2269.7834592999993, 'p99_ms': 2709.6353618, 'max_ms': 2909.564837, 'successful_p50_ms': 1914.016932, 'successful_p90_ms': 2300.3435120000004, 'successful_p95_ms': 2348.6343345, 'successful_p99_ms': 2387.2669925, 'successful_max_ms': 2396.925157, 'data_errors': 1, 'warmup_data_errors': 0}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 1375, 'requests': 627, 'rps': 30.846428783472994, 'successful_requests': 627, 'successful_rps': 30.84642878347299, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 627}, 'error_code_counts': {}, 'p50_ms': 164.750479, 'p90_ms': 315.2705506, 'p95_ms': 460.0920119999998, 'p99_ms': 910.51368852, 'max_ms': 1143.351705, 'successful_p50_ms': 164.750479, 'successful_p90_ms': 315.2705506, 'successful_p95_ms': 460.0920119999998, 'successful_p99_ms': 910.51368852, 'successful_max_ms': 1143.351705}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/d05845e5360c9885
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 50, 'target_iterations': 1000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 15, 'requests': 988, 'rps': 48.67478153115029, 'successful_requests': 988, 'successful_rps': 48.67478153115029, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 988}, 'error_code_counts': {}, 'p50_ms': 143.51931150000001, 'p90_ms': 262.4197667000001, 'p95_ms': 358.5587597999998, 'p99_ms': 688.5866563399994, 'max_ms': 1188.158445, 'successful_p50_ms': 143.51931150000001, 'successful_p90_ms': 262.4197667000001, 'successful_p95_ms': 358.5587597999998, 'successful_p99_ms': 688.5866563399994, 'successful_max_ms': 1188.158445}
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 40, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'same', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 40, 'rps': 1.9706389283866512, 'successful_requests': 2, 'successful_rps': 0.09853194641933256, 'rejected_requests': 0, 'error_requests': 38, 'failed': 0.95, 'check_rate': 0.05, 'status_counts': {'201': 2, '409': 38}, 'error_code_counts': {'CONCURRENT_UPDATE': 38}, 'p50_ms': 1758.415429, 'p90_ms': 1942.6295858, 'p95_ms': 1957.17540235, 'p99_ms': 2007.58572403, 'max_ms': 2016.220372, 'successful_p50_ms': 1531.1541375000002, 'successful_p90_ms': 1919.2071251, 'successful_p95_ms': 1967.71374855, 'successful_p99_ms': 2006.5190473100001, 'successful_max_ms': 2016.220372, 'data_errors': 1, 'warmup_data_errors': 0}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 1291, 'requests': 703, 'rps': 34.63397916639539, 'successful_requests': 703, 'successful_rps': 34.63397916639539, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 703}, 'error_code_counts': {}, 'p50_ms': 160.128725, 'p90_ms': 284.0563948, 'p95_ms': 425.9826849999996, 'p99_ms': 981.1169892200002, 'max_ms': 1256.148541, 'successful_p50_ms': 160.128725, 'successful_p90_ms': 284.0563948, 'successful_p95_ms': 425.9826849999996, 'successful_p99_ms': 981.1169892200002, 'successful_max_ms': 1256.148541}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/fc33c9d083635ac7
+        api               executor  ...  data_errors  warmup_data_errors
+0      cart  constant-arrival-rate  ...          NaN                 NaN
+1  checkout      per-vu-iterations  ...          1.0                 0.0
+2     foods  constant-arrival-rate  ...          NaN                 NaN
+
+[3 rows x 34 columns]
+mixed-correctness.json ['stock mismatch']
+{'customers': 40, 'successful': 2, 'created': 2, 'expected_items': 20, 'actual_items': 20, 'remaining_cart_items': 986, 'stock_deltas': {'10001': {'expected': 196, 'actual': 198}, '10002': {'expected': 198, 'actual': 199}, '10003': {'expected': 196, 'actual': 198}, '10004': {'expected': 196, 'actual': 198}, '10005': {'expected': 196, 'actual': 198}, '10006': {'expected': 196, 'actual': 198}, '10007': {'expected': 196, 'actual': 198}, '10008': {'expected': 196, 'actual': 198}, '10009': {'expected': 196, 'actual': 198}, '10010': {'expected': 196, 'actual': 198}}, 'errors': ['stock mismatch']}
+     api  target_rps  ...        rps  dropped_iterations
+0   cart        50.0  ...  48.754084                   9
+2  foods       100.0  ...  30.846429                1375
+
+[2 rows x 6 columns]
+/kaggle/working/recovery100/raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/d05845e5360c9885
+        api               executor  ...  data_errors  warmup_data_errors
+0      cart  constant-arrival-rate  ...          NaN                 NaN
+1  checkout      per-vu-iterations  ...          1.0                 0.0
+2     foods  constant-arrival-rate  ...          NaN                 NaN
+
+[3 rows x 34 columns]
+mixed-correctness.json ['stock mismatch']
+{'customers': 40, 'successful': 2, 'created': 2, 'expected_items': 20, 'actual_items': 20, 'remaining_cart_items': 986, 'stock_deltas': {'10001': {'expected': 196, 'actual': 198}, '10002': {'expected': 198, 'actual': 199}, '10003': {'expected': 196, 'actual': 198}, '10004': {'expected': 196, 'actual': 198}, '10005': {'expected': 196, 'actual': 198}, '10006': {'expected': 196, 'actual': 198}, '10007': {'expected': 196, 'actual': 198}, '10008': {'expected': 196, 'actual': 198}, '10009': {'expected': 196, 'actual': 198}, '10010': {'expected': 196, 'actual': 198}}, 'errors': ['stock mismatch']}
+     api  target_rps  ...        rps  dropped_iterations
+0   cart        50.0  ...  48.674782                  15
+2  foods       100.0  ...  34.633979                1291
+
+[2 rows x 6 columns]
+/kaggle/working/recovery100/raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/fc33c9d083635ac7
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 150                195.77032  ...                  NaN
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/mixed-checkout/before/510f6415b6af535ceec77213f0b0c7d5082123f7/d31408f252735dff/d05845e5360c9885
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 150               212.793397  ...                  NaN
+
+[1 rows x 13 columns]
+CHECKPOINT 17
+CASE recovery100 mixed-checkout after
+application.jar: OK
+benchmark.py: OK
+fixtures.py: OK
+load.js: OK
+manifest.py: OK
+mixed.js: OK
+mysql_client.py: OK
+revision.txt: OK
+runner.py: OK
+seed.sql: OK
+telemetry.py: OK
+Run 1/2 -> /kaggle/working/recovery100/raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/6f6c34eb0fd27e49
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 50, 'target_iterations': 1000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 1001, 'rps': 49.196660904866945, 'successful_requests': 1001, 'successful_rps': 49.196660904866945, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 1001}, 'error_code_counts': {}, 'p50_ms': 123.029061, 'p90_ms': 230.242109, 'p95_ms': 289.537658, 'p99_ms': 401.735497, 'max_ms': 633.425959, 'successful_p50_ms': 123.029061, 'successful_p90_ms': 230.242109, 'successful_p95_ms': 289.537658, 'successful_p99_ms': 401.735497, 'successful_max_ms': 633.425959}
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 40, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'same', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 40, 'rps': 1.9659005356590187, 'successful_requests': 40, 'successful_rps': 1.9659005356590185, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'201': 40}, 'error_code_counts': {}, 'p50_ms': 4512.4911725, 'p90_ms': 7264.038848700001, 'p95_ms': 7786.6788295, 'p99_ms': 8044.41494029, 'max_ms': 8125.144351, 'successful_p50_ms': 4512.4911725, 'successful_p90_ms': 7264.038848700001, 'successful_p95_ms': 7786.6788295, 'successful_p99_ms': 8044.41494029, 'successful_max_ms': 8125.144351, 'data_errors': 0, 'warmup_data_errors': 0}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 1106, 'requests': 896, 'rps': 44.036171998762015, 'successful_requests': 896, 'successful_rps': 44.036171998762015, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 896}, 'error_code_counts': {}, 'p50_ms': 145.14978050000002, 'p90_ms': 272.766503, 'p95_ms': 332.678118, 'p99_ms': 510.44056685, 'max_ms': 711.422321, 'successful_p50_ms': 145.14978050000002, 'successful_p90_ms': 272.766503, 'successful_p95_ms': 332.678118, 'successful_p99_ms': 510.44056685, 'successful_max_ms': 711.422321}
+Run 2/2 -> /kaggle/working/recovery100/raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/423b63568ee64425
+{'api': 'cart', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 50, 'target_iterations': 1000, 'load_met': 1, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': True, 'dropped_iterations': 0, 'requests': 1000, 'rps': 49.4593667740498, 'successful_requests': 1000, 'successful_rps': 49.4593667740498, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 1000}, 'error_code_counts': {}, 'p50_ms': 122.0494505, 'p90_ms': 218.3342235, 'p95_ms': 278.6341149999999, 'p99_ms': 424.24963232999954, 'max_ms': 700.103039, 'successful_p50_ms': 122.0494505, 'successful_p90_ms': 218.3342235, 'successful_p95_ms': 278.6341149999999, 'successful_p99_ms': 424.24963232999954, 'successful_max_ms': 700.103039}
+{'api': 'checkout', 'executor': 'per-vu-iterations', 'vus': 40, 'target_rps': None, 'target_iterations': None, 'load_met': None, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': 'same', 'duration': '20s', 'passed': False, 'dropped_iterations': 0, 'requests': 40, 'rps': 1.978374670961992, 'successful_requests': 40, 'successful_rps': 1.9783746709619918, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'201': 40}, 'error_code_counts': {}, 'p50_ms': 3561.1408355000003, 'p90_ms': 6370.480620599999, 'p95_ms': 6775.441831299999, 'p99_ms': 7094.4447308300005, 'max_ms': 7109.472563, 'successful_p50_ms': 3561.1408355000003, 'successful_p90_ms': 6370.480620599999, 'successful_p95_ms': 6775.441831299999, 'successful_p99_ms': 7094.4447308300005, 'successful_max_ms': 7109.472563, 'data_errors': 0, 'warmup_data_errors': 0}
+{'api': 'foods', 'executor': 'constant-arrival-rate', 'vus': 30, 'target_rps': 100, 'target_iterations': 2000, 'load_met': 0, 'cart_mode': 'independent', 'cart_size': 10, 'checkout_mode': '', 'duration': '20s', 'passed': False, 'dropped_iterations': 1120, 'requests': 877, 'rps': 43.37586466084168, 'successful_requests': 877, 'successful_rps': 43.37586466084168, 'rejected_requests': 0, 'error_requests': 0, 'failed': 0, 'check_rate': 1, 'status_counts': {'200': 877}, 'error_code_counts': {}, 'p50_ms': 148.693369, 'p90_ms': 280.1189058, 'p95_ms': 342.8761321999996, 'p99_ms': 458.82543252000005, 'max_ms': 808.431625, 'successful_p50_ms': 148.693369, 'successful_p90_ms': 280.1189058, 'successful_p95_ms': 342.8761321999996, 'successful_p99_ms': 458.82543252000005, 'successful_max_ms': 808.431625}
+Smoke test only. Aggregation requires warm-up and at least three runs.
+/kaggle/working/recovery100/raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/6f6c34eb0fd27e49
+        api               executor  ...  data_errors  warmup_data_errors
+0      cart  constant-arrival-rate  ...          NaN                 NaN
+1  checkout      per-vu-iterations  ...          0.0                 0.0
+2     foods  constant-arrival-rate  ...          NaN                 NaN
+
+[3 rows x 34 columns]
+     api  target_rps  ...        rps  dropped_iterations
+2  foods       100.0  ...  44.036172                1106
+
+[1 rows x 6 columns]
+/kaggle/working/recovery100/raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/423b63568ee64425
+        api               executor  ...  data_errors  warmup_data_errors
+0      cart  constant-arrival-rate  ...          NaN                 NaN
+1  checkout      per-vu-iterations  ...          0.0                 0.0
+2     foods  constant-arrival-rate  ...          NaN                 NaN
+
+[3 rows x 34 columns]
+     api  target_rps  ...        rps  dropped_iterations
+2  foods       100.0  ...  43.375865                1120
+
+[1 rows x 6 columns]
+/kaggle/working/recovery100/raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/6f6c34eb0fd27e49
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 150               173.999718  ...                  NaN
+
+[1 rows x 13 columns]
+/kaggle/working/recovery100/raw/mixed-checkout/after/ecfe6282f41fd2a1bdf841db132c0c72a21e4906/d31408f252735dff/423b63568ee64425
+                  peak_jvm_cpu_pct  ...  max_interval_api_ms
+api   target_rps                    ...                     
+mixed 150               175.394981  ...                  NaN
+
+[1 rows x 13 columns]
+CHECKPOINT 18
+EVIDENCE /kaggle/working/recovery100.zip

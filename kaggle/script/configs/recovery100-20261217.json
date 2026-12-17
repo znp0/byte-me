@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "id": "phase2-recovery100-ecfe628-20261217",
+  "common": {
+    "duration": "20s",
+    "warmup": "10s",
+    "runs": 2,
+    "cooldown_s": 3,
+    "levels": [
+      100
+    ],
+    "sample_interval_s": 5,
+    "sample_timeout_s": 1,
+    "jvm": [
+      "-Xms2g",
+      "-Xmx6g"
+    ],
+    "hikari_maximum_pool_size": 50,
+    "tomcat_max_threads": 200,
+    "collect_checkout_queue": false
+  },
+  "groups": {
+    "recovery100": [
+      {
+        "name": "reads",
+        "config": {
+          "apis": [
+            "foods",
+            "search",
+            "cart"
+          ]
+        }
+      },
+      {
+        "name": "login",
+        "config": {
+          "apis": [
+            "login"
+          ],
+          "levels": [
+            25
+          ]
+        }
+      },
+      {
+        "name": "cart-write",
+        "config": {
+          "apis": [
+            "cart_write"
+          ],
+          "cart_size": 10
+        }
+      },
+      {
+        "name": "orders-filtered",
+        "config": {
+          "apis": [
+            "orders"
+          ],
+          "levels": [
+            25
+          ],
+          "menu_extra": 100,
+          "order_count": 1000,
+          "order_size": 20,
+          "order_page": 2,
+          "order_status": "PENDING",
+          "order_type": "DELIVERY"
+        }
+      },
+      {
+        "name": "checkout-same",
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "cart_size": 10,
+          "checkout_mode": "same",
+          "warmup": "10s"
+        }
+      },
+      {
+        "name": "checkout-distinct",
+        "config": {
+          "apis": [
+            "checkout"
+          ],
+          "cart_size": 10,
+          "checkout_mode": "distinct",
+          "warmup": "10s"
+        }
+      },
+      {
+        "name": "mixed-without-login",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "foods": 150,
+            "cart": 100
+          },
+          "arrival_vus": 50,
+          "levels": [
+            1
+          ]
+        }
+      },
+      {
+        "name": "mixed-login-30",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "foods": 150,
+            "cart": 100,
+            "login": 30
+          },
+          "arrival_vus": 30,
+          "levels": [
+            1
+          ]
+        }
+      },
+      {
+        "name": "mixed-checkout",
+        "config": {
+          "executor": "constant-arrival-rate",
+          "mixed_load": {
+            "checkout": 40,
+            "foods": 100,
+            "cart": 50
+          },
+          "arrival_vus": 30,
+          "levels": [
+            1
+          ],
+          "cart_size": 10,
+          "warmup": "10s"
+        }
+      }
+    ]
+  },
+  "request_thresholds": {
+    "p95_ms": 500,
+    "p99_ms": 1200,
+    "http_failed_rate": 0.01,
+    "check_rate": 0.99
+  },
+  "notes": [
+    "Phase 1 510f641 vs current master ecfe628 in one Kaggle CPU session; identical frozen harness, fixtures and settings on both revisions.",
+    "All nine original case types retained; 54 fresh JVM/database runs, 96 API measurements; 3 repetitions, 10s warm-up, 30s measurement, 3s cooldown.",
+    "At most 100 customer accounts / concurrent VUs in every case. Login and Orders use 25 VUs. Mixed login uses 30 VUs per scenario (90 total). Mixed checkout uses 40 one-time buyers and two read pools of 30 VUs (100 total).",
+    "Orders fixture reduced from 10000 to 1000 generated orders; extra menu reduced from 1000 to 100; page size 20. This is a new reduced-load protocol, not comparable numerically with the previous 200-user Kaggle run.",
+    "Current master removes checkout admission, keeps BCrypt concurrency 2 / no waiting, retains row locks and transaction/DB timeouts, and improves cart quantity updates and batch stock reservation.",
+    "Real BCrypt logins, owner checks, warm-up reset, persisted-order/stock/cart audits, telemetry, raw JSON and threshold/load failures are retained.",
+    "Standalone checkout is a finite burst of 100 customers; mixed checkout uses 40. Report purchase counts and latency, not sustained checkout RPS.",
+    "No local benchmark measurements are used as report evidence; runtime depends on Kaggle allocation and package installation.",
+    "Recovery attempt: Kaggle closed the original draft after45/54 runs and did not preserve its working directory. No original measurements are included. Two repetitions and20s measurement reduce elapsed time; report individual repetitions and min-max with limited repeatability evidence.",
+    "Checkpoint ZIPs are written after each case/revision and downloaded to the controller. All measurements remain on Kaggle CPU."
+  ]
+}
