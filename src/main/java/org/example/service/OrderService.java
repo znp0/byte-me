@@ -4,10 +4,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
 import lombok.RequiredArgsConstructor;
 import org.example.common.BusinessException;
@@ -59,10 +57,8 @@ public class OrderService {
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
-        // Acquire food locks in a consistent order across carts.
-        Map<Long, FoodDto> reserved = new HashMap<>();
-        new TreeMap<>(cart).forEach((id, quantity) ->
-                reserved.put(id, foodService.reserveStock(id, quantity)));
+        // Reserve all foods under ascending-ID locks in one database read.
+        Map<Long, FoodDto> reserved = foodService.reserveStock(cart);
         cart.forEach((foodId, quantity) -> {
             FoodDto food = reserved.get(foodId);
             order.getItems().add(OrderItem.builder()

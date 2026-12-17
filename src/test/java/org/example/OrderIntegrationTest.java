@@ -437,6 +437,33 @@ class OrderIntegrationTest {
     }
 
     @Test
+    void batchReservationUsesOneLockedReadAndCommitsEveryStockUpdate(@Autowired EntityManagerFactory factory) {
+        int first = stock(1);
+        int second = stock(2);
+        var statistics = factory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+        var snapshots = foodService.reserveStock(java.util.Map.of(1L, 1, 2L, 1));
+        assertEquals(3, statistics.getPrepareStatementCount(), "One locked SELECT and two UPDATEs");
+        assertEquals(first - 1, snapshots.get(1L).stockQuantity());
+        assertEquals(first - 1, stock(1));
+        assertEquals(second - 1, stock(2));
+    }
+
+    @Test
+    void checkoutsWithOppositeCartItemOrderReserveStockWithoutDeadlock() throws Exception {
+        db.update("DELETE FROM cart_items WHERE cart_id IN (1, 2)");
+        db.update("INSERT INTO cart_items (cart_id, food_id, quantity) VALUES (1, 2, 1), (1, 1, 1), (2, 1, 1), (2, 2, 1)");
+        int first = stock(1);
+        int second = stock(2);
+        var outcomes = race(() -> checkoutOutcome(4), () -> checkoutOutcome(5));
+        assertEquals(List.of("CREATED", "CREATED"), outcomes);
+        assertEquals(first - 2, stock(1));
+        assertEquals(second - 2, stock(2));
+        assertTrue(carts.getCart(4L).items().isEmpty());
+        assertTrue(carts.getCart(5L).items().isEmpty());
+    }
+
+    @Test
     void cartClearFailureRollsBackHeaderItemsStockAndCart() {
         int originalStock = stock(1);
         int originalCartItems = db.queryForObject("SELECT COUNT(*) FROM cart_items WHERE cart_id = 1", Integer.class);

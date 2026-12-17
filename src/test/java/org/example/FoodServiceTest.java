@@ -7,6 +7,8 @@ import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import org.example.common.BusinessException;
 import org.example.dto.FoodDto;
 import org.example.dto.FoodRequest;
@@ -20,6 +22,36 @@ class FoodServiceTest {
     private final FoodRepository foods = mock(FoodRepository.class);
     private final CategoryRepository categories = mock(CategoryRepository.class);
     private final FoodService service = new FoodService(foods, categories);
+
+    @Test void emptyReservationDoesNotQueryTheDatabase() {
+        assertTrue(service.reserveStock(Map.of()).isEmpty());
+        verifyNoInteractions(foods, categories);
+    }
+
+    @Test void batchReservationLocksSortedIdsAndKeepsServerSnapshots() {
+        var first = food(1, 10, "ACTIVE");
+        var second = food(5, 20, "ACTIVE");
+        var request = new LinkedHashMap<Long, Integer>();
+        request.put(5L, 3);
+        request.put(1L, 2);
+        when(foods.findAllForUpdate(List.of(1L, 5L))).thenReturn(List.of(first, second));
+        var snapshots = service.reserveStock(request);
+        assertEquals(List.of(1L, 5L), snapshots.keySet().stream().toList());
+        assertEquals(8, snapshots.get(1L).stockQuantity());
+        assertEquals(17, snapshots.get(5L).stockQuantity());
+        assertEquals(first.getPrice(), snapshots.get(1L).price());
+        assertEquals(List.of(5L, 1L), request.keySet().stream().toList());
+        verify(foods, never()).findForUpdate(anyLong());
+    }
+
+    @Test void batchReservationPreservesMissingUnavailableAndInsufficientErrors() {
+        when(foods.findAllForUpdate(List.of(1L))).thenReturn(List.of());
+        assertError(BusinessException.Type.NOT_FOUND, "FOOD_NOT_FOUND", () -> service.reserveStock(Map.of(1L, 1)));
+        when(foods.findAllForUpdate(List.of(1L))).thenReturn(List.of(food(1, 10, "INACTIVE")));
+        assertError(BusinessException.Type.CONFLICT, "FOOD_UNAVAILABLE", () -> service.reserveStock(Map.of(1L, 1)));
+        when(foods.findAllForUpdate(List.of(1L))).thenReturn(List.of(food(1, 0, "ACTIVE")));
+        assertError(BusinessException.Type.CONFLICT, "INSUFFICIENT_STOCK", () -> service.reserveStock(Map.of(1L, 1)));
+    }
 
     private static FoodRequest request(String name) {
         return request(1L, name);

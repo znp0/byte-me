@@ -66,6 +66,10 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
     @Query("select f from Food f where f.id = :id")
     Optional<Food> findForUpdate(long id);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from Food f where f.id in :ids order by f.id")
+    List<Food> findAllForUpdate(Collection<Long> ids);
+
     boolean existsByName(String name);
 
     boolean existsByNameAndIdNot(String name, Long id);
